@@ -7,12 +7,30 @@ const assert = require('node:assert/strict');
 
 const TOKEN = '6f1c2b7e-9a3d-4e5f-8a1b-2c3d4e5f6a7b';
 const rows = {};
+const bookings = [];
+let insertFails = false;
 let pushed = [];
 const supabasePath = require.resolve('../../lib/supabase');
 const pushPath = require.resolve('../../lib/push');
 require.cache[supabasePath] = { id: supabasePath, filename: supabasePath, loaded: true, exports: {
-  dbFindOne: async (table, f) => (table === 'quote_requests' && rows[f.quote_token]) || null,
+  dbFindOne: async (table, f) => {
+    if (table === 'bookings') return bookings.find((b) => b.quote_request_id === f.quote_request_id) || null;
+    return (table === 'quote_requests' && rows[f.quote_token]) || null;
+  },
+  dbInsert: async (table, data) => {
+    if (table !== 'bookings') throw new Error('unexpected insert into ' + table);
+    if (insertFails) throw new Error('DB insert failed: simulated');
+    const row = { id: 'b' + (bookings.length + 1), ...data };
+    bookings.push(row);
+    return row;
+  },
   dbUpdateMatching: async (table, filter, data) => {
+    if (/^id=eq\./.test(filter)) {
+      const id = decodeURIComponent(filter.slice(6));
+      const row = Object.values(rows).find((x) => x.id === id);
+      if (row) Object.assign(row, data);
+      return row ? [row] : [];
+    }
     const token = /quote_token=eq\.([^&]+)/.exec(filter)[1];
     const row = rows[token];
     if (!row || row.customer_response) return [];
@@ -32,6 +50,8 @@ function fakeRes() {
 }
 function reset() {
   for (const k of Object.keys(rows)) delete rows[k];
+  bookings.length = 0;
+  insertFails = false;
   rows[TOKEN] = {
     id: 'q1', tenant_id: '00000000-0000-0000-0000-000000000001', customer_name: 'Sam', airport: 'Manchester Airport',
     pickup_location: 'Kirkham', destination: 'Kirkham', pickup_date: '2026-12-08', pickup_time: '18:30:00',
@@ -104,4 +124,45 @@ test('return trips show the return date and time', () => {
   const lines = Q.summary({ airport: 'Manchester Airport', destination: 'Kirkham', pickup_date: '2026-12-08', pickup_time: '09:00', return_required: true, return_date: '2026-12-10', return_time: '17:45', passengers: 1 });
   assert.ok(lines.includes('Return 10/12/2026 at 17:45'));
   assert.ok(lines.includes('1 passenger'));
+});
+
+test('a yes creates one booking from the quote and marks the quote converted', async () => {
+  reset();
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  assert.equal(bookings.length, 1);
+  const b = bookings[0];
+  assert.equal(b.quote_request_id, 'q1');
+  assert.equal(b.source, 'operator');
+  assert.equal(b.operator_response, 'accepted');
+  assert.equal(b.status, 'Unassigned');
+  assert.equal(b.payment_status, 'Unpaid');
+  assert.equal(b.quoted_price, 170);
+  assert.equal(b.travel_time, '18:30');
+  assert.equal(b.customer_name, 'Sam');
+  assert.equal(rows[TOKEN].status, 'converted');
+});
+
+test('a no creates no booking', async () => {
+  reset();
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'no' } }, fakeRes());
+  assert.equal(bookings.length, 0);
+  assert.notEqual(rows[TOKEN].status, 'converted');
+});
+
+test('a repeated yes never creates a second booking', async () => {
+  reset();
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  assert.equal(bookings.length, 1);
+});
+
+test('if the booking cannot be saved, the yes is kept and the quote stays open for the office', async () => {
+  reset();
+  insertFails = true;
+  const res = fakeRes();
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, res);
+  assert.match(res.body, /Thank you/, 'customer still sees the thank-you');
+  assert.equal(rows[TOKEN].customer_response, 'yes');
+  assert.notEqual(rows[TOKEN].status, 'converted', 'quote stays open so Create Booking remains available');
+  assert.equal(bookings.length, 0);
 });
