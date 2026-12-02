@@ -42,6 +42,13 @@ require.cache[pushPath] = { id: pushPath, filename: pushPath, loaded: true, expo
   sendPushToOperatorDevices: async (...a) => { pushed.push(a); },
 } };
 
+const notifyPath = require.resolve('../../lib/notify');
+let confirmed = [];
+let confirmFails = false;
+require.cache[notifyPath] = { id: notifyPath, filename: notifyPath, loaded: true, exports: {
+  sendBookingConfirmed: async (b) => { if (confirmFails) throw new Error('email outage'); confirmed.push(b); return { textQueued: null }; },
+} };
+
 const Q = require('../../lib/quoteResponse');
 const { handle } = Q;
 
@@ -51,6 +58,8 @@ function fakeRes() {
 function reset() {
   for (const k of Object.keys(rows)) delete rows[k];
   bookings.length = 0;
+  confirmed = [];
+  confirmFails = false;
   insertFails = false;
   rows[TOKEN] = {
     id: 'q1', tenant_id: '00000000-0000-0000-0000-000000000001', customer_name: 'Sam', airport: 'Manchester Airport',
@@ -165,4 +174,21 @@ test('if the booking cannot be saved, the yes is kept and the quote stays open f
   assert.equal(rows[TOKEN].customer_response, 'yes');
   assert.notEqual(rows[TOKEN].status, 'converted', 'quote stays open so Create Booking remains available');
   assert.equal(bookings.length, 0);
+});
+
+test('a yes sends the customer confirmation with the payment link, once', async () => {
+  reset();
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  assert.equal(confirmed.length, 1);
+  assert.equal(confirmed[0].id, bookings[0].id);
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  assert.equal(confirmed.length, 1, 'a repeat tap sends nothing more');
+});
+
+test('a failed confirmation does not undo the booking', async () => {
+  reset();
+  confirmFails = true;
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  assert.equal(bookings.length, 1);
+  assert.equal(rows[TOKEN].status, 'converted');
 });
