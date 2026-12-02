@@ -192,3 +192,18 @@ test('a failed confirmation does not undo the booking', async () => {
   assert.equal(bookings.length, 1);
   assert.equal(rows[TOKEN].status, 'converted');
 });
+
+test('the booking carries the quote\'s passengers and bags, not the defaults', async () => {
+  reset();
+  rows[TOKEN].passengers = 3;
+  rows[TOKEN].luggage = '2 bags';
+  await handle({ method: 'POST', query: { t: TOKEN, r: 'yes' } }, fakeRes());
+  assert.equal(bookings[0].passengers, 3);
+  assert.equal(bookings[0].luggage, '2');
+});
+
+test('bag text that is not a plain count is kept as typed', () => {
+  assert.equal(Q.luggageFromQuote('2 large + golf clubs'), '2 large + golf clubs');
+  assert.equal(Q.luggageFromQuote('3'), '3');
+  assert.equal(Q.luggageFromQuote(null), '');
+});
