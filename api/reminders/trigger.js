@@ -89,6 +89,11 @@ async function getDriversByIds(ids) {
   return new Map(rows.map(d => [d.id, d]));
 }
 
+// Paragraphs separated by a blank line, with empty ones dropped.
+function smsParagraphs(parts) {
+  return parts.map((p) => (p || '').trim()).filter(Boolean).join('\n\n');
+}
+
 function driverClause(driversById, booking) {
   const driver = booking.assigned_driver_id ? driversById.get(booking.assigned_driver_id) : null;
   const first = driver?.full_name ? driver.full_name.trim().split(' ')[0] : null;
@@ -187,10 +192,10 @@ async function sendReminders(due, type, driversById) {
     const driverTxt = driverClause(driversById, booking);
 
     const brand     = brandFor(booking.tenant_id);
-    const questions = brand.phone ? `\n\nQuestions: ${brand.phone}` : '';
+    const questions = brand.phone ? `Questions: ${brand.phone}` : '';
     const smsBody = type === '7day'
-      ? `Hi ${firstName}, reminder: your ${named(brand)}transfer is ${daysText}.\n\n${route}\n${date} at ${time}\nPayment: ${method}${driverTxt}${questions}`
-      : `Hi ${firstName}, reminder: your ${named(brand)}transfer is ${daysText.toUpperCase()}!\n\n${route}\n${date} at ${time}\nPayment: ${method}${driverTxt}${questions}`;
+      ? smsParagraphs([`Hi ${firstName}, reminder: your ${named(brand)}transfer is ${daysText}.`, `${route}\n${date} at ${time}`, `Payment: ${method}`, driverTxt, questions])
+      : smsParagraphs([`Hi ${firstName}, reminder: your ${named(brand)}transfer is ${daysText.toUpperCase()}!`, `${route}\n${date} at ${time}`, `Payment: ${method}`, driverTxt, questions]);
 
     const pushTitle = type === '7day' ? `Transfer in ${daysAway} Days` : `Transfer ${daysText === 'today' ? 'Today' : 'Tomorrow'}`;
     const pushBody  = `${route} ${daysText} at ${time}.`;
