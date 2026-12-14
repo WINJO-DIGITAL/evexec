@@ -16,6 +16,10 @@ const BUSINESS = {
   phone: '07721 070370',
   phoneIntl: '+447721070370',
   email: 'book@evexec.co.uk',
+  // Public business address, as on the Google Business Profile (user-confirmed 2026-12-14).
+  // Coordinates are the postcode centroid for FY2 0FD from api.postcodes.io.
+  address: { street: 'Wheeler Hub Drive', locality: 'Blackpool', region: 'Lancashire', postcode: 'FY2 0FD', country: 'GB' },
+  geo: { latitude: 53.854963, longitude: -3.027048 },
   // Private hire operator licence (user, 19/10/2026).
   licence: 'PHO0079',
   whatsapp: 'https://wa.me/447721070370',

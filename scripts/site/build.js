@@ -254,8 +254,8 @@ function sectionsHtml(page) {
 
 // ── structured data ──────────────────────────────────────────────────────
 // The one description of the business, identical on every page (the homepage
-// gets it injected between <!-- evx:ld --> markers). A service-area business:
-// town only, no street address. No rating or review markup: Google does not
+// gets it injected between <!-- evx:ld --> markers). Includes the public
+// business address and postcode coordinates, matching the Google Business Profile. No rating or review markup: Google does not
 // show stars for reviews a business publishes about itself, and the visible
 // reviews on the site carry month-only dates.
 const BUSINESS_LD = {
@@ -269,7 +269,15 @@ const BUSINESS_LD = {
   telephone: BUSINESS.phoneIntl,
   email: BUSINESS.email,
   priceRange: '££',
-  address: { '@type': 'PostalAddress', addressLocality: 'Blackpool', addressRegion: 'Lancashire', addressCountry: 'GB' },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: BUSINESS.address.street,
+    addressLocality: BUSINESS.address.locality,
+    addressRegion: BUSINESS.address.region,
+    postalCode: BUSINESS.address.postcode,
+    addressCountry: BUSINESS.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: BUSINESS.geo.latitude, longitude: BUSINESS.geo.longitude },
   areaServed: [
     ...['Blackpool', 'Fylde', 'Wyre', 'Preston'].map((n) => ({ '@type': 'AdministrativeArea', name: n })),
     ...['Lytham St Annes', 'Poulton-le-Fylde', 'Fleetwood', 'Thornton-Cleveleys', 'Kirkham'].map((n) => ({ '@type': 'Place', name: n })),
