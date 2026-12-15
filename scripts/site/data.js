@@ -22,7 +22,12 @@ const BUSINESS = {
   geo: { latitude: 53.854963, longitude: -3.027048 },
   // Private hire operator licence (user, 19/10/2026).
   licence: 'PHO0079',
-  whatsapp: 'https://wa.me/447721070370',
+  // WhatsApp opens with a ready-typed first message so the visitor only has to press send.
+  whatsapp: 'https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.',
+  // Social profiles (user-confirmed 2026-12-15). The Facebook Page has no username, so it uses the profile id.
+  facebook: 'https://www.facebook.com/profile.php?id=61573301190822',
+  messenger: 'https://m.me/61573301190822',
+  instagram: 'https://www.instagram.com/evexec1/',
   googleProfile: 'https://g.page/r/CVPMqDntIQ3xEAE',
   googleReview: 'https://g.page/r/CVPMqDntIQ3xEAE/review',
   // Square logo for structured data, and the main brand photo.

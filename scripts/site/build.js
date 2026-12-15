@@ -240,7 +240,7 @@ const SECTIONS = {
   <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input name="company_website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn btn-gold" type="submit">Request my quote</button>
   <p class="form-msg" id="quoteMsg" role="status" aria-live="polite"></p>
-  <p class="note" style="margin:0">We reply with a fixed price, usually the same day. Prefer to talk? Call <a class="gold" href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a> or <a class="gold" href="${BUSINESS.whatsapp}" rel="noopener">WhatsApp us</a>.</p>
+  <p class="note" style="margin:0">We reply with a fixed price, usually the same day. Prefer to talk? Call <a class="gold" href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a>, <a class="gold" href="${BUSINESS.whatsapp}" rel="noopener">WhatsApp us</a> or <a class="gold" href="${BUSINESS.messenger}" rel="noopener">message us on Facebook</a>.</p>
 </form>`,
 };
 
@@ -287,7 +287,7 @@ const BUSINESS_LD = {
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     opens: '00:00', closes: '23:59',
   },
-  sameAs: [BUSINESS.googleProfile],
+  sameAs: [BUSINESS.googleProfile, BUSINESS.facebook, BUSINESS.instagram],
   hasMap: BUSINESS.googleProfile,
   founder: { '@type': 'Person', '@id': `${SITE}/#founder`, name: 'Moss', jobTitle: 'Founder & Driver' },
   hasOfferCatalog: {
@@ -383,8 +383,8 @@ const SCRIPT = `<script>
     btn.disabled=true;btn.textContent='Sending…';m.className='form-msg';m.textContent='';
     fetch('/api/quote-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
       .then(function(res){return res.json().then(function(j){if(!res.ok)throw new Error(j.error||'Request failed');return j;});})
-      .then(function(){f.reset();rr.classList.add('hidden');m.className='form-msg ok';m.textContent='Thank you. Your request has reached us and we will reply with a fixed price shortly.';if(window.gtag)gtag('event','generate_lead',{form:'quote'});})
-      .catch(function(){m.className='form-msg err';m.innerHTML='Sorry, that did not send. Please call <a class="gold" href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a> or WhatsApp us.';})
+      .then(function(){f.reset();rr.classList.add('hidden');m.className='form-msg ok';m.innerHTML='Thank you, your request has reached us. We reply with a fixed price, usually the same day. Need it sooner? <a class="gold" href="tel:${BUSINESS.phoneIntl}">Call ${BUSINESS.phone}</a> or <a class="gold" href="${BUSINESS.whatsapp}" rel="noopener">WhatsApp us</a>.';if(window.gtag)gtag('event','generate_lead',{form:'quote'});})
+      .catch(function(){var t='Hi EV Exec, my quote request would not send. '+[data.pickup_location&&('From: '+data.pickup_location),data.destination&&('To: '+data.destination),data.pickup_date&&('Date: '+data.pickup_date),data.name&&('Name: '+data.name)].filter(Boolean).join('. ');m.className='form-msg err';m.innerHTML='Sorry, that did not send. Please <a class="gold" href="${BUSINESS.whatsapp.split('?')[0]}?text='+encodeURIComponent(t)+'" rel="noopener">WhatsApp us your request</a> or call <a class="gold" href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a>.';})
       .finally(function(){btn.disabled=false;btn.textContent='Request my quote';});
   });
 })();
@@ -393,10 +393,9 @@ const SCRIPT = `<script>
 // Quoted services (and the quote page itself) lead with Get a Quote + Call;
 // everything else with Book Now + Get a Quote.
 function mobileCtaFor(page, book) {
-  const call = { quote: `tel:${BUSINESS.phoneIntl}`, quoteLabel: 'Call us' };
-  if (page.slug === 'quote') return { book: '/#quote', ...call };
-  if (book.startsWith('/quote')) return { book, bookLabel: 'Get a Quote', ...call };
-  return { book, quote: quoteHref(page.quoteService) };
+  if (page.slug === 'quote') return { book: '/#quote' };
+  if (book.startsWith('/quote')) return { book, bookLabel: 'Get a Quote' };
+  return { book };
 }
 
 function render(page) {
@@ -508,8 +507,8 @@ const CHROME_PAGES = {
   'terms-v3.html': {},
   'privacy.html': {},
   'booking.html': {},
-  'blog.html': {},
-  'manchester-airport-parking-vs-private-transfer.html': {},
+  'blog.html': { cta: true },
+  'manchester-airport-parking-vs-private-transfer.html': { cta: true },
 };
 
 // Hand-maintained pages also share the icon/font block. Old Google Fonts links,

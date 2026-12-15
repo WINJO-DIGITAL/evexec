@@ -131,11 +131,12 @@ html.evx-mega-open .evx-scrim{opacity:1;visibility:visible}
 .evx-g{display:inline-block;width:12px;height:12px;padding:3px;margin-right:7px;vertical-align:-5px;border-radius:50%;background:#fff;box-sizing:content-box}
 .evx-nap{font-style:normal;display:grid;gap:5px;margin-top:14px}
 .evx-nap strong{color:#fff}
+.evx-social{display:flex;gap:16px;margin-top:4px}
 .evx-foot-base{max-width:1280px;margin:34px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:12.5px;color:rgba(255,255,255,.45)}
 .evx-foot-base p{margin:0}
 /* Sticky Book / Quote bar on phones. site.js slides it away while a page's
    own Book / Quote buttons or a booking form are on screen. */
-.evx-mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(2,8,19,.94);border-top:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s ease}
+.evx-mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1.5fr 1fr 1.2fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(2,8,19,.94);border-top:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s ease}
 .evx-mobile-cta .evx-btn{min-height:48px;border-radius:12px;font-size:15px}
 .evx-mobile-cta.is-away{transform:translateY(110%)}
 @media(min-width:760px){.evx-mobile-cta{display:none}}
