@@ -163,3 +163,5 @@ html.evx-mega-open .evx-scrim{opacity:1;visibility:visible}
   .evx-cta-btns .evx-btn{flex:0 0 auto;padding:0 28px}
 }
 @media(prefers-reduced-motion:reduce){.evx-dd,.evx-mmenu,.evx-nav,.evx-btn{transition:none}}
+/* Small phones (320px wide, e.g. iPhone SE 1st gen): the Menu button ran past the right edge of the header. */
+@media(max-width:359px){.evx-header{padding-left:6px;padding-right:6px}.evx-nav{padding-left:8px;padding-right:8px;gap:8px}.evx-brand{gap:8px}.evx-menu-btn{padding:0 11px}}

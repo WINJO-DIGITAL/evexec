@@ -53,9 +53,19 @@
     const addressInput = document.getElementById('bwAddress');
 
     // Never swap the field out from under someone who has already started typing.
-    if (!addressInput || addressInput.dataset.googleAttached === 'true' || addressInput.value || document.activeElement === addressInput) {
+    if (!addressInput || addressInput.dataset.googleAttached === 'true') {
       return;
     }
+    // Someone is typing in the plain field: swap it once they leave it,
+    // keeping what they typed.
+    if (document.activeElement === addressInput) {
+      if (!addressInput.dataset.googleRetry) {
+        addressInput.dataset.googleRetry = 'true';
+        addressInput.addEventListener('blur', function () { initBookingAutocomplete(PlaceAutocompleteElement); }, { once: true });
+      }
+      return;
+    }
+    var typedAddress = addressInput.value || '';
 
     addressInput.dataset.googleAttached = 'true';
 
@@ -66,11 +76,23 @@
     autocomplete.id = 'bwAddressAutocomplete';
     autocomplete.placeholder = addressInput.placeholder || 'Enter address';
     autocomplete.className = addressInput.className;
+    if (typedAddress) { try { autocomplete.value = typedAddress; } catch (_) {} addressInput.value = typedAddress; }
 
     addressInput.type = 'hidden';
     addressInput.insertAdjacentElement('afterend', autocomplete);
 
     const hiddenFields = createHiddenFields(addressInput.parentElement);
+
+    // Keep what is typed in the box, even if no suggestion is picked (a
+    // postcode, or an address Google does not list). Without this the hidden
+    // field stayed empty and step 2 refused to continue with
+    // "Please enter your address to continue."
+    autocomplete.addEventListener('input', function (event) {
+      const source = event.composedPath && event.composedPath()[0];
+      if (source && typeof source.value === 'string') addressInput.value = source.value;
+      else if (typeof autocomplete.value === 'string') addressInput.value = autocomplete.value;
+      addressInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
 
     autocomplete.addEventListener('gmp-select', async function(event) {
       const place = event.placePrediction.toPlace();
@@ -100,9 +122,11 @@
     ['pickup_location', 'destination'].forEach(function (name) {
       var input = form.querySelector('[name="' + name + '"]');
       if (!input || input.dataset.googleAttached === 'true') return;
-      // Never swap the field out from under someone who is typing in it. Try
-      // again as soon as they leave it, if it is still empty.
-      if (input.value || document.activeElement === input) {
+      // Someone is typing in the plain field (they reached it before Google
+      // loaded). Don't swap it out from under them: swap it as soon as they
+      // leave it, keeping whatever they typed. (Previously the retry gave up
+      // if the field had text, so the suggestions never appeared.)
+      if (document.activeElement === input) {
         if (!input.dataset.googleRetry) {
           input.dataset.googleRetry = 'true';
           input.addEventListener('blur', function () { initQuoteAutocomplete(PlaceAutocompleteElement); }, { once: true });
@@ -110,6 +134,7 @@
         return;
       }
       input.dataset.googleAttached = 'true';
+      var typed = input.value || '';
 
       var placeholder = input.placeholder || '';
       var cls = input.className;
@@ -120,6 +145,9 @@
         box = new PlaceAutocompleteElement({ componentRestrictions: { country: ['gb'] } });
         box.placeholder = placeholder;
         box.className = cls;
+        // Carry over anything typed before the suggestions were ready, and keep
+        // the hidden field in sync with it.
+        if (typed) { try { box.value = typed; } catch (_) {} input.value = typed; }
         box.setAttribute('aria-label', input.closest('label') ? input.closest('label').textContent.replace('*', '').trim() : name);
         input.insertAdjacentElement('afterend', box);
 
@@ -151,6 +179,7 @@
       // do not clear hidden fields on reset, so clear this one by hand.
       form.addEventListener('reset', function () {
         input.value = '';
+        typed = '';
         if (box) box.remove();
         mount();
       });

@@ -14,7 +14,8 @@
     { "src": "*.xml", "use": "@vercel/static" },
     { "src": "*.txt", "use": "@vercel/static" },
     { "src": "favicon.ico", "use": "@vercel/static" },
-    { "src": "public/**", "use": "@vercel/static" }
+    { "src": "public/**", "use": "@vercel/static" },
+    { "src": "admin/**", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/(.*)", "continue": true, "headers": {"X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\")"} },
@@ -22,6 +23,7 @@
     { "src": "/((?!api/|public/).+)\\.html", "status": 308, "headers": {"Location": "/$1"} },
     { "src": "/((?!api/).+)/", "status": 308, "headers": {"Location": "/$1"} },
     { "src": "/(booking|account)", "headers": {"X-Robots-Tag": "noindex"}, "continue": true },
+    { "src": "/admin/(.*)", "headers": {"X-Robots-Tag": "noindex, nofollow"}, "continue": true },
     { "src": "/(.*)", "has": [{"type": "host", "value": "evexec.vercel.app"}], "headers": {"X-Robots-Tag": "noindex"}, "continue": true },
     { "src": "/t/([a-z0-9-]+)/(terms|privacy)", "dest": "/api/booking/index.js?r=legal&b=$1&kind=$2" },
     { "src": "/api/booking/(.*)", "dest": "/api/booking/index.js" },
@@ -37,6 +39,7 @@
     { "src": "/robots.txt", "dest": "/robots.txt" },
     { "src": "/booking", "dest": "/booking.html" },
     { "src": "/account", "dest": "/account.html" },
+    { "src": "/admin/leads", "dest": "/admin/leads/index.html" },
     { "src": "/terms", "dest": "/terms.html" },
     { "src": "/terms-v1", "dest": "/terms-v1.html" },
     { "src": "/terms-v2", "dest": "/terms-v2.html" },
