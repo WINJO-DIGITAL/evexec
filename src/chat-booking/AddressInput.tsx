@@ -14,7 +14,12 @@ type Props = {
   autoFocus?: boolean;
 };
 
-export function AddressInput({ value, onChange, onEnter, placeholder, label, autoFocus }: Props) {
+// On phones, focusing a box opens the keyboard and makes the page jump, so the
+// customer taps the box themselves. Mouse and trackpad users get the cursor.
+const canAutoFocus = () => !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+export function AddressInput({ value, onChange, onEnter, placeholder, label, autoFocus: wantFocus }: Props) {
+  const autoFocus = Boolean(wantFocus) && canAutoFocus();
   const host = useRef<HTMLDivElement>(null);
   const plain = useRef<HTMLInputElement>(null);
   const [google, setGoogle] = useState(false);
@@ -30,7 +35,9 @@ export function AddressInput({ value, onChange, onEnter, placeholder, label, aut
       if (cancelled || !PAE || !host.current) return;
       // Don't swap the box while someone is typing in it.
       if (document.activeElement === plain.current && plain.current && plain.current.value) return;
-      el = new PAE({ componentRestrictions: { country: ['gb'] } });
+      // UK addresses only (`includedRegionCodes` is the new widget's setting; the
+      // old `componentRestrictions` is ignored by it).
+      el = new PAE({ includedRegionCodes: ['gb'] });
       el.placeholder = placeholder;
       el.className = 'cb-places';
       el.setAttribute('aria-label', label);
@@ -51,6 +58,9 @@ export function AddressInput({ value, onChange, onEnter, placeholder, label, aut
           // Keep a place's name (a hotel, an office) as well as its address.
           latest.current(title && address.indexOf(title) !== 0 ? `${title}, ${address}` : address || title);
         } catch { /* keep what was typed */ }
+        // On phones Google's suggestions open full screen; when they close,
+        // bring the box (and its Continue button) back into view.
+        setTimeout(() => { try { host.current && host.current.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* ignore */ } }, 250);
       });
       host.current.appendChild(el);
       setGoogle(true);

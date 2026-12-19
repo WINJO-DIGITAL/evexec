@@ -69,11 +69,25 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
   // Before the first tap (initial load, "Book again") show questions at once.
   useEffect(() => { if (!interacted) setShownStep(step); }, [interacted, step]);
 
-  // Keep the newest question in view inside the chat window (never moves the page).
+  // Keep the newest question and its buttons in view.
+  // Desktop: the chat window scrolls by itself and the page stays still.
+  // Phones: there is no scroll box inside the page (it fights the finger), so
+  // the page moves just enough to show the new question and its buttons.
   useLayoutEffect(() => {
     const box = log.current;
     const q = current.current;
     if (!box || !interacted) return;
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      if (!q) return;
+      const header = document.getElementById('siteHeader');
+      const topLimit = (header ? header.getBoundingClientRect().bottom : 0) + 12;
+      const screen = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const r = q.getBoundingClientRect();
+      const below = r.bottom + 16 - screen; // how far the new turn runs off the screen
+      const by = Math.min(below, r.top - topLimit); // never push the question under the header
+      if (below > 0 && by > 0) window.scrollBy({ top: by, behavior: 'smooth' });
+      return;
+    }
     const top = q ? q.offsetTop - box.offsetTop - 12 : box.scrollHeight;
     box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }, [step, typing, done, ended, interacted]);

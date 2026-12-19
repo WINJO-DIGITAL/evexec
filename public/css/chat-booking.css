@@ -112,7 +112,7 @@
 @media (max-width:640px){
   .cb-title{font-size:25px}
   .cb-progress{flex-basis:80px}
-  .cb-log{max-height:min(72svh,620px)}
+  .cb-log{max-height:none;overflow:visible;padding-bottom:8px}
   .cb-bot{max-width:94%;font-size:15.5px}
   .cb-grid-6{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cb-rows>div{grid-template-columns:92px 1fr auto;font-size:14px}

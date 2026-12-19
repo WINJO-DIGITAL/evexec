@@ -185,3 +185,73 @@ test('changing a typed answer from the summary keeps what was typed', async ({ p
   await tap(page, 'Continue');
   await expect(chat(page).locator('.cb-summary')).toBeVisible();
 });
+
+/** A stand-in for Google's address box that records how it was set up. */
+async function fakePlaces(page: Page) {
+  await page.addInitScript(() => {
+    (window as any).EVEXEC_GOOGLE_MAPS_API_KEY = 'test-key';
+    class FakePAE extends HTMLElement {
+      constructor(opts: any) { super(); (window as any).__placesOptions = opts; }
+      connectedCallback() { if (!this.firstChild) { const i = document.createElement('input'); this.appendChild(i); } }
+      focus() { (this.querySelector('input') as HTMLInputElement).focus(); }
+    }
+    customElements.define('fake-pae', FakePAE);
+    (window as any).google = { maps: { importLibrary: async () => ({ PlaceAutocompleteElement: FakePAE }) } };
+  });
+  await page.reload();
+  await page.locator('#quote').scrollIntoViewIfNeeded();
+}
+
+test('address suggestions are limited to the UK', async ({ page }) => {
+  await fakePlaces(page);
+  await tap(page, 'Yes');
+  await tap(page, /To the airport/);
+  await tap(page, /^One way/);
+  await tap(page, /Manchester Airport/);
+  await expect(chat(page).locator('.cb-places')).toBeAttached();
+  const opts = await page.evaluate(() => (window as any).__placesOptions);
+  expect(opts.includedRegionCodes).toEqual(['gb']);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
+
+  test('the address box does not open the keyboard by itself', async ({ page }) => {
+    await fakePlaces(page);
+    await tap(page, 'Yes');
+    await tap(page, /To the airport/);
+    await tap(page, /^One way/);
+    await tap(page, /Manchester Airport/);
+    await expect(chat(page).locator('.cb-places')).toBeAttached();
+    await page.waitForTimeout(300);
+    const focused = await page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.cb'));
+    expect(focused).toBe(false);
+  });
+
+  test('the chat grows with the page (no scroll box inside the page) and the next buttons come into view', async ({ page }) => {
+    await tap(page, 'Yes');
+    await tap(page, /To the airport/);
+    await tap(page, /^One way/);
+    await tap(page, /Manchester Airport/);
+    await chat(page).getByLabel('Pickup address').fill('1 Promenade, Blackpool FY1 1AA');
+    await tap(page, 'Continue');
+    await tap(page, '2');
+    await tap(page, '2');
+    await tap(page, 'Tomorrow');
+    await tap(page, '14');
+    await tap(page, '14:30');
+    await tap(page, 'No extra stops');
+    const button = chat(page).getByRole('button', { name: 'Continue' });
+    await expect(button).toBeVisible();
+    await page.waitForTimeout(800); // smooth scroll
+    const r = await page.evaluate(() => {
+      const log = document.querySelector('.cb-log') as HTMLElement;
+      const btn = [...log.querySelectorAll('button')].filter((b) => b.textContent === 'Continue').pop() as HTMLElement;
+      const b = btn.getBoundingClientRect();
+      return { inner: log.scrollHeight - log.clientHeight, btnTop: b.top, btnBottom: b.bottom, vh: window.innerHeight };
+    });
+    expect(r.inner).toBeLessThanOrEqual(1);
+    expect(r.btnTop).toBeGreaterThan(0);
+    expect(r.btnBottom).toBeLessThanOrEqual(r.vh);
+  });
+});
