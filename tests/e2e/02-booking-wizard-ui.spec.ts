@@ -254,4 +254,30 @@ test.describe('on a phone', () => {
     expect(r.btnTop).toBeGreaterThan(0);
     expect(r.btnBottom).toBeLessThanOrEqual(r.vh);
   });
+  test('"Book Your Transfer" puts the booking box in the middle of the screen, below the top bar', async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.hx-btn', { hasText: 'Book Your Transfer' }).first().click();
+    await page.waitForTimeout(1200); // smooth scroll
+    const r = await page.evaluate(() => {
+      const box = (document.getElementById('quote') as HTMLElement).getBoundingClientRect();
+      const bar = (document.getElementById('siteHeader') as HTMLElement).getBoundingClientRect().bottom;
+      return { above: box.top - bar, below: window.innerHeight - box.bottom };
+    });
+    expect(r.above).toBeGreaterThan(0);
+    expect(Math.abs(r.above - r.below)).toBeLessThan(24);
+  });
+
+  test('arriving from another page with #quote also centres the box', async ({ page }) => {
+    await page.goto('/?airport=Manchester%20Airport#quote');
+    await expect(chat(page)).toContainText('Are you booking an airport transfer?');
+    await page.waitForTimeout(1200);
+    const r = await page.evaluate(() => {
+      const box = (document.getElementById('quote') as HTMLElement).getBoundingClientRect();
+      const bar = (document.getElementById('siteHeader') as HTMLElement).getBoundingClientRect().bottom;
+      return { above: box.top - bar, below: window.innerHeight - box.bottom };
+    });
+    expect(r.above).toBeGreaterThan(0);
+    expect(Math.abs(r.above - r.below)).toBeLessThan(24);
+  });
 });
+
