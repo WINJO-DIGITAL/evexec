@@ -1,0 +1,236 @@
+// The chat booking. The whole conversation is drawn from the answers so far:
+// each answered step shows the question and the customer's reply (tap the
+// reply to change it), then the next question with its buttons.
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Airport } from './config';
+import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL } from './config';
+import type { Answers, StepId } from './logic';
+import { buildPayload, nextStep, priceFor, rewindTo, stepsFor } from './logic';
+import { loadPlaces, loadPricing, loadRebook, loadSavedAddresses, submitBooking } from './site';
+import type { Ctx } from './steps';
+import { answerLabel, Controls, question } from './steps';
+
+type Props = { preselectAirport?: string; rebookId?: string };
+
+export function ChatBooking({ preselectAirport, rebookId }: Props) {
+  const [a, setA] = useState<Answers>({});
+  const [airports, setAirports] = useState<Airport[]>(FALLBACK_AIRPORTS);
+  const [extraStop, setExtraStop] = useState(FALLBACK_EXTRA_STOP);
+  const [saved, setSaved] = useState<{ label: string; address: string }[]>([]);
+  const [interacted, setInteracted] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [done, setDone] = useState<{ bookingId: string | null } | null>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const current = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    loadPricing().then(async (p) => {
+      setAirports(p.airports);
+      setExtraStop(p.extraStop);
+      if (rebookId) {
+        const r = await loadRebook(rebookId, p.airports);
+        if (r) setA(r as Answers);
+        try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* ignore */ }
+      }
+    });
+    loadSavedAddresses().then(setSaved);
+  }, [rebookId]);
+
+  const ctx: Ctx = { airports, extraStop, preselect: preselectAirport, saved, interacted };
+  const step = done ? null : nextStep(a);
+  const steps = stepsFor(a);
+  const past = steps.slice(0, step ? steps.indexOf(step) : steps.length);
+  const ended = !step && a.intent === 'no';
+
+  // A short "typing" pause before each new question feels like a conversation.
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (!interacted || !step || shown.current === step) { shown.current = step; return; }
+    shown.current = step;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTyping(true);
+    const t = setTimeout(() => setTyping(false), reduced ? 0 : 420);
+    return () => clearTimeout(t);
+  }, [step, interacted]);
+
+  // Keep the newest question in view inside the chat window (never moves the page).
+  useLayoutEffect(() => {
+    const box = log.current;
+    const q = current.current;
+    if (!box || !interacted) return;
+    const top = q ? q.offsetTop - box.offsetTop - 12 : box.scrollHeight;
+    box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }, [step, typing, done, ended, interacted]);
+
+  function answer(patch: Partial<Answers>) {
+    setInteracted(true);
+    if (patch.intent === 'yes') loadPlaces(); // start loading address suggestions early
+    setA((prev) => ({ ...prev, ...patch }));
+  }
+  function edit(s: StepId) {
+    if (done) return;
+    setInteracted(true);
+    setA((prev) => rewindTo(prev, s));
+  }
+  function restart() { setInteracted(true); setDone(null); setA({}); }
+
+  const total = stepsFor({ ...a, intent: 'yes' }).length - 1;
+  const progress = done ? 1 : Math.min(1, past.length / total);
+
+  return (
+    <div className="cb">
+      <div className="cb-head">
+        <h2 className="cb-title">Book Your <span>Transfer</span></h2>
+        <div className="cb-progress" role="progressbar" aria-label="Booking progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+          <span style={{ width: `${progress * 100}%` }} />
+        </div>
+      </div>
+      <div className="cb-log" ref={log} role="log" aria-live="polite" aria-relevant="additions">
+        {past.map((s) => (
+          <div className="cb-pair" key={s}>
+            <Bot q={question(s, a, ctx)} />
+            <button type="button" className="cb-me" onClick={() => edit(s)} disabled={Boolean(done)} aria-label={`${answerLabel(s, a)}. Change this answer`}>
+              <span>{answerLabel(s, a)}</span>
+              {!done && <svg className="cb-me-edit" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>}
+            </button>
+          </div>
+        ))}
+
+        <div ref={current}>
+          {typing && <div className="cb-bot cb-typing" aria-label="Typing"><i /><i /><i /></div>}
+          {!typing && step && step !== 'summary' && (
+            <div className="cb-turn">
+              <Bot q={question(step, a, ctx)} />
+              <div className="cb-controls"><Controls key={step} step={step} a={a} ctx={ctx} answer={answer} /></div>
+            </div>
+          )}
+          {!typing && step === 'summary' && (
+            <div className="cb-turn">
+              <Bot q={question('summary', a, ctx)} />
+              <Summary a={a} ctx={ctx} onEdit={edit} onBooked={(bookingId) => setDone({ bookingId })} />
+            </div>
+          )}
+          {ended && <NoThanks onRestart={restart} />}
+          {done && <Done a={a} bookingId={done.bookingId} onRestart={restart} />}
+        </div>
+      </div>
+      {past.length > 0 && !done && !ended && (
+        <div className="cb-foot">
+          <button type="button" className="cb-link" onClick={() => edit(past[past.length - 1])}>← Back</button>
+          <span className="cb-muted">Tap any answer to change it</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Bot({ q }: { q: { lead?: string; text: string; hint?: string } }) {
+  return (
+    <div className="cb-bot">
+      {q.lead && <p className="cb-lead">{q.lead}</p>}
+      <p>{q.text}</p>
+      {q.hint && <p className="cb-hint">{q.hint}</p>}
+    </div>
+  );
+}
+
+function NoThanks({ onRestart }: { onRestart: () => void }) {
+  return (
+    <div className="cb-turn">
+      <div className="cb-bot">
+        <p>No problem. We also do private hire, corporate travel, events and long-distance journeys.</p>
+        <p className="cb-hint">Ask for a quote and we'll reply with a price, or give us a call.</p>
+      </div>
+      <div className="cb-controls cb-grid cb-grid-2">
+        <a className="cb-opt cb-opt-link" href={QUOTE_URL}>Get a Quote</a>
+        <a className="cb-opt cb-opt-link" href={'tel:' + PHONE_TEL}>Call {PHONE_DISPLAY}</a>
+        <button type="button" className="cb-opt cb-span-2" onClick={onRestart}>Actually, I'm booking an airport transfer</button>
+      </div>
+    </div>
+  );
+}
+
+function Summary({ a, ctx, onEdit, onBooked }: { a: Answers; ctx: Ctx; onEdit: (s: StepId) => void; onBooked: (id: string | null) => void }) {
+  const [terms, setTerms] = useState(false);
+  const [honey, setHoney] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const price = priceFor(a, ctx.airports, ctx.extraStop);
+  const stops = (a.stops || []).filter((s) => s.trim()).length;
+  const rows: [string, string, StepId][] = [
+    ['Journey', `${answerLabel('direction', a)}, ${answerLabel('trip', a).toLowerCase()}`, 'direction'],
+    ['Airport', answerLabel('airport', a), 'airport'],
+    [a.direction === 'to' ? 'Pickup' : 'Drop-off', answerLabel('address', a), 'address'],
+    ...(a.direction === 'from' ? [['Flight', answerLabel('flight', a), 'flight'] as [string, string, StepId]] : []),
+    [a.direction === 'to' ? 'Pickup time' : 'Landing time', answerLabel('when', a), 'when'],
+    ...(a.trip === 'return' ? [[a.direction === 'to' ? 'Return landing' : 'Return pickup', answerLabel('retWhen', a), 'retWhen'] as [string, string, StepId]] : []),
+    ...(a.trip === 'return' && a.direction === 'to' ? [['Return flight', answerLabel('retFlight', a), 'retFlight'] as [string, string, StepId]] : []),
+    ['Passengers', String(a.passengers), 'passengers'],
+    ['Suitcases', String(a.bags || 0), 'bags'],
+    ['Extra stops', stops ? (a.stops || []).join('; ') : 'None', 'stops'],
+    ['Name', a.name || '', 'contact'],
+    ['Phone', a.phone || '', 'contact'],
+    ...(a.email ? [['Email', a.email, 'contact'] as [string, string, StepId]] : []),
+  ];
+
+  async function send() {
+    if (!terms) { setError('Please tick the box to accept the cancellation policy.'); return; }
+    setBusy(true);
+    setError(null);
+    const r = await submitBooking(buildPayload(a, honey));
+    setBusy(false);
+    if (r.ok) onBooked(r.bookingId); else setError(r.error);
+  }
+
+  return (
+    <div className="cb-summary">
+      <dl className="cb-rows">
+        {rows.map(([k, v, s]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd><button type="button" className="cb-link" onClick={() => onEdit(s)} aria-label={`Change ${k.toLowerCase()}`}>Change</button></div>
+        ))}
+      </dl>
+      <div className="cb-price">
+        {price != null ? (
+          <><strong>£{price}</strong><span>Fixed price for {a.trip === 'return' ? 'your return journey' : 'this journey'}{stops ? `, including ${stops} extra stop${stops > 1 ? 's' : ''}` : ''}. Nothing extra unless you agree it first. You pay once we confirm.</span></>
+        ) : (
+          <span>We'll confirm the price before your booking is confirmed. You pay once we confirm.</span>
+        )}
+      </div>
+      <div className="cb-terms">
+        <p className="cb-terms-title">Before you book: cancellations</p>
+        <p>Free more than 48 hours before pickup. 25% of the fare from 48 hours before, 50% from 24 hours before, and the full fare from 2 hours before, once the driver has set off, or if no one is there to be picked up. If someone you booked for cancels, it counts as your cancellation. Changing flight details or the passenger's name is free. If we cancel, you get a full refund.</p>
+        <label className="cb-check">
+          <input type="checkbox" checked={terms} onChange={(e: any) => { setTerms(e.currentTarget.checked); setError(null); }} />
+          <span>I have read and accept the <a href="/terms#cancellation" target="_blank" rel="noopener">Booking, Payment, Changes and Cancellation Policy</a> and the <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>, including the cancellation charges above. I understand that if my booking is confirmed I must pay the price and any cancellation charge due under these terms.</span>
+        </label>
+      </div>
+      <div className="cb-hp" aria-hidden="true"><label>Leave this empty<input tabIndex={-1} autoComplete="off" value={honey} onChange={(e: any) => setHoney(e.currentTarget.value)} /></label></div>
+      {error && <p className="cb-error" role="alert">{error}</p>}
+      <button type="button" className="cb-btn cb-btn-wide cb-btn-big" onClick={send} disabled={busy} aria-busy={busy}>
+        {busy ? <><span className="cb-spin" aria-hidden="true" /> Sending…</> : 'Request Booking · I Agree to Pay if Confirmed'}
+      </button>
+    </div>
+  );
+}
+
+function Done({ a, bookingId, onRestart }: { a: Answers; bookingId: string | null; onRestart: () => void }) {
+  const first = (a.name || '').split(' ')[0];
+  return (
+    <div className="cb-turn">
+      <div className="cb-bot cb-success">
+        <p className="cb-lead">Booking request received</p>
+        <p>Thank you{first ? `, ${first}` : ''}. Here's what happens next:</p>
+        <ol>
+          <li>Our team checks availability for your journey.</li>
+          <li>{a.email ? `Once it's confirmed, we email you at ${a.email}.` : "Once it's confirmed, we let you know."} We may also text you.</li>
+          <li>Then you choose how to pay, by card online or cash on the day, from your booking page.</li>
+        </ol>
+      </div>
+      <div className="cb-controls">
+        <a className="cb-btn cb-btn-wide cb-btn-big" href={bookingId ? `/booking?id=${encodeURIComponent(bookingId)}` : '/booking'}>View My Booking Status</a>
+        <button type="button" className="cb-link cb-mt" onClick={onRestart}>Make another booking</button>
+      </div>
+    </div>
+  );
+}
