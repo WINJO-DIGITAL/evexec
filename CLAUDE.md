@@ -503,7 +503,7 @@ The platform provider supplies software only (website, Operator app, Driver App)
 
 **Update (12/11/2026, owner request):** a confirmed booking now gets the two-tap text for everyone with a phone number, alongside the email, from both accept paths (`sendBookingConfirmed` in `lib/notify.js`; the Operator app route does the same). It replaces the earlier "request received" text for the same booking (same kind), so the office sees one text per booking, now the confirmed one. A "journey unavailable" text is still only handed off when there is no email.
 
-## Update — 2026-12-19: homepage booking is a chat (preview, awaiting approval)
+## Update — 2026-12-19: homepage booking is a chat (approved, merged to main)
 
 User asked for a messaging-style booking in place of the 3-step form. Design: `docs/superpowers/specs/2026-12-19-chat-booking-design.md`.
 
