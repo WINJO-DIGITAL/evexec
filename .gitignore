@@ -6,3 +6,6 @@ node_modules/
 evexecoperator/
 evexecdriverapp/
 tests/browser/out/
+.superpowers/
+tests/.build/
+package-lock.json
