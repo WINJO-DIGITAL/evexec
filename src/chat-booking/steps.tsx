@@ -1,7 +1,7 @@
 // What the assistant asks at each step, how the customer's answer reads back
 // in the chat, and the buttons / fields for answering. One entry per step.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Airport } from './config';
 import { MAX_BAGS, MAX_PASSENGERS, MAX_STOPS, OTHER_AIRPORT, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL } from './config';
 import { fmtWhen } from './dates';
@@ -16,6 +16,10 @@ export type Ctx = {
   preselect?: string;
   saved: { label: string; address: string }[];
   interacted: boolean;
+  /** Details of a signed-in customer, to fill in the contact step. */
+  prefill: { name?: string; phone?: string; email?: string };
+  /** Answers from before the customer went back to change one: typed answers start from these. */
+  previous: Answers;
 };
 
 export type Question = { lead?: string; text: string; hint?: string };
@@ -135,14 +139,14 @@ export function Controls({ step, a, ctx, answer }: ControlProps & { step: StepId
     );
     case 'airport': return <AirportStep a={a} ctx={ctx} answer={answer} />;
     case 'address': return <AddressStep a={a} ctx={ctx} answer={answer} />;
-    case 'flight': return <TextStep initial={a.flight} placeholder="e.g. EZY2145" label="Flight number" upper validate={validateFlight} onDone={(v) => answer({ flight: v })} />;
-    case 'retFlight': return <TextStep initial={a.retFlight} placeholder="e.g. EZY2146" label="Return flight number" upper validate={validateFlight} onDone={(v) => answer({ retFlight: v })} />;
+    case 'flight': return <TextStep initial={a.flight || ctx.previous.flight} placeholder="e.g. EZY2145" label="Flight number" upper validate={validateFlight} onDone={(v) => answer({ flight: v })} />;
+    case 'retFlight': return <TextStep initial={a.retFlight || ctx.previous.retFlight} placeholder="e.g. EZY2146" label="Return flight number" upper validate={validateFlight} onDone={(v) => answer({ retFlight: v })} />;
     case 'passengers': return <PassengersStep answer={answer} />;
     case 'bags': return <BagsStep answer={answer} />;
     case 'when': return <DatePicker onPick={(date, time) => answer({ date, time })} />;
     case 'retWhen': return <DatePicker after={{ date: a.date!, time: a.time! }} onPick={(retDate, retTime) => answer({ retDate, retTime })} />;
     case 'stops': return <StopsStep a={a} ctx={ctx} answer={answer} />;
-    case 'contact': return <ContactStep a={a} answer={answer} />;
+    case 'contact': return <ContactStep a={a} ctx={ctx} answer={answer} />;
     default: return null;
   }
 }
@@ -172,7 +176,7 @@ function AirportStep({ a, ctx, answer }: ControlProps) {
 }
 
 function AddressStep({ a, ctx, answer }: ControlProps) {
-  const [v, setV] = useState(a.address || '');
+  const [v, setV] = useState(a.address || ctx.previous.address || '');
   const [err, setErr] = useState<string | null>(null);
   const go = () => { if (v.trim().length < 4) { setErr('Please enter your address or postcode.'); return; } answer({ address: v.trim() }); };
   const to = a.direction === 'to';
@@ -235,7 +239,7 @@ function BagsStep({ answer }: Pick<ControlProps, 'answer'>) {
 }
 
 function StopsStep({ a, ctx, answer }: ControlProps) {
-  const [stops, setStops] = useState<string[]>(a.stops && a.stops.length ? a.stops : []);
+  const [stops, setStops] = useState<string[]>(a.stops && a.stops.length ? a.stops : (ctx.previous.stops || []));
   const [err, setErr] = useState<string | null>(null);
   if (!stops.length) return (
     <div className="cb-grid cb-grid-2">
@@ -266,11 +270,17 @@ function StopsStep({ a, ctx, answer }: ControlProps) {
   );
 }
 
-function ContactStep({ a, answer }: Pick<ControlProps, 'a' | 'answer'>) {
-  const [name, setName] = useState(a.name || '');
-  const [phone, setPhone] = useState(a.phone || '');
-  const [email, setEmail] = useState(a.email || '');
+function ContactStep({ a, ctx, answer }: ControlProps) {
+  const [name, setName] = useState(a.name || ctx.previous.name || ctx.prefill.name || '');
+  const [phone, setPhone] = useState(a.phone || ctx.previous.phone || ctx.prefill.phone || '');
+  const [email, setEmail] = useState(a.email || ctx.previous.email || ctx.prefill.email || '');
   const [errs, setErrs] = useState<Record<string, string>>({});
+  // The sign-in may finish after this step appears: fill only empty fields.
+  useEffect(() => {
+    if (ctx.prefill.name) setName((v) => v || ctx.prefill.name || '');
+    if (ctx.prefill.phone) setPhone((v) => v || ctx.prefill.phone || '');
+    if (ctx.prefill.email) setEmail((v) => v || ctx.prefill.email || '');
+  }, [ctx.prefill]);
   const go = () => {
     const e: Record<string, string> = {};
     if (name.trim().length < 2) e.name = 'Please enter your full name.';

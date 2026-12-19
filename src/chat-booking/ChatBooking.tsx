@@ -7,7 +7,7 @@ import type { Airport } from './config';
 import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL } from './config';
 import type { Answers, StepId } from './logic';
 import { buildPayload, nextStep, priceFor, rewindTo, stepsFor } from './logic';
-import { loadPlaces, loadPricing, loadRebook, loadSavedAddresses, submitBooking } from './site';
+import { getSession, loadPlaces, loadPricing, loadRebook, loadSavedAddresses, submitBooking } from './site';
 import type { Ctx } from './steps';
 import { answerLabel, Controls, question } from './steps';
 
@@ -19,7 +19,8 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
   const [extraStop, setExtraStop] = useState(FALLBACK_EXTRA_STOP);
   const [saved, setSaved] = useState<{ label: string; address: string }[]>([]);
   const [interacted, setInteracted] = useState(false);
-  const [typing, setTyping] = useState(false);
+  const [prefill, setPrefill] = useState<Ctx['prefill']>({});
+  const [previous, setPrevious] = useState<Answers>({});
   const [done, setDone] = useState<{ bookingId: string | null } | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLDivElement>(null);
@@ -37,22 +38,36 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
     loadSavedAddresses().then(setSaved);
   }, [rebookId]);
 
-  const ctx: Ctx = { airports, extraStop, preselect: preselectAirport, saved, interacted };
+  // Signed-in customer's details for the contact step (sign-in loads late, so
+  // look again when that step is reached).
+  const atContact = nextStep(a) === 'contact';
+  useEffect(() => {
+    getSession().then((s) => {
+      if (!s || !s.user) return;
+      const m = (s.user.user_metadata || {}) as Record<string, unknown>;
+      setPrefill({ name: typeof m.full_name === 'string' ? m.full_name : undefined, phone: typeof m.phone === 'string' ? m.phone : undefined, email: s.user.email });
+    });
+  }, [atContact]);
+
+  const ctx: Ctx = { airports, extraStop, preselect: preselectAirport, saved, interacted, prefill, previous };
   const step = done ? null : nextStep(a);
   const steps = stepsFor(a);
   const past = steps.slice(0, step ? steps.indexOf(step) : steps.length);
   const ended = !step && a.intent === 'no';
 
   // A short "typing" pause before each new question feels like a conversation.
-  const shown = useRef<string | null>(null);
+  // `typing` is worked out during render (not set afterwards by an effect), so
+  // a new question never flashes up and then disappears behind the dots.
+  const [shownStep, setShownStep] = useState<StepId | null>(step);
+  const typing = interacted && step !== null && step !== shownStep;
   useEffect(() => {
-    if (!interacted || !step || shown.current === step) { shown.current = step; return; }
-    shown.current = step;
+    if (!typing) return;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTyping(true);
-    const t = setTimeout(() => setTyping(false), reduced ? 0 : 420);
+    const t = setTimeout(() => setShownStep(step), reduced ? 0 : 420);
     return () => clearTimeout(t);
-  }, [step, interacted]);
+  }, [typing, step]);
+  // Before the first tap (initial load, "Book again") show questions at once.
+  useEffect(() => { if (!interacted) setShownStep(step); }, [interacted, step]);
 
   // Keep the newest question in view inside the chat window (never moves the page).
   useLayoutEffect(() => {
@@ -71,9 +86,10 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
   function edit(s: StepId) {
     if (done) return;
     setInteracted(true);
-    setA((prev) => rewindTo(prev, s));
+    setPrevious(a);
+    setA(rewindTo(a, s));
   }
-  function restart() { setInteracted(true); setDone(null); setA({}); }
+  function restart() { setInteracted(true); setDone(null); setPrevious({}); setA({}); }
 
   const total = stepsFor({ ...a, intent: 'yes' }).length - 1;
   const progress = done ? 1 : Math.min(1, past.length / total);
@@ -190,13 +206,6 @@ function Summary({ a, ctx, onEdit, onBooked }: { a: Answers; ctx: Ctx; onEdit: (
           <div key={k}><dt>{k}</dt><dd>{v}</dd><button type="button" className="cb-link" onClick={() => onEdit(s)} aria-label={`Change ${k.toLowerCase()}`}>Change</button></div>
         ))}
       </dl>
-      <div className="cb-price">
-        {price != null ? (
-          <><strong>£{price}</strong><span>Fixed price for {a.trip === 'return' ? 'your return journey' : 'this journey'}{stops ? `, including ${stops} extra stop${stops > 1 ? 's' : ''}` : ''}. Nothing extra unless you agree it first. You pay once we confirm.</span></>
-        ) : (
-          <span>We'll confirm the price before your booking is confirmed. You pay once we confirm.</span>
-        )}
-      </div>
       <div className="cb-terms">
         <p className="cb-terms-title">Before you book: cancellations</p>
         <p>Free more than 48 hours before pickup. 25% of the fare from 48 hours before, 50% from 24 hours before, and the full fare from 2 hours before, once the driver has set off, or if no one is there to be picked up. If someone you booked for cancels, it counts as your cancellation. Changing flight details or the passenger's name is free. If we cancel, you get a full refund.</p>
@@ -207,8 +216,16 @@ function Summary({ a, ctx, onEdit, onBooked }: { a: Answers; ctx: Ctx; onEdit: (
       </div>
       <div className="cb-hp" aria-hidden="true"><label>Leave this empty<input tabIndex={-1} autoComplete="off" value={honey} onChange={(e: any) => setHoney(e.currentTarget.value)} /></label></div>
       {error && <p className="cb-error" role="alert">{error}</p>}
-      <button type="button" className="cb-btn cb-btn-wide cb-btn-big" onClick={send} disabled={busy} aria-busy={busy}>
-        {busy ? <><span className="cb-spin" aria-hidden="true" /> Sending…</> : 'Request Booking · I Agree to Pay if Confirmed'}
+      {/* The total price sits directly before the order button (consumer contract rules). */}
+      <div className="cb-price" id="cbOrderLine">
+        {price != null ? (
+          <><strong>£{price}</strong><span>Fixed price for {a.trip === 'return' ? 'your return journey' : 'this journey'}{stops ? `, including ${stops} extra stop${stops > 1 ? 's' : ''}` : ''}. Nothing extra unless you agree it first. You pay once we confirm.</span></>
+        ) : (
+          <span>We'll confirm the price before your booking is confirmed. You pay once we confirm.</span>
+        )}
+      </div>
+      <button type="button" className="cb-btn cb-btn-wide cb-btn-big" id="cbSubmit" onClick={send} disabled={busy} aria-busy={busy}>
+        {busy ? <><span className="cb-spin" aria-hidden="true" /> Sending…</> : 'Request Transfer · I Agree to Pay if Confirmed'}
       </button>
     </div>
   );

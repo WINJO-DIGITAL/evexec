@@ -1,276 +1,187 @@
 /**
- * Browser (UI) tests for the 3-step booking wizard on index.html.
- * Tests navigation, validation, state persistence, and form submission.
+ * Browser (UI) tests for the chat booking on the homepage (#quote).
+ * Every /api call is answered by the test, so nothing is booked for real.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type Route } from '@playwright/test';
 
-const tomorrow = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 3);
-  return d.toISOString().split('T')[0];
+const CONFIG = {
+  pricing: {
+    airports: [
+      { name: 'Manchester Airport', oneWay: 90, ret: 170 },
+      { name: 'Liverpool Airport', oneWay: 95, ret: 180 },
+    ],
+    extraStop: 5,
+  },
 };
 
+let lastBody: any = null;
+
+async function mockApi(page: Page, create?: (route: Route) => Promise<void>) {
+  lastBody = null;
+  await page.route('**/api/config*', (r) => r.fulfill({ json: CONFIG }));
+  await page.route('**/api/booking/create', async (r) => {
+    lastBody = JSON.parse(r.request().postData() || '{}');
+    if (create) return create(r);
+    return r.fulfill({ json: { success: true, bookingId: 'bk-123' } });
+  });
+  await page.route('**/api/**', (r) => (r.request().url().includes('/api/config') || r.request().url().includes('/api/booking/create')) ? r.fallback() : r.fulfill({ json: {} }));
+  await page.route(/maps\.googleapis\.com/, (r) => r.abort());
+}
+
+const chat = (page: Page) => page.locator('#quote .cb');
+const tap = (page: Page, name: string | RegExp) => chat(page).getByRole('button', { name, exact: typeof name === 'string' }).last().click();
+const me = (page: Page, text: string | RegExp) => chat(page).locator('.cb-me', { hasText: text });
+
+/** Goes from the greeting to the summary: from the airport, return, Manchester. */
+async function fillToSummary(page: Page) {
+  await tap(page, 'Yes');
+  await tap(page, /From the airport/);
+  await tap(page, /^Return/);
+  await tap(page, /Manchester Airport/);
+  await expect(chat(page)).toContainText('£170 return');
+  await chat(page).getByLabel('Drop-off address').fill('1 Promenade, Blackpool FY1 1AA');
+  await tap(page, 'Continue');
+  await chat(page).getByLabel('Flight number').fill('ezy 2145');
+  await tap(page, 'Continue');
+  await tap(page, '2');
+  await tap(page, '1');
+  // Outward: tomorrow at 14:30
+  await tap(page, 'Tomorrow');
+  await tap(page, '14');
+  await tap(page, '14:30');
+  // Return: first enabled day after tomorrow in the calendar, 09:00
+  const days = chat(page).locator('.cb-cal-day:not([disabled])');
+  await days.nth(2).click();
+  await tap(page, '09');
+  await tap(page, '09:00');
+  await tap(page, 'No extra stops');
+  await chat(page).getByLabel('Full name').fill('Sam Smith');
+  await chat(page).getByLabel('Phone number').fill('07700 900123');
+  await chat(page).getByLabel(/Email/).fill('sam@example.com');
+  await tap(page, 'Continue');
+  await expect(chat(page).locator('.cb-summary')).toBeVisible();
+}
+
 test.beforeEach(async ({ page }) => {
+  await mockApi(page);
   await page.goto('/');
-  // Scroll to the booking wizard
-  await page.locator('#bwStep1').scrollIntoViewIfNeeded();
+  await page.locator('#quote').scrollIntoViewIfNeeded();
 });
 
-// ── Step navigation ────────────────────────────────────────────────────────────
-
-test('Step 1 is visible on page load', async ({ page }) => {
-  await expect(page.locator('#bwStep1')).toBeVisible();
-  await expect(page.locator('#bwStep2')).toBeHidden();
-  await expect(page.locator('#bwStep3')).toBeHidden();
+test('opens with the greeting and Yes / No buttons', async ({ page }) => {
+  await expect(chat(page)).toContainText('Are you booking an airport transfer?');
+  await expect(chat(page).getByRole('button', { name: 'Yes' })).toBeVisible();
+  await expect(chat(page).getByRole('button', { name: 'No' })).toBeVisible();
 });
 
-test('Cannot proceed past Step 1 without selecting a journey type', async ({ page }) => {
-  // Try to find a "Next" button for step 1 and click before selecting type
-  const next = page.locator('#bwNext1, button[data-next="2"]').first();
-  if (await next.isVisible()) {
-    await next.click();
-    // Step 2 must still be hidden
-    await expect(page.locator('#bwStep2')).toBeHidden();
-  }
+test('"No" ends politely with a quote link and a way back', async ({ page }) => {
+  await tap(page, 'No');
+  await expect(chat(page).getByRole('link', { name: 'Get a Quote' })).toHaveAttribute('href', '/quote');
+  await tap(page, /Actually, I'm booking/);
+  await expect(chat(page)).toContainText('Are you booking an airport transfer?');
 });
 
-test('Selecting "To Airport" and continuing shows Step 2', async ({ page }) => {
-  // Select "To Airport" journey type
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) {
-    await toAirportBtn.click();
-    await page.locator('#bwNext1').first().click();
-    await expect(page.locator('#bwStep2')).toBeVisible();
-  }
+test('questions come in order and the address question follows the direction', async ({ page }) => {
+  await tap(page, 'Yes');
+  await expect(chat(page)).toContainText('going to the airport or from the airport');
+  await tap(page, /To the airport/);
+  await tap(page, /One way/);
+  await tap(page, /Liverpool Airport/);
+  await expect(chat(page)).toContainText('£95 one way');
+  await expect(chat(page)).toContainText("What's your pickup address?");
 });
 
-test('Back button on Step 3 returns to Step 2 without data loss', async ({ page }) => {
-  // Navigate forward to Step 3
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const airportSelect = page.locator('#bwAirport');
-  if (await airportSelect.isVisible()) await airportSelect.selectOption('Manchester Airport');
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  // Fill step 3 fields
-  await page.locator('#bwDate').fill(tomorrow());
-  await page.locator('#bwTime').fill('08:30');
-  await page.locator('#bwName').fill('Back-Button Test');
-
-  // Click back
-  await page.locator('#bwBack3').click();
-  await expect(page.locator('#bwStep2')).toBeVisible();
-
-  // Go forward again — Step 3 data must persist
-  if (await next2.isVisible()) await next2.click();
-  const name = await page.locator('#bwName').inputValue();
-  expect(name).toBe('Back-Button Test');
+test('tapping an earlier answer goes back to that question and keeps later answers', async ({ page }) => {
+  await tap(page, 'Yes');
+  await tap(page, /To the airport/);
+  await tap(page, /One way/);
+  await tap(page, /Liverpool Airport/);
+  await me(page, 'One way').click();
+  await expect(chat(page)).toContainText('One way, or a return journey?');
+  await tap(page, /^Return/);
+  // Airport already answered, so the chat goes straight to the address with the return price.
+  await expect(chat(page)).toContainText('£180 return');
+  await expect(me(page, 'Liverpool Airport')).toBeVisible();
 });
 
-// ── Date/Time visual separation (regression for touching boxes) ───────────────
-
-test('Travel Date and Travel Time inputs have visible gap between them', async ({ page }) => {
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  const dateInput = page.locator('#bwDate');
-  const timeInput = page.locator('#bwTime');
-
-  await expect(dateInput).toBeVisible();
-  await expect(timeInput).toBeVisible();
-
-  const dateBox = await dateInput.boundingBox();
-  const timeBox = await timeInput.boundingBox();
-
-  if (dateBox && timeBox) {
-    const gap = timeBox.x - (dateBox.x + dateBox.width);
-    // The gap between the right edge of date box and left edge of time box
-    // must be at least 8px (gap-2 in Tailwind = 8px)
-    expect(gap).toBeGreaterThanOrEqual(8);
-  }
+test('5+ passengers points to a quote instead of booking', async ({ page }) => {
+  await tap(page, 'Yes');
+  await tap(page, /From the airport/);
+  await tap(page, /One way/);
+  await tap(page, /Manchester Airport/);
+  await chat(page).getByLabel('Drop-off address').fill('FY1 1AA');
+  await tap(page, 'Continue');
+  await chat(page).getByLabel('Flight number').fill('BA12');
+  await tap(page, 'Continue');
+  await tap(page, '5+');
+  await expect(chat(page)).toContainText('seats up to 4 passengers');
+  await expect(chat(page).getByRole('link', { name: 'Get a Quote' })).toBeVisible();
 });
 
-test('On mobile (375px), date and time inputs are not overlapping', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  const dateInput = page.locator('#bwDate');
-  const timeInput = page.locator('#bwTime');
-
-  const dateBox = await dateInput.boundingBox();
-  const timeBox = await timeInput.boundingBox();
-
-  if (dateBox && timeBox) {
-    // Inputs must not overlap — either side by side with gap or stacked
-    const xOverlap = dateBox.x < timeBox.x + timeBox.width && timeBox.x < dateBox.x + dateBox.width;
-    const yOverlap = dateBox.y < timeBox.y + timeBox.height && timeBox.y < dateBox.y + dateBox.height;
-    expect(xOverlap && yOverlap).toBe(false);
-  }
+test('flight number and phone are checked before moving on', async ({ page }) => {
+  await tap(page, 'Yes');
+  await tap(page, /From the airport/);
+  await tap(page, /One way/);
+  await tap(page, /Manchester Airport/);
+  await chat(page).getByLabel('Drop-off address').fill('FY1 1AA');
+  await tap(page, 'Continue');
+  await tap(page, 'Continue');
+  await expect(chat(page).getByRole('alert')).toContainText('flight number');
 });
 
-// ── Validation ────────────────────────────────────────────────────────────────
+test('summary shows the price and dates in DD/MM/YYYY; terms must be ticked', async ({ page }) => {
+  await fillToSummary(page);
+  const summary = chat(page).locator('.cb-summary');
+  await expect(summary).toContainText('£170');
+  await expect(summary).toContainText(/\d{2}\/\d{2}\/\d{4} at 14:30/);
+  await tap(page, /Request Transfer/);
+  await expect(chat(page).getByRole('alert')).toContainText('cancellation policy');
+  expect(lastBody).toBeNull();
+});
 
-test('Submit without name shows an error, does not call API', async ({ page }) => {
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  // Fill date and time but leave name blank
-  await page.locator('#bwDate').fill(tomorrow());
-  await page.locator('#bwTime').fill('07:00');
-  await page.locator('#bwPhone').fill('07700900123');
-
-  // Intercept to confirm API was NOT called
-  let apiCalled = false;
-  page.on('request', req => {
-    if (req.url().includes('/api/booking/create')) apiCalled = true;
+test('a complete booking sends the same request as before and shows what happens next', async ({ page }) => {
+  await fillToSummary(page);
+  await chat(page).locator('.cb-check input').check();
+  await tap(page, /Request Transfer/);
+  await expect(chat(page)).toContainText('Booking request received');
+  await expect(chat(page).getByRole('link', { name: 'View My Booking Status' })).toHaveAttribute('href', '/booking?id=bk-123');
+  expect(lastBody).toMatchObject({
+    journey_type: 'From Airport', airport: 'Manchester Airport', pickup_location: 'Manchester Airport',
+    dropoff_address: '1 Promenade, Blackpool FY1 1AA', flight_number: 'EZY2145', passengers: 2, luggage: '1 piece',
+    travel_time: '14:30', return_journey: true, return_time: '09:00', return_pickup: '1 Promenade, Blackpool FY1 1AA',
+    customer_name: 'Sam Smith', customer_phone: '07700 900123', customer_email: 'sam@example.com',
+    terms_accepted: true, company_website: '', additional_stops: [],
   });
-
-  await page.locator('#bwSubmit').click();
-  // Wait briefly
-  await page.waitForTimeout(1000);
-  expect(apiCalled).toBe(false);
+  expect(lastBody.travel_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(lastBody.return_date > lastBody.travel_date).toBe(true);
 });
 
-// ── Return journey fields ─────────────────────────────────────────────────────
-
-test('Return journey section is hidden by default on Step 3', async ({ page }) => {
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  await expect(page.locator('#bwReturnSection')).toBeHidden();
+test('a server error is shown in the chat and the booking can be sent again', async ({ page }) => {
+  await page.unroute('**/api/booking/create');
+  await page.route('**/api/booking/create', (r) => { lastBody = JSON.parse(r.request().postData() || '{}'); return r.fulfill({ status: 429, json: { error: 'Too many requests. Please try again later.' } }); });
+  await fillToSummary(page);
+  await chat(page).locator('.cb-check input').check();
+  await tap(page, /Request Transfer/);
+  await expect(chat(page).getByRole('alert')).toContainText('Too many requests');
+  await expect(chat(page).getByRole('button', { name: /Request Transfer/ })).toBeEnabled();
 });
 
-test('Toggling return journey shows return date and time fields', async ({ page }) => {
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  const returnToggle = page.locator('[id*="bwReturn"][type="checkbox"], input[type="checkbox"][id*="return"]').first();
-  if (await returnToggle.isVisible()) {
-    await returnToggle.check();
-    await expect(page.locator('#bwReturnSection')).toBeVisible();
-    await expect(page.locator('#bwRetDate')).toBeVisible();
-    await expect(page.locator('#bwRetTime')).toBeVisible();
-  }
+test('on a 390px phone the chat fits the screen and buttons are large', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#quote').scrollIntoViewIfNeeded();
+  const box = await chat(page).boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(390);
+  const yes = await chat(page).getByRole('button', { name: 'Yes' }).boundingBox();
+  expect(yes!.height).toBeGreaterThanOrEqual(48);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
 });
 
-// ── Passenger counter ─────────────────────────────────────────────────────────
-
-test('Passenger counter clamps at 1 minimum', async ({ page }) => {
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  // Click decrement three times from default 1
-  for (let i = 0; i < 3; i++) {
-    await page.locator('#bwPaxDec').click();
-  }
-  const count = await page.locator('#bwPaxCount').textContent();
-  expect(Number(count)).toBe(1);
-});
-
-test('Passenger counter clamps at 4 maximum', async ({ page }) => {
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  for (let i = 0; i < 10; i++) {
-    await page.locator('#bwPaxInc').click();
-  }
-  const count = await page.locator('#bwPaxCount').textContent();
-  expect(Number(count)).toBe(4);
-});
-
-// ── Full happy-path submission ─────────────────────────────────────────────────
-
-test('Complete booking submission returns bookingId and shows success', async ({ page }) => {
-  let capturedBookingId: string | null = null;
-
-  page.on('response', async res => {
-    if (res.url().includes('/api/booking/create') && res.status() === 200) {
-      const body = await res.json().catch(() => ({}));
-      if (body.bookingId) capturedBookingId = body.bookingId;
-    }
-  });
-
-  const toAirportBtn = page.locator('[data-type="To Airport"], button:has-text("To Airport")').first();
-  if (await toAirportBtn.isVisible()) await toAirportBtn.click();
-
-  const next1 = page.locator('#bwNext1').first();
-  if (await next1.isVisible()) await next1.click();
-
-  const airportSelect = page.locator('#bwAirport');
-  if (await airportSelect.isVisible()) await airportSelect.selectOption('Manchester Airport');
-
-  const next2 = page.locator('#bwNext2').first();
-  if (await next2.isVisible()) await next2.click();
-
-  await page.locator('#bwDate').fill(tomorrow());
-  await page.locator('#bwTime').fill('09:00');
-  await page.locator('#bwName').fill('E2E Test User');
-  await page.locator('#bwPhone').fill('07700900999');
-  await page.locator('#bwEmail').fill('e2e@evexec-test.invalid');
-  await page.locator('#bwTerms').check();
-
-  await page.locator('#bwSubmit').click();
-
-  // Wait up to 8 s for the API to respond
-  await page.waitForFunction(
-    () => {
-      const el = document.querySelector('[id*="Success"], [id*="success"], .success-message');
-      return el && window.getComputedStyle(el).display !== 'none';
-    },
-    { timeout: 8_000 },
-  ).catch(() => null); // don't fail here — we check capturedBookingId below
-
-  expect(capturedBookingId).toMatch(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-  );
+test('changing a typed answer from the summary keeps what was typed', async ({ page }) => {
+  await fillToSummary(page);
+  await chat(page).getByRole('button', { name: 'Change name' }).click();
+  await expect(chat(page).getByLabel('Full name')).toHaveValue('Sam Smith');
+  await expect(chat(page).getByLabel('Phone number')).toHaveValue('07700 900123');
+  await tap(page, 'Continue');
+  await expect(chat(page).locator('.cb-summary')).toBeVisible();
 });

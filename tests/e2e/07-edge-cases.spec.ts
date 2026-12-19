@@ -55,14 +55,9 @@ test('Booking form shows user-friendly error when API fails mid-submission', asy
     }),
   );
 
-  // Fill wizard... (abbreviated — detailed wizard fill in 02 spec)
-  // Just assert the button becomes re-enabled and an error message appears
-  const submitBtn = page.locator('#bwSubmit');
-  if (await submitBtn.isVisible()) {
-    // Simulate submission state by checking button text change
-    // Full wizard flow covered in spec 02; here we just validate error UI
-    await expect(submitBtn).toBeVisible();
-  }
+  // The chat booking's error handling (message shown in the chat, button usable
+  // again) is tested end to end in 02-booking-wizard-ui.spec.ts.
+  await expect(page.locator('#chatBooking')).toBeVisible();
 });
 
 // ── Input boundary / injection guards ────────────────────────────────────────

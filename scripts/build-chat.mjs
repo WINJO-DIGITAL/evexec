@@ -22,5 +22,9 @@ await build({
     'react/jsx-runtime': 'preact/jsx-runtime',
   },
   legalComments: 'none',
+  charset: 'utf8',
+  // preact/compat says it has no side effects, but its React event handling
+  // (onChange on inputs) is set up when it loads: keep it.
+  ignoreAnnotations: true,
   logLevel: 'info',
 });

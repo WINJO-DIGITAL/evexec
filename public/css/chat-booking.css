@@ -6,7 +6,7 @@
 .cb-title span{color:var(--cb-gold);font-weight:700}
 .cb-progress{flex:0 0 120px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .cb-progress span{display:block;height:100%;background:var(--cb-gold);border-radius:4px;transition:width .35s ease}
-.cb-log{height:clamp(460px,68vh,640px);overflow-y:auto;overscroll-behavior:contain;padding:6px 4px 20px;scrollbar-width:thin;scrollbar-color:#3a4350 transparent}
+.cb-log{min-height:200px;max-height:clamp(460px,68vh,640px);overflow-y:auto;overscroll-behavior:contain;padding:6px 4px 20px;scrollbar-width:thin;scrollbar-color:#3a4350 transparent}
 .cb-pair,.cb-turn{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;animation:cbIn .26s cubic-bezier(.2,.8,.2,1) both}
 .cb-bot{align-self:flex-start;max-width:88%;background:var(--cb-bot);border:1px solid var(--cb-line);border-radius:16px 16px 16px 4px;padding:12px 16px;font-size:16px;line-height:1.5}
 .cb-bot p{margin:0}
@@ -28,7 +28,7 @@
 .cb-opt{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 16px;border-radius:8px;border:1px solid var(--cb-line);background:rgba(255,255,255,.04);color:#fff;font:600 16px/1.3 Jost,Arial,sans-serif;text-align:left;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,transform .08s}
 .cb-opt:hover:not(:disabled){border-color:#4a5463}
 .cb-opt:active:not(:disabled){transform:scale(.98)}
-.cb-opt.cb-selected{border-color:var(--cb-gold);background:rgba(213,165,56,.06)}
+.cb-opt.cb-selected,.cb-opt.cb-selected:hover:not(:disabled){border-color:var(--cb-gold);background:rgba(213,165,56,.06)}
 .cb-opt:disabled{opacity:.3;cursor:not-allowed}
 .cb-opt-link{justify-content:center;text-align:center}
 .cb-num,.cb-opt-sm{justify-content:center;text-align:center;padding:10px 4px;font-size:18px}
@@ -112,7 +112,7 @@
 @media (max-width:640px){
   .cb-title{font-size:25px}
   .cb-progress{flex-basis:80px}
-  .cb-log{height:min(72svh,620px)}
+  .cb-log{max-height:min(72svh,620px)}
   .cb-bot{max-width:94%;font-size:15.5px}
   .cb-grid-6{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cb-rows>div{grid-template-columns:92px 1fr auto;font-size:14px}

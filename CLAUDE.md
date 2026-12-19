@@ -502,3 +502,12 @@ The platform provider supplies software only (website, Operator app, Driver App)
 
 
 **Update (12/11/2026, owner request):** a confirmed booking now gets the two-tap text for everyone with a phone number, alongside the email, from both accept paths (`sendBookingConfirmed` in `lib/notify.js`; the Operator app route does the same). It replaces the earlier "request received" text for the same booking (same kind), so the office sees one text per booking, now the confirmed one. A "journey unavailable" text is still only handed off when there is no email.
+
+## Update — 2026-12-19: homepage booking is a chat (preview, awaiting approval)
+
+User asked for a messaging-style booking in place of the 3-step form. Design: `docs/superpowers/specs/2026-12-19-chat-booking-design.md`.
+
+- **Source** `src/chat-booking/` (React + TypeScript; Preact runs it via `react` → `preact/compat`, ~18 KB gzip). **Built file** `public/js/chat-booking.js` (committed), styles `public/css/chat-booking.css`. After editing the source run `npm run build:chat`; never edit the built file. Type check: `npx tsc -p tsconfig.chat.json`.
+- **Flow** (`logic.ts` `stepsFor`): greeting (No → quote/call) → to/from → one way/return → airport (operator's prices from `/api/config`, plus "another UK airport", typed) → address (Google Places, loaded once the customer taps Yes; typed text accepted) → flight number (pickups) → passengers 1–4 (5+ → quote) → suitcases 0–4 / More (≤8) → date and time (Today / Tomorrow / In 2 hours / calendar; 24-hour hour then 5-minute buttons) → return date/time and return flight when they apply → extra stops → name, phone, email (optional) → summary with the cancellation box, tick box, price directly above "Request Transfer · I Agree to Pay if Confirmed" (checked by `tests/unit/legal.test.cjs`) → success.
+- Tapping any earlier answer rewinds to it (`rewindTo` keeps later answers that still apply). Same `/api/booking/create` body as the old form (`buildPayload`); `?airport=` highlights an airport, `?rebook=` prefills.
+- Tests: `tests/unit/chat-booking.test.cjs` (in `npm run test:unit`), `tests/e2e/02-booking-wizard-ui.spec.ts` (all API calls mocked).

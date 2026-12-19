@@ -9,3 +9,4 @@ tests/browser/out/
 .superpowers/
 tests/.build/
 package-lock.json
+test-results/
