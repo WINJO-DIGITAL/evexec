@@ -10,6 +10,7 @@ import { buildPayload, nextStep, priceFor, rewindTo, stepsFor } from './logic';
 import { getSession, loadPlaces, loadPricing, loadRebook, loadSavedAddresses, submitBooking } from './site';
 import type { Ctx } from './steps';
 import { answerLabel, Controls, question } from './steps';
+import { IconBack } from './icons';
 
 type Props = { preselectAirport?: string; rebookId?: string };
 
@@ -147,7 +148,7 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
       </div>
       {past.length > 0 && !done && !ended && (
         <div className="cb-foot">
-          <button type="button" className="cb-link" onClick={() => edit(past[past.length - 1])}>← Back</button>
+          <button type="button" className="cb-link" onClick={() => edit(past[past.length - 1])}><IconBack /> Back</button>
           <span className="cb-muted">Tap any answer to change it</span>
         </div>
       )}

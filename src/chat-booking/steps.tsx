@@ -9,6 +9,7 @@ import type { Answers, StepId } from './logic';
 import { priceFor, validateEmail, validateFlight, validatePhone } from './logic';
 import { AddressInput } from './AddressInput';
 import { DatePicker } from './DatePicker';
+import { IconArrive, IconClose, IconDepart } from './icons';
 
 export type Ctx = {
   airports: Airport[];
@@ -82,7 +83,7 @@ export function answerLabel(step: StepId, a: Answers): string {
 
 type ControlProps = { a: Answers; ctx: Ctx; answer: (patch: Partial<Answers>) => void };
 
-function Choice({ label, sub, selected, onClick, icon }: { label: string; sub?: string; selected?: boolean; onClick: () => void; icon?: string }) {
+function Choice({ label, sub, selected, onClick, icon }: { label: string; sub?: string; selected?: boolean; onClick: () => void; icon?: any }) {
   return (
     <button type="button" className={'cb-opt' + (selected ? ' cb-selected' : '')} onClick={onClick}>
       {icon && <span className="cb-opt-icon" aria-hidden="true">{icon}</span>}
@@ -127,8 +128,8 @@ export function Controls({ step, a, ctx, answer }: ControlProps & { step: StepId
     );
     case 'direction': return (
       <div className="cb-grid cb-grid-2">
-        <Choice icon="↗" label="To the airport" sub="I'm flying out" onClick={() => answer({ direction: 'to' })} />
-        <Choice icon="↘" label="From the airport" sub="I'm landing" onClick={() => answer({ direction: 'from' })} />
+        <Choice icon={<IconDepart />} label="To the airport" sub="I'm flying out" onClick={() => answer({ direction: 'to' })} />
+        <Choice icon={<IconArrive />} label="From the airport" sub="I'm landing" onClick={() => answer({ direction: 'from' })} />
       </div>
     );
     case 'trip': return (
@@ -258,7 +259,7 @@ function StopsStep({ a, ctx, answer }: ControlProps) {
         <div className="cb-row" key={i}>
           <AddressInput value={s} autoFocus label={`Stop ${i + 1} address`} placeholder={`Stop ${i + 1} address or postcode`}
             onChange={(x) => { const n = stops.slice(); n[i] = x; setStops(n); setErr(null); }} />
-          <button type="button" className="cb-icon-btn" aria-label={`Remove stop ${i + 1}`} onClick={() => setStops(stops.filter((_, j) => j !== i))}>×</button>
+          <button type="button" className="cb-icon-btn" aria-label={`Remove stop ${i + 1}`} onClick={() => setStops(stops.filter((_, j) => j !== i))}><IconClose /></button>
         </div>
       ))}
       {err && <p className="cb-error" role="alert">{err}</p>}

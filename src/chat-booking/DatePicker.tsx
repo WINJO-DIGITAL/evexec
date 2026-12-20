@@ -2,6 +2,7 @@
 // DD/MM/YYYY, times as 24-hour buttons (hour, then minutes in 5s). Nothing
 // earlier than now (UK time) or than `after` can be chosen.
 
+import { IconBack, IconNext } from './icons';
 import { useState } from 'react';
 import { addDays, fmtDate, ukNow, ukNowPlus, validateWhen, weekday } from './dates';
 
@@ -43,7 +44,7 @@ export function DatePicker({ after, onPick }: Props) {
     return (
       <div className="cb-picker">
         <div className="cb-picker-head">
-          <button type="button" className="cb-link" onClick={() => { setDate(null); setHour(null); }}>← {fmtDate(date)}</button>
+          <button type="button" className="cb-link" onClick={() => { setDate(null); setHour(null); }}><IconBack /> {fmtDate(date)}</button>
           <span className="cb-muted">{hour == null ? 'Choose the hour' : 'Choose the minutes'}</span>
         </div>
         {hour == null ? (
@@ -95,9 +96,9 @@ function Calendar({ min, onPick }: { min: string; onPick: (d: string) => void })
   return (
     <div className="cb-cal">
       <div className="cb-cal-head">
-        <button type="button" className="cb-cal-nav" onClick={() => move(-1)} disabled={!canBack} aria-label="Previous month">‹</button>
+        <button type="button" className="cb-cal-nav" onClick={() => move(-1)} disabled={!canBack} aria-label="Previous month"><IconBack /></button>
         <span aria-live="polite">{pad(ym.m)}/{ym.y}</span>
-        <button type="button" className="cb-cal-nav" onClick={() => move(1)} aria-label="Next month">›</button>
+        <button type="button" className="cb-cal-nav" onClick={() => move(1)} aria-label="Next month"><IconNext /></button>
       </div>
       <div className="cb-cal-grid" role="grid">
         {DAYS.map((d) => <span key={d} className="cb-cal-dow">{d}</span>)}
