@@ -86,7 +86,7 @@ const MEGA = {
     megaCol('Rated on Google', `<a class="evx-mega-rating" href="${BUSINESS.googleProfile}" target="_blank" rel="noopener">${googleG('evx-g')}<span class="evx-stars" aria-hidden="true">★★★★★</span> ${RATING.value} &middot; ${RATING.count} reviews</a><blockquote class="evx-mega-quote">&ldquo;${REVIEWS[0].text}&rdquo;<cite>${REVIEWS[0].name}, Google review</cite></blockquote>`) + megaNext(book),
 };
 
-function header({ current = '', book = '/#quote' } = {}) {
+function header({ current = '', book = '/book' } = {}) {
   const items = MENU.map((m) => {
     const cur = m.key === current ? ' is-current' : '';
     return `<li class="evx-has-dd evx-mega-li"><button class="evx-navlink${cur}" type="button" aria-expanded="false" aria-controls="evx-dd-${m.key}"${cur ? ' aria-current="page"' : ''}>${m.label}${chevron}</button><div class="evx-dd evx-mega" id="evx-dd-${m.key}" role="region" aria-label="${m.label}">${MEGA[m.key](book)}</div></li>`;
@@ -141,7 +141,7 @@ function footer() {
 <!-- /evx:footer -->`;
 }
 
-function mobileCta({ book = '/#quote', bookLabel = 'Book Now' } = {}) {
+function mobileCta({ book = '/book', bookLabel = 'Book Now' } = {}) {
   // Book (or quote) first, then one-tap Call and WhatsApp so a phone visitor can always reach a person.
   return `<!-- evx:cta -->
 <div class="evx-mobile-cta" id="evxMobileCta"><a class="evx-btn evx-btn-gold" href="${book}">${bookLabel}</a><a class="evx-btn evx-btn-dark" href="tel:${BUSINESS.phoneIntl}" aria-label="Call EV Exec on ${BUSINESS.phone}">Call</a><a class="evx-btn evx-btn-dark" href="${BUSINESS.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></div>

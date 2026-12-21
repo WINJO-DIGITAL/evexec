@@ -67,7 +67,11 @@
       var v = e.target && e.target.getAttribute && e.target.getAttribute('data-v');
       if (v) choose(v);
     });
-    document.body.appendChild(banner);
+    // On the booking page (/book) the banner sits in the page above the chat,
+    // taking its own space, so it never covers the booking buttons.
+    var slot = document.querySelector('[data-consent-slot]');
+    if (slot) { banner.classList.add('evx-consent-inline'); slot.parentNode.insertBefore(banner, slot); }
+    else document.body.appendChild(banner);
   }
 
   var css = document.createElement('style');
@@ -76,10 +80,15 @@
     'background:#07111f;color:rgba(255,255,255,.85);border:1px solid rgba(213,165,56,.45);border-radius:16px;' +
     'padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:14px/1.5 Jost,system-ui,sans-serif}' +
     '.evx-consent p{margin:0 0 12px}.evx-consent a{color:#d5a538}' +
+    '.evx-consent .evx-gi{width:1em;height:1em;vertical-align:-.14em;margin:0 .25em;display:inline-block}' +
     '.evx-consent-btns{display:flex;gap:10px;justify-content:flex-end}' +
     '.evx-consent button{min-height:44px;padding:0 20px;border-radius:10px;font:600 14px Jost,system-ui,sans-serif;cursor:pointer;' +
     'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}' +
-    '.evx-consent .evx-consent-ok{background:#d5a538;color:#020813;border-color:#d5a538}';
+    '.evx-consent .evx-consent-ok{background:#d5a538;color:#020813;border-color:#d5a538}' +
+    '.evx-consent.evx-consent-inline{position:static;flex:0 0 auto;max-width:none;margin:0;border-radius:0;border-width:0 0 1px;box-shadow:none;' +
+    'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:10px 16px;font-size:13px}' +
+    '.evx-consent.evx-consent-inline p{margin:0;flex:1 1 260px;max-width:620px}' +
+    '.evx-consent.evx-consent-inline button{min-height:38px;padding:0 16px}';
   document.head.appendChild(css);
 
   window.evxCookieSettings = function () { show(); };

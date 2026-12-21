@@ -27,7 +27,7 @@ const href = (slug) => (slug ? `/${slug}` : '/');
 const gbp = (n) => `£${n}`;
 
 // Opens the homepage booking form with the airport already highlighted.
-const bookHref = (airportName) => (airportName ? `/?airport=${encodeURIComponent(airportName)}#quote` : '/#quote');
+const bookHref = (airportName) => (airportName ? `/book?airport=${encodeURIComponent(airportName)}` : '/book');
 const quoteHref = (service) => (service ? `/quote?service=${encodeURIComponent(service)}` : '/quote');
 
 const ICONS = {
@@ -80,7 +80,7 @@ function crumbs(page) {
 function heroBlock(page) {
   const h = page.hero || {};
   const chips = (h.prices || []).map((p) => `<div class="chip"><b>${esc(p.value)}</b><small>${esc(p.label)}</small></div>`).join('');
-  const primary = h.primary || { label: 'Book Your Transfer', href: page.bookHref || '/#quote' };
+  const primary = h.primary || { label: 'Book Your Transfer', href: page.bookHref || '/book' };
   const secondary = h.secondary || { label: 'Get a Quote', href: quoteHref(page.quoteService) };
   return `<section class="hero">
   ${crumbs(page)}
@@ -185,7 +185,7 @@ const SECTIONS = {
     `<li><a href="${it.href}">${esc(it.label)}${it.tag ? `<span>${esc(it.tag)}</span>` : '<span>→</span>'}</a></li>`).join('')}</ul>`,
 
   cta: (s, page) => `<div class="evx-cta" data-evx-cta-zone><div class="evx-cta-photo evx-lazy-bg" role="img" aria-label="EV Exec Tesla Model Y outside Blackpool Tower at night"></div><div class="evx-cta-body"><p class="evx-cta-loc">Blackpool &amp; Fylde Coast</p><h2>${s.title}</h2><p>${s.text}</p><div class="evx-cta-btns">
-  <a class="evx-btn evx-btn-gold" href="${(s.primary && s.primary.href) || page.bookHref || '/#quote'}">${esc((s.primary && s.primary.label) || 'Book Your Transfer')}</a>
+  <a class="evx-btn evx-btn-gold" href="${(s.primary && s.primary.href) || page.bookHref || '/book'}">${esc((s.primary && s.primary.label) || 'Book Your Transfer')}</a>
   ${ctaSecondary(s, page)}</div></div></div>`,
 
   quoteForm: (s) => `${sectionHead(s)}<form class="card form" id="quoteForm" novalidate data-evx-cta-zone>
@@ -393,7 +393,7 @@ const SCRIPT = `<script>
 // Quoted services (and the quote page itself) lead with Get a Quote + Call;
 // everything else with Book Now + Get a Quote.
 function mobileCtaFor(page, book) {
-  if (page.slug === 'quote') return { book: '/#quote' };
+  if (page.slug === 'quote') return { book: '/book' };
   if (book.startsWith('/quote')) return { book, bookLabel: 'Get a Quote' };
   return { book };
 }
@@ -401,7 +401,7 @@ function mobileCtaFor(page, book) {
 function render(page) {
   const canonical = url(page.slug);
   const ogImage = `${SITE}/public/images/${page.ogImage || 'ev-exec-image-1.jpg'}`;
-  const book = page.bookHref || '/#quote';
+  const book = page.bookHref || '/book';
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -430,7 +430,7 @@ ${chrome.HEAD}
 </head>
 <body class="evx-has-cta">
 <a class="skip" href="#main">Skip to content</a>
-${chrome.header({ current: page.navKey, book: book.startsWith('/quote') ? '/#quote' : book })}
+${chrome.header({ current: page.navKey, book: book.startsWith('/quote') ? '/book' : book })}
 <main id="main">
 ${heroBlock(page)}
 ${sectionsHtml(page)}
@@ -500,7 +500,7 @@ function syncVercel(pages) {
 // These pages are not generated, but carry the same header, menus and footer
 // between <!-- evx:header --> / <!-- evx:footer --> markers.
 const CHROME_PAGES = {
-  'index.html': { book: '#quote', cta: true },
+  'index.html': { book: '/book', cta: true },
   'terms.html': {},
   'terms-v1.html': {},
   'terms-v2.html': {},
@@ -513,7 +513,7 @@ const CHROME_PAGES = {
 
 // Hand-maintained pages also share the icon/font block. Old Google Fonts links,
 // their preconnects and the old non-square icon are replaced by headCommon().
-const HEAD_PAGES = ['index.html', 'terms.html', 'terms-v1.html', 'terms-v2.html', 'terms-v3.html', 'privacy.html', 'booking.html', 'manchester-airport-parking-vs-private-transfer.html', 'blog.html', 'account.html'];
+const HEAD_PAGES = ['index.html', 'terms.html', 'terms-v1.html', 'terms-v2.html', 'terms-v3.html', 'privacy.html', 'booking.html', 'manchester-airport-parking-vs-private-transfer.html', 'blog.html', 'account.html', 'book.html'];
 
 function normalizeHead(file, html) {
   const block = headCommon();
@@ -546,7 +546,7 @@ function injectChrome() {
     let html = fs.readFileSync(f, 'utf8');
     const before = html;
     if (!/<!-- evx:header -->[\s\S]*?<!-- \/evx:header -->/.test(html)) throw new Error(`${file}: missing evx:header markers`);
-    html = html.replace(/<!-- evx:header -->[\s\S]*?<!-- \/evx:header -->/, () => chrome.header({ current: opts.current || '', book: opts.book || '/#quote' }));
+    html = html.replace(/<!-- evx:header -->[\s\S]*?<!-- \/evx:header -->/, () => chrome.header({ current: opts.current || '', book: opts.book || '/book' }));
     if (opts.cta) html = html.replace(/<!-- evx:cta -->[\s\S]*?<!-- \/evx:cta -->/, () => chrome.mobileCta({ book: opts.book }));
     if (/<!-- evx:footer -->[\s\S]*?<!-- \/evx:footer -->/.test(html)) html = html.replace(/<!-- evx:footer -->[\s\S]*?<!-- \/evx:footer -->/, () => chrome.footer());
     if (!html.includes('/public/css/chrome.css')) html = html.replace('</head>', `${chrome.HEAD}\n</head>`);

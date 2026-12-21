@@ -511,3 +511,19 @@ User asked for a messaging-style booking in place of the 3-step form. Design: `d
 - **Flow** (`logic.ts` `stepsFor`): greeting (No → quote/call) → to/from → one way/return → airport (operator's prices from `/api/config`, plus "another UK airport", typed) → address (Google Places, loaded once the customer taps Yes; typed text accepted) → flight number (pickups) → passengers 1–4 (5+ → quote) → suitcases 0–4 / More (≤8) → date and time (Today / Tomorrow / In 2 hours / calendar; 24-hour hour then 5-minute buttons) → return date/time and return flight when they apply → extra stops → name, phone, email (optional) → summary with the cancellation box, tick box, price directly above "Request Transfer · I Agree to Pay if Confirmed" (checked by `tests/unit/legal.test.cjs`) → success.
 - Tapping any earlier answer rewinds to it (`rewindTo` keeps later answers that still apply). Same `/api/booking/create` body as the old form (`buildPayload`); `?airport=` highlights an airport, `?rebook=` prefills.
 - Tests: `tests/unit/chat-booking.test.cjs` (in `npm run test:unit`), `tests/e2e/02-booking-wizard-ui.spec.ts` (all API calls mocked).
+
+## Update — 2026-12-21: booking moved to its own page, /book (preview)
+
+User asked for a dedicated full-screen booking page instead of the chat inside the homepage. Design agreed in chat (my recommendation, user approved).
+
+- **`/book`** (`book.html`, styles `public/css/book.css`, React `src/chat-booking/BookPage.tsx`): slim top bar (logo, Call, WhatsApp, Close), then the chat filling the screen. The page itself never scrolls; only the conversation does (`.cb-page`). Phones: trust strip (5.0 on Google, fixed price, free cancellation 48h+) and a route/price bar above the chat. Wide screens (≥960px): a "Your journey" card beside the chat that fills in as the customer answers, with the fixed price, how payment works, why EV Exec and the plain-English cancellation line. `noindex` (meta + `X-Robots-Tag`), route in `vercel.json`.
+- **Every booking link goes to `/book`** (`?airport=<name>` to highlight an airport). Source of truth: `bookHref` in `scripts/site/build.js` and the `chrome.js` defaults; run `npm run build:pages` after changing them. Old links (`/#quote`, `/?airport=`, `/?rebook=`) are sent on to `/book` by a one-line script at the top of `index.html`.
+- **Homepage `#quote`** is now a short teaser (three steps and "Start Booking"); the homepage no longer loads the chat bundle.
+- **Saved progress**: the chat keeps answers for the browser tab (`sessionStorage` `evx_book_v1`, 6 hours) so a refresh, the back button or a phone call does not lose a booking; cleared when the request is sent.
+- **Sign-in on /book**: the page has no sign-in script of its own; if the browser has a saved Supabase sign-in, `site.ts` loads the library so the booking links to the account. Anonymous visitors load nothing extra.
+- **Success step** shows the booking reference (from `/api/booking/get`), the booking-status link, WhatsApp and phone.
+- **Analytics**: `booking_step` and `booking_submitted` events, only when the visitor accepted Google Analytics (`window.gtag` exists).
+- **Cookie banner on /book** sits in the page above the chat (`data-consent-slot` in `book.html`, `consent.js`), never over the booking buttons.
+- Payment flow unchanged (checked 21/12/2026): after the operator accepts, the Booking Confirmed email (and the two-tap text) links to `/booking?id=`, where the customer picks card (Stripe) or cash.
+- Tests: `tests/e2e/02-booking-wizard-ui.spec.ts` (19, runs against `/book`).
+

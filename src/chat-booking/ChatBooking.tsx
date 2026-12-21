@@ -4,7 +4,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Airport } from './config';
-import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL } from './config';
+import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL, WHATSAPP_URL } from './config';
 import type { Answers, StepId } from './logic';
 import { buildPayload, nextStep, priceFor, rewindTo, stepsFor } from './logic';
 import { getSession, loadPlaces, loadPricing, loadRebook, loadSavedAddresses, submitBooking } from './site';
@@ -12,10 +12,44 @@ import type { Ctx } from './steps';
 import { answerLabel, Controls, question } from './steps';
 import { IconBack } from './icons';
 
-type Props = { preselectAirport?: string; rebookId?: string };
+type Props = {
+  preselectAirport?: string;
+  rebookId?: string;
+  /** 'page': the dedicated /book page (the chat fills the screen and scrolls inside itself). */
+  mode?: 'inline' | 'page';
+  /** Told about every change, for the "Your journey" card on /book. */
+  onChange?: (a: Answers, info: { airports: Airport[]; extraStop: number; done: boolean }) => void;
+};
 
-export function ChatBooking({ preselectAirport, rebookId }: Props) {
-  const [a, setA] = useState<Answers>({});
+// Progress is kept for this browser tab, so a refresh, the back button or a
+// phone call does not lose a half-finished booking. Cleared once it is sent.
+const SAVE_KEY = 'evx_book_v1';
+const SAVE_HOURS = 6;
+function loadSaved(): Answers | null {
+  try {
+    const raw = sessionStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !d.a || Date.now() - d.t > SAVE_HOURS * 3600e3) return null;
+    return d.a as Answers;
+  } catch { return null; }
+}
+function save(a: Answers) {
+  try {
+    if (a.intent === 'yes') sessionStorage.setItem(SAVE_KEY, JSON.stringify({ a, t: Date.now() }));
+    else sessionStorage.removeItem(SAVE_KEY);
+  } catch { /* private mode */ }
+}
+function clearSaved() { try { sessionStorage.removeItem(SAVE_KEY); } catch { /* ignore */ } }
+
+/** Google Analytics event, only when the visitor accepted analytics (consent.js). */
+function track(name: string, params: Record<string, unknown>) {
+  try { if (typeof (window as any).gtag === 'function') (window as any).gtag('event', name, params); } catch { /* ignore */ }
+}
+
+export function ChatBooking({ preselectAirport, rebookId, mode = 'inline', onChange }: Props) {
+  const page = mode === 'page';
+  const [a, setA] = useState<Answers>(() => (page && !rebookId && loadSaved()) || {});
   const [airports, setAirports] = useState<Airport[]>(FALLBACK_AIRPORTS);
   const [extraStop, setExtraStop] = useState(FALLBACK_EXTRA_STOP);
   const [saved, setSaved] = useState<{ label: string; address: string }[]>([]);
@@ -50,6 +84,18 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
     });
   }, [atContact]);
 
+  useEffect(() => { if (page && !done) save(a); }, [a, page, done]);
+  // Also save as the page closes or refreshes, in case that comes straight after a tap.
+  const latest = useRef({ a, done });
+  latest.current = { a, done };
+  useEffect(() => {
+    if (!page) return;
+    const flush = () => { if (!latest.current.done) save(latest.current.a); };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, [page]);
+  useEffect(() => { if (onChange) onChange(a, { airports, extraStop, done: Boolean(done) }); }, [a, airports, extraStop, done, onChange]);
+
   const ctx: Ctx = { airports, extraStop, preselect: preselectAirport, saved, interacted, prefill, previous };
   const step = done ? null : nextStep(a);
   const steps = stepsFor(a);
@@ -77,8 +123,13 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
   useLayoutEffect(() => {
     const box = log.current;
     const q = current.current;
-    if (!box || !interacted) return;
-    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+    if (!box) return;
+    if (!interacted) {
+      // A booking picked up again after a refresh: open at the latest question.
+      if (page && past.length) box.scrollTop = box.scrollHeight;
+      return;
+    }
+    if (!page && window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
       if (!q) return;
       const header = document.getElementById('siteHeader');
       const topLimit = (header ? header.getBoundingClientRect().bottom : 0) + 12;
@@ -91,7 +142,10 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
     }
     const top = q ? q.offsetTop - box.offsetTop - 12 : box.scrollHeight;
     box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, typing, done, ended, interacted]);
+
+  useEffect(() => { if (step && interacted && !typing) track('booking_step', { step }); }, [step, typing, interacted]);
 
   function answer(patch: Partial<Answers>) {
     setInteracted(true);
@@ -104,13 +158,13 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
     setPrevious(a);
     setA(rewindTo(a, s));
   }
-  function restart() { setInteracted(true); setDone(null); setPrevious({}); setA({}); }
+  function restart() { clearSaved(); setInteracted(true); setDone(null); setPrevious({}); setA({}); }
 
   const total = stepsFor({ ...a, intent: 'yes' }).length - 1;
   const progress = done ? 1 : Math.min(1, past.length / total);
 
   return (
-    <div className="cb">
+    <div className={page ? 'cb cb-page' : 'cb'}>
       <div className="cb-head">
         <h2 className="cb-title">Book Your <span>Transfer</span></h2>
         <div className="cb-progress" role="progressbar" aria-label="Booking progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
@@ -139,7 +193,7 @@ export function ChatBooking({ preselectAirport, rebookId }: Props) {
           {!typing && step === 'summary' && (
             <div className="cb-turn">
               <Bot q={question('summary', a, ctx)} />
-              <Summary a={a} ctx={ctx} onEdit={edit} onBooked={(bookingId) => setDone({ bookingId })} />
+              <Summary a={a} ctx={ctx} onEdit={edit} onBooked={(bookingId) => { clearSaved(); track('booking_submitted', { airport: a.airport, trip: a.trip }); setDone({ bookingId }); }} />
             </div>
           )}
           {ended && <NoThanks onRestart={restart} />}
@@ -248,10 +302,16 @@ function Summary({ a, ctx, onEdit, onBooked }: { a: Answers; ctx: Ctx; onEdit: (
 
 function Done({ a, bookingId, onRestart }: { a: Answers; bookingId: string | null; onRestart: () => void }) {
   const first = (a.name || '').split(' ')[0];
+  const [ref, setRef] = useState<string | null>(null);
+  useEffect(() => {
+    if (!bookingId) return;
+    fetch('/api/booking/get?id=' + encodeURIComponent(bookingId)).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.ref) setRef(String(d.ref)); }).catch(() => { /* the link below still works */ });
+  }, [bookingId]);
   return (
     <div className="cb-turn">
       <div className="cb-bot cb-success">
         <p className="cb-lead">Booking request received</p>
+        {ref && <p className="cb-ref">Your reference <strong>{ref}</strong></p>}
         <p>Thank you{first ? `, ${first}` : ''}. Here's what happens next:</p>
         <ol>
           <li>Our team checks availability for your journey.</li>
@@ -261,6 +321,7 @@ function Done({ a, bookingId, onRestart }: { a: Answers; bookingId: string | nul
       </div>
       <div className="cb-controls">
         <a className="cb-btn cb-btn-wide cb-btn-big" href={bookingId ? `/booking?id=${encodeURIComponent(bookingId)}` : '/booking'}>View My Booking Status</a>
+        <p className="cb-muted cb-mt">Questions? <a className="cb-a" href={WHATSAPP_URL} target="_blank" rel="noopener">WhatsApp us</a> or call <a className="cb-a" href={'tel:' + PHONE_TEL}>{PHONE_DISPLAY}</a>.</p>
         <button type="button" className="cb-link cb-mt" onClick={onRestart}>Make another booking</button>
       </div>
     </div>

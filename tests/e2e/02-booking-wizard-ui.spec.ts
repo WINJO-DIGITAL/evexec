@@ -1,5 +1,5 @@
 /**
- * Browser (UI) tests for the chat booking on the homepage (#quote).
+ * Browser (UI) tests for the chat booking on its own page (/book).
  * Every /api call is answered by the test, so nothing is booked for real.
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
@@ -28,7 +28,7 @@ async function mockApi(page: Page, create?: (route: Route) => Promise<void>) {
   await page.route(/maps\.googleapis\.com/, (r) => r.abort());
 }
 
-const chat = (page: Page) => page.locator('#quote .cb');
+const chat = (page: Page) => page.locator('.cb');
 const tap = (page: Page, name: string | RegExp) => chat(page).getByRole('button', { name, exact: typeof name === 'string' }).last().click();
 const me = (page: Page, text: string | RegExp) => chat(page).locator('.cb-me', { hasText: text });
 
@@ -64,8 +64,7 @@ async function fillToSummary(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page);
-  await page.goto('/');
-  await page.locator('#quote').scrollIntoViewIfNeeded();
+  await page.goto('/book');
 });
 
 test('opens with the greeting and Yes / No buttons', async ({ page }) => {
@@ -168,7 +167,6 @@ test('a server error is shown in the chat and the booking can be sent again', as
 
 test('on a 390px phone the chat fits the screen and buttons are large', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('#quote').scrollIntoViewIfNeeded();
   const box = await chat(page).boundingBox();
   expect(box!.width).toBeLessThanOrEqual(390);
   const yes = await chat(page).getByRole('button', { name: 'Yes' }).boundingBox();
@@ -199,7 +197,6 @@ async function fakePlaces(page: Page) {
     (window as any).google = { maps: { importLibrary: async () => ({ PlaceAutocompleteElement: FakePAE }) } };
   });
   await page.reload();
-  await page.locator('#quote').scrollIntoViewIfNeeded();
 }
 
 test('address suggestions are limited to the UK', async ({ page }) => {
@@ -228,7 +225,7 @@ test.describe('on a phone', () => {
     expect(focused).toBe(false);
   });
 
-  test('the chat grows with the page (no scroll box inside the page) and the next buttons come into view', async ({ page }) => {
+  test('the page itself never scrolls: the chat scrolls inside and the next buttons are in view', async ({ page }) => {
     await tap(page, 'Yes');
     await tap(page, /To the airport/);
     await tap(page, /^One way/);
@@ -241,43 +238,65 @@ test.describe('on a phone', () => {
     await tap(page, '14');
     await tap(page, '14:30');
     await tap(page, 'No extra stops');
-    const button = chat(page).getByRole('button', { name: 'Continue' });
-    await expect(button).toBeVisible();
+    await expect(chat(page).getByLabel('Full name')).toBeAttached();
     await page.waitForTimeout(800); // smooth scroll
     const r = await page.evaluate(() => {
       const log = document.querySelector('.cb-log') as HTMLElement;
-      const btn = [...log.querySelectorAll('button')].filter((b) => b.textContent === 'Continue').pop() as HTMLElement;
-      const b = btn.getBoundingClientRect();
-      return { inner: log.scrollHeight - log.clientHeight, btnTop: b.top, btnBottom: b.bottom, vh: window.innerHeight };
+      const q = [...log.querySelectorAll('.cb-bot')].pop() as HTMLElement;
+      const qb = q.getBoundingClientRect(), lb = log.getBoundingClientRect();
+      return { page: document.documentElement.scrollHeight - window.innerHeight, qTop: qb.top, logTop: lb.top, logBottom: lb.bottom };
     });
-    expect(r.inner).toBeLessThanOrEqual(1);
-    expect(r.btnTop).toBeGreaterThan(0);
-    expect(r.btnBottom).toBeLessThanOrEqual(r.vh);
-  });
-  test('"Book Your Transfer" puts the booking box in the middle of the screen, below the top bar', async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.locator('.hx-btn', { hasText: 'Book Your Transfer' }).first().click();
-    await page.waitForTimeout(1200); // smooth scroll
-    const r = await page.evaluate(() => {
-      const box = (document.getElementById('quote') as HTMLElement).getBoundingClientRect();
-      const bar = (document.getElementById('siteHeader') as HTMLElement).getBoundingClientRect().bottom;
-      return { above: box.top - bar, below: window.innerHeight - box.bottom };
-    });
-    expect(r.above).toBeGreaterThan(0);
-    expect(Math.abs(r.above - r.below)).toBeLessThan(24);
+    expect(r.page).toBeLessThanOrEqual(1);
+    expect(r.qTop).toBeGreaterThanOrEqual(r.logTop - 1);
+    expect(r.qTop).toBeLessThan(r.logBottom);
   });
 
-  test('arriving from another page with #quote also centres the box', async ({ page }) => {
-    await page.goto('/?airport=Manchester%20Airport#quote');
-    await expect(chat(page)).toContainText('Are you booking an airport transfer?');
-    await page.waitForTimeout(1200);
-    const r = await page.evaluate(() => {
-      const box = (document.getElementById('quote') as HTMLElement).getBoundingClientRect();
-      const bar = (document.getElementById('siteHeader') as HTMLElement).getBoundingClientRect().bottom;
-      return { above: box.top - bar, below: window.innerHeight - box.bottom };
-    });
-    expect(r.above).toBeGreaterThan(0);
-    expect(Math.abs(r.above - r.below)).toBeLessThan(24);
+  test('the route and fixed price show in a bar above the chat', async ({ page }) => {
+    await tap(page, 'Yes');
+    await tap(page, /From the airport/);
+    await tap(page, /^Return/);
+    await tap(page, /Manchester Airport/);
+    await expect(page.locator('.bk-bar')).toContainText('From Manchester · Return');
+    await expect(page.locator('.bk-bar')).toContainText('£170');
   });
 });
 
+test('wide screens show the journey card filling in, with the fixed price', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await expect(page.locator('.bk-side')).toBeVisible();
+  await tap(page, 'Yes');
+  await tap(page, /To the airport/);
+  await tap(page, /^Return/);
+  await tap(page, /Liverpool Airport/);
+  const card = page.locator('.bk-side .bk-card').first();
+  await expect(card).toContainText('To the airport, return');
+  await expect(card).toContainText('Liverpool Airport');
+  await expect(card.locator('.bk-total')).toContainText('£180');
+});
+
+test('a half-finished booking survives a page refresh', async ({ page }) => {
+  await tap(page, 'Yes');
+  await tap(page, /To the airport/);
+  await tap(page, /^One way/);
+  await tap(page, /Manchester Airport/);
+  await page.reload();
+  await expect(me(page, 'Manchester Airport')).toBeVisible();
+  await expect(chat(page)).toContainText("What's your pickup address?");
+});
+
+test('homepage Book buttons and the price cards open the booking page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.hx-btn', { hasText: 'Book Your Transfer' }).first()).toHaveAttribute('href', '/book');
+  await expect(page.locator('#quote a', { hasText: 'Start Booking' })).toHaveAttribute('href', '/book');
+  await expect(page.locator('.hx-pc').first()).toHaveAttribute('href', /^\/book\?airport=/);
+  await expect(page.locator('#quote .cb')).toHaveCount(0);
+});
+
+test('old links to the homepage booking box open the booking page with the airport', async ({ page }) => {
+  await page.goto('/?airport=Liverpool%20Airport#quote');
+  await expect(page).toHaveURL(/\/book/);
+  await tap(page, 'Yes');
+  await tap(page, /To the airport/);
+  await tap(page, /^One way/);
+  await expect(chat(page).locator('.cb-opt.cb-selected')).toContainText('Liverpool Airport');
+});

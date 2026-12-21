@@ -26,3 +26,4 @@ export const MAX_STOPS = 5;
 export const PHONE_DISPLAY = '07721 070370';
 export const PHONE_TEL = '+447721070370';
 export const QUOTE_URL = '/quote';
+export const WHATSAPP_URL = 'https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.';

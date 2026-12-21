@@ -45,7 +45,7 @@ test('booking.html error message is user-friendly, not a raw exception', async (
 });
 
 test('Booking form shows user-friendly error when API fails mid-submission', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/book');
 
   // Intercept the create endpoint and force a 500
   await page.route('**/api/booking/create**', route =>

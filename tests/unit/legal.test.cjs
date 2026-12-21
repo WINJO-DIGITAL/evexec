@@ -208,14 +208,14 @@ test('the ICO data protection fee is flagged, not guessed', () => {
 });
 
 test('the booking form makes the obligation to pay clear before the request is sent', () => {
-  // The homepage booking is the chat (src/chat-booking), built into public/js/chat-booking.js.
+  // The booking is the chat on /book (src/chat-booking), built into public/js/chat-booking.js.
   const src = fs.readFileSync(path.join(ROOT, 'src', 'chat-booking', 'ChatBooking.tsx'), 'utf8');
   const built = fs.readFileSync(path.join(ROOT, 'public', 'js', 'chat-booking.js'), 'utf8');
   for (const text of [src, built]) {
     assert.match(text, /I understand that if my booking is confirmed I must pay the price and any cancellation charge/);
     assert.match(text, /Request Transfer · I Agree to Pay if Confirmed/);
   }
-  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /id="chatBooking"/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'book.html'), 'utf8'), /id="chatBooking"/);
   assert.ok(src.indexOf('id="cbOrderLine"') > 0, 'the total price line exists');
   assert.ok(src.indexOf('id="cbOrderLine"') < src.indexOf('id="cbSubmit"'), 'the total price line sits directly before the button');
   assert.ok(src.indexOf('className="cb-terms"') < src.indexOf('id="cbOrderLine"'), 'the cancellation terms come before the price and button');

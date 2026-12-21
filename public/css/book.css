@@ -1,0 +1,76 @@
+/* The booking page (/book). The page itself never scrolls: the top bar is
+   fixed and the chat scrolls inside the space left, like a messaging app.
+   Wide screens add the "Your journey" card beside the chat. */
+*{box-sizing:border-box}
+html,body{height:100%}
+html:has(body.bk){overflow:hidden}
+body.bk{margin:0;color:#fff;font-family:Jost,Arial,sans-serif;background:radial-gradient(circle at 70% 0%,rgba(48,99,160,.20),transparent 40%),radial-gradient(circle at 15% 25%,rgba(213,165,56,.06),transparent 35%),#020813;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.bk a{color:inherit}
+.bk-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid rgba(255,255,255,.08);background:rgba(2,8,19,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.bk-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.08em;font-size:16px}
+.bk-brand img{border-radius:50%;display:block}
+.bk-actions{display:flex;align-items:center;gap:8px}
+.bk-act{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 12px;border-radius:8px;border:1px solid #2f3742;color:#fff;text-decoration:none;font-size:14px;font-weight:600;transition:border-color .15s}
+.bk-act:hover{border-color:#d5a538}
+.bk-act svg{color:#d5a538;flex-shrink:0}
+.bk-close svg{color:#fff}
+.bk-act-label{display:none}
+.bk-main{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+#chatBooking{width:100%;max-width:1120px;min-height:0;display:flex}
+.bk-loading{font-size:26px;font-weight:500;margin:8px 0}
+.bk-loading-p{color:rgba(255,255,255,.7)}
+.bk-loading-p a{color:#d5a538}
+
+.bk-grid{flex:1;min-height:min-content;display:flex;gap:24px;width:100%}
+.bk-chatcol{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;max-width:680px;margin:0 auto;width:100%}
+.bk-side{display:none}
+
+/* Trust strip and the route/price bar (phones). */
+.bk-trust{list-style:none;margin:0;padding:0 2px;display:flex;flex-wrap:nowrap;gap:12px;font-size:12.5px;white-space:nowrap;overflow:hidden;color:rgba(255,255,255,.72)}
+.bk-trust li{display:inline-flex;align-items:center;gap:6px}
+.bk-trust svg{color:#d5a538}
+.bk-gold{color:#d5a538;display:inline-flex}
+.bk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid rgba(213,165,56,.35);background:rgba(213,165,56,.07);font-size:14px}
+.bk-bar-route{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.85)}
+.bk-bar-price{font-weight:700;color:#d5a538;font-size:16px;white-space:nowrap}
+
+/* The chat fills the column; only its conversation scrolls. */
+.cb.cb-page{flex:1;min-height:340px;max-width:none;width:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:16px 16px 10px}
+.cb.cb-page .cb-head{margin-bottom:10px}
+.cb.cb-page .cb-title{font-size:24px}
+.cb.cb-page .cb-log{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+
+/* Wide screens: chat + "Your journey" card. */
+@media (min-width:960px){
+  .bk-main{padding:24px}
+  .bk-act-label{display:inline}
+  .bk-close .bk-act-label{display:none}
+  .bk-chatcol{margin:0}
+  .bk-bar{display:none}
+  .bk-trust{display:none}
+  .cb.cb-page{padding:22px 22px 12px}
+  .cb.cb-page .cb-title{font-size:28px}
+  .bk-side{display:flex;flex-direction:column;gap:16px;flex:0 0 340px;min-height:0;overflow-y:auto}
+}
+.bk-card{border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border-radius:14px;padding:20px}
+.bk-eyebrow{margin:0 0 12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#d5a538;font-weight:700}
+.bk-rows{margin:0;display:flex;flex-direction:column;gap:10px}
+.bk-rows>div{display:grid;grid-template-columns:110px 1fr;gap:10px;font-size:14px;line-height:1.4}
+.bk-rows dt{color:rgba(255,255,255,.55)}
+.bk-rows dd{margin:0;word-break:break-word}
+.bk-rows .bk-empty dd{color:rgba(255,255,255,.28)}
+.bk-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10)}
+.bk-total span{font-size:14px;color:rgba(255,255,255,.7)}
+.bk-total strong{font-size:28px;color:#d5a538;font-weight:700}
+.bk-total strong.bk-total-wait{font-size:14px;font-weight:500;color:rgba(255,255,255,.4)}
+.bk-note{margin:8px 0 0;font-size:13px;color:rgba(255,255,255,.6);line-height:1.45}
+.bk-why ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.4}
+.bk-why li{display:flex;gap:10px;align-items:flex-start}
+.bk-ic{flex-shrink:0;margin-top:2px;color:#d5a538;display:inline-flex}
+.bk-cancel{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.10);font-size:13px;color:rgba(255,255,255,.7);line-height:1.5}
+.bk-cancel a{color:#d5a538}
+.cb-ref{margin-top:6px!important}
+.cb-ref strong{color:#d5a538;letter-spacing:.04em}
+.cb-a{color:#d5a538}
+@media (max-width:359px){.bk-trust li:nth-child(3){display:none}}
+@media (max-width:380px){.cb.cb-page{padding:12px 12px 8px}}

@@ -13,7 +13,7 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
       title: 'Booking',
       faqs: [
         { q: 'How far in advance should I book?', a: 'As soon as your plans are fixed. Early-morning airport runs and school-holiday dates are the first to go. The online form takes bookings from today onwards; for a pickup in the next few hours, call or WhatsApp us on 07721 070370 so we can check a car is free.' },
-        { q: 'How do I book?', a: `For airport transfers, use the <a href="/#quote">booking form</a>: it takes about two minutes and gives you a reference straight away. For anything else, <a href="/quote">request a quote</a>, call ${BUSINESS.phone} or WhatsApp us.` },
+        { q: 'How do I book?', a: `For airport transfers, use the <a href="/book">booking form</a>: it takes about two minutes and gives you a reference straight away. For anything else, <a href="/quote">request a quote</a>, call ${BUSINESS.phone} or WhatsApp us.` },
         { q: 'When is my booking confirmed?', a: 'Once we have checked availability and confirmed by email, phone or WhatsApp. If you have not heard from us within a few hours, please call to check.' },
         { q: 'Can I book for someone else?', a: 'Yes. Put the passenger’s name and mobile number on the booking so the driver can contact them on the day. You can add your own details in the notes.' },
         { q: 'Can I book a return transfer?', a: 'Yes. Choose Return in the booking form and add the return date, time and flight number. A return costs less than two single journeys.' },
@@ -123,7 +123,7 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
       eyebrow: 'Get a quote',
       h1: 'Request a <span>fixed-price quote</span>',
       crumb: 'Get a Quote',
-      lead: `For journeys that are not on our airport price list. Tell us where and when, and we will reply with a fixed price. Booking a standard airport transfer? <a class="gold" href="/#quote">Book online instead</a>.`,
+      lead: `For journeys that are not on our airport price list. Tell us where and when, and we will reply with a fixed price. Booking a standard airport transfer? <a class="gold" href="/book">Book online instead</a>.`,
       hero: { primary: { label: 'Fill in the form', href: '#quote-form' }, secondary: { label: `Call ${BUSINESS.phone}`, href: `tel:${BUSINESS.phoneIntl}` } },
       sections: [
         { type: 'quoteForm', id: 'quote-form', eyebrow: 'Your journey', title: 'Tell us about your trip' },
@@ -146,7 +146,7 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
         {
           type: 'links', cols: false, title: '',
           items: [
-            { label: 'Book an airport transfer', href: '/#quote' },
+            { label: 'Book an airport transfer', href: '/book' },
             { label: 'Prices', href: '/prices' },
             { label: 'Get a quote', href: '/quote' },
             { label: 'Check my booking', href: '/booking' },

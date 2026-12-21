@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<!-- evx:head -->
+<link rel="icon" href="/favicon.ico" sizes="32x32 48x48">
+<link rel="icon" href="/public/images/ev-exec-icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/public/images/ev-exec-icon-180.png">
+<link rel="preload" href="/public/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/public/css/fonts.css">
+<!-- /evx:head -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"/>
+<meta name="theme-color" content="#020813"/>
+<title>Book Your Airport Transfer | EV Exec</title>
+<meta name="description" content="Book a fixed-price airport transfer from Blackpool and the Fylde Coast in about two minutes. Pay by card or cash once we confirm."/>
+<meta name="robots" content="noindex"/>
+<link rel="stylesheet" href="/public/css/chat-booking.css?v=20261221"/>
+<link rel="stylesheet" href="/public/css/book.css?v=20261221"/>
+<!-- Google Analytics loads only after cookie consent -->
+<script src="/public/js/consent.js" defer></script>
+</head>
+<body class="bk">
+<!-- The booking page. The chat itself is src/chat-booking (built to /public/js/chat-booking.js). -->
+<header class="bk-top">
+  <a class="bk-brand" href="/" aria-label="EV Exec home"><img src="/public/images/opt/ev-exec-logo-160.jpg" alt="" width="40" height="40" decoding="async"><span>EV EXEC</span></a>
+  <nav class="bk-actions" aria-label="Contact">
+    <a class="bk-act" href="tel:+447721070370" aria-label="Call 07721 070370"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.6 4-2.1 1.3a11 11 0 0 0 5.7 5.7l1.3-2.1 4 1.6V18a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="bk-act-label">07721 070370</span></a>
+    <a class="bk-act" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer." target="_blank" rel="noopener" aria-label="WhatsApp us"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/></svg><span class="bk-act-label">WhatsApp</span></a>
+    <a class="bk-act bk-close" href="/" aria-label="Close and go to the homepage"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+  </nav>
+</header>
+<main class="bk-main" data-consent-slot>
+  <div id="chatBooking" data-mode="page">
+    <h1 class="bk-loading">Book Your Transfer</h1>
+    <p class="bk-loading-p">Loading the booking chat… If it does not appear, call <a href="tel:+447721070370">07721 070370</a> or <a href="/quote">ask for a quote</a>.</p>
+  </div>
+</main>
+<script>
+// Close: go back to the page the customer came from on this site, or the homepage.
+document.querySelector('.bk-close').addEventListener('click', function (e) {
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (_) {}
+});
+</script>
+<script defer src="/public/js/chat-booking.js?v=20261221"></script>
+</body>
+</html>

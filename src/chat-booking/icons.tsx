@@ -21,3 +21,18 @@ export const IconClose = () => (
 export const IconNext = () => (
   <svg {...base} width={16} height={16} strokeWidth={2.2}><path d="m9 5 7 7-7 7" /></svg>
 );
+export const IconPhone = () => (
+  <svg {...base} width={18} height={18}><path d="M5 4h3.5l1.6 4-2.1 1.3a11 11 0 0 0 5.7 5.7l1.3-2.1 4 1.6V18a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+);
+export const IconChat = () => (
+  <svg {...base} width={18} height={18}><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z" /></svg>
+);
+export const IconStar = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
+);
+export const IconCheck = () => (
+  <svg {...base} width={16} height={16} strokeWidth={2.2}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+export const IconShield = () => (
+  <svg {...base} width={16} height={16}><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z" /><path d="m9 12 2 2 4-4" /></svg>
+);

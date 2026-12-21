@@ -26,8 +26,37 @@ export async function loadPricing(): Promise<{ airports: Airport[]; extraStop: n
   return { airports: list, extraStop };
 }
 
+// On /book there is no sign-in script of the page's own. If this browser has a
+// saved sign-in, load the sign-in library so the booking is linked to the
+// account and the contact step is filled in. Anonymous visitors load nothing.
+let authLoad: Promise<void> | null = null;
+function hasSavedSignIn() {
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ''; if (/^sb-.*-auth-token$/.test(k)) return true; } } catch { /* no storage */ }
+  return false;
+}
+function ensureAuthClient(): Promise<void> {
+  if (window._evexecSb || !hasSavedSignIn()) return Promise.resolve();
+  if (authLoad) return authLoad;
+  authLoad = (async () => {
+    const cfg = await getConfig();
+    if (!cfg.supabaseUrl || !cfg.supabaseAnon) return;
+    const w = window as any;
+    if (!w.supabase) {
+      await new Promise<void>((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+        sc.async = true; sc.onload = () => resolve(); sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+    if (!window._evexecSb) window._evexecSb = w.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnon);
+  })().catch(() => { /* booking still works without sign-in */ });
+  return authLoad;
+}
+
 export async function getSession(): Promise<EvexecSession> {
   if (window._evexecSession) return window._evexecSession;
+  await ensureAuthClient();
   try {
     if (window._evexecSb) return (await window._evexecSb.auth.getSession()).data.session || null;
   } catch { /* not signed in */ }
