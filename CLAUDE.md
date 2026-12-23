@@ -563,7 +563,7 @@ The points could not be spent on anything, so the scheme is gone from the websit
 - **Other businesses:** the optional "Loyalty Points Name" in the Operator app (Settings, Legal) stays. EV Exec should clear it if it says Privilege Points.
 - `npm run build:legal` stops until `brand.legal.responsibilities_confirmed` is in `scripts/legal/ev-exec-tenant.js`; only the owner can confirm that, so `privacy.html` was edited by hand to match the template.
 
-## Update — 2026-12-23: faster booking for returning customers (preview, awaiting approval)
+## Update — 2026-12-23: faster booking for returning customers (live)
 
 - **Regular trips** (`lib/regularTrips.js`): worked out from the customer's own bookings each time, nothing stored, no database change. Grouped by direction + one way/return + airport + address, most booked first, three at most, details from the latest booking. Never offered: return legs, cancelled, declined, no-show, non-airport trips, or trips with another business (`/book` is EV Exec's form).
 - **`GET /api/account/booking-prefill`** (signed in): `regular`, `address` (saved as Home, else the only saved one, else the most used), `addresses`, `name`, `phone`, and `trip` for `?trip=<own booking id>`. `/api/account/journeys` also returns `regular`.
