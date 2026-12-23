@@ -130,6 +130,19 @@ export function priceFor(a: Pick<Answers, 'airport' | 'trip'> & { stops?: string
 
 const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*(\d[A-Z]{2})?\b/gi;
 
+const STREET = /\b(road|rd|street|st|close|cl|avenue|ave|lane|ln|drive|dr|crescent|cres|grove|terrace|way|walk|mews|row)\.?$/i;
+
+/**
+ * The address to keep when a Google suggestion is picked. A hotel or office
+ * keeps its name in front; a street, postcode or town does not, because Google
+ * abbreviates ("Knotts Wood Close, Knotts Wood Cl, ...").
+ */
+export function placeAddress(title: string, address: string, types: string[] = []): string {
+  if (!address || !title) return address || title;
+  const area = types.some((t) => /^(route|street_address|postal_code|postal_code_prefix|postal_town|locality|sublocality|neighborhood|political)$/.test(t));
+  return area || address.indexOf(title) === 0 || STREET.test(title) ? address : `${title}, ${address}`;
+}
+
 /**
  * True when the driver could not find the door from this address: a postcode,
  * or a street and town, with no house number or name. A named place with a
@@ -140,6 +153,8 @@ export function needsHouse(address?: string): boolean {
   if (v.length < 4) return false;
   const rest = v.replace(POSTCODE, ' ');
   if (/\d/.test(rest)) return false;
+  // "Knotts Wood Close, Thornton, Thornton-Cleveleys" is still only a street.
+  if (STREET.test(rest.split(',')[0].trim())) return true;
   const parts = rest.split(',').map((s) => s.trim()).filter((s) => s && !/^(uk|united kingdom|england|lancashire)$/i.test(s));
   return parts.length < 3;
 }

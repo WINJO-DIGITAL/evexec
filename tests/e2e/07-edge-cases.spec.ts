@@ -187,10 +187,9 @@ test('operator/reject with missing id returns 400', async ({ request }) => {
 
 // ── booking.html: no ?id param ────────────────────────────────────────────────
 
-test('booking.html with no ?id shows graceful error, not a white screen', async ({ page }) => {
+test('booking.html with no ?id shows the booking search, not a white screen', async ({ page }) => {
   await page.goto('/booking');
-  // Must show the error state, not an empty page
-  await expect(page.locator('#stateError')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#stateLookup')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('body')).not.toBeEmpty();
 });
 

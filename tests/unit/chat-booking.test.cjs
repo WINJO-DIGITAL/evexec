@@ -82,10 +82,18 @@ test('changing the trip clears only what no longer applies', () => {
 });
 
 test('needsHouse: a postcode or a bare street needs a number, a full address or named place does not', () => {
-  for (const v of ['FY1 1AA', 'fy11aa', 'Blackpool FY1 1AA', 'Blackpool FY1 1AA, UK', 'Church Street, Blackpool FY1 1AA, UK', 'Church Street, Blackpool, Lancashire'])
+  for (const v of ['FY1 1AA', 'fy11aa', 'Blackpool FY1 1AA', 'Blackpool FY1 1AA, UK', 'Church Street, Blackpool FY1 1AA, UK', 'Church Street, Blackpool, Lancashire', 'Knotts Wood Close, Thornton, Thornton-Cleveleys, UK', 'Knotts Wood Close, Knotts Wood Cl, Thornton-Cleveleys, UK'])
     assert.equal(L.needsHouse(v), true, v);
   for (const v of ['12 Church Street, Blackpool FY1 1AA', '1 Promenade', 'Flat 2, Church Street, Blackpool', 'Imperial Hotel, North Promenade, Blackpool FY1 2HB, UK', 'Rose Cottage, Church Lane, Lytham', ''])
     assert.equal(L.needsHouse(v), false, v);
+});
+
+test('placeAddress: a street is not repeated, a named place keeps its name', () => {
+  assert.equal(L.placeAddress('Knotts Wood Close', 'Knotts Wood Cl, Thornton-Cleveleys, UK', ['route']), 'Knotts Wood Cl, Thornton-Cleveleys, UK');
+  assert.equal(L.placeAddress('Knotts Wood Close', 'Knotts Wood Cl, Thornton-Cleveleys, UK'), 'Knotts Wood Cl, Thornton-Cleveleys, UK');
+  assert.equal(L.placeAddress('FY5 4EB', 'Thornton-Cleveleys FY5 4EB, UK', ['postal_code']), 'Thornton-Cleveleys FY5 4EB, UK');
+  assert.equal(L.placeAddress('Imperial Hotel', 'N Promenade, Blackpool FY1 2HB, UK', ['lodging']), 'Imperial Hotel, N Promenade, Blackpool FY1 2HB, UK');
+  assert.equal(L.placeAddress('12 Church St', '12 Church St, Blackpool, UK', ['street_address']), '12 Church St, Blackpool, UK');
 });
 
 test('fullAddress adds the house number or name', () => {

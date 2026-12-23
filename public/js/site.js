@@ -75,16 +75,39 @@
     menu.classList.add('open');
     document.body.style.overflow = 'hidden';
     if (toggle) { toggle.setAttribute('aria-expanded', 'true'); toggle.setAttribute('aria-label', 'Close menu'); }
+    if (close) close.focus({ preventScroll: true });
   }
   function closeMenu() {
     menu.classList.remove('open');
     setTimeout(function () { menu.style.display = ''; }, 300);
     document.body.style.overflow = '';
-    if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Open menu'); }
+    if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Open menu'); toggle.focus({ preventScroll: true }); }
   }
   if (toggle && menu) toggle.addEventListener('click', function () { menu.classList.contains('open') ? closeMenu() : openMenu(); });
   if (close && menu) close.addEventListener('click', closeMenu);
   if (menu) [].forEach.call(menu.querySelectorAll('a'), function (a) { a.addEventListener('click', closeMenu); });
+
+  if (menu) {
+    // One section open at a time (older phones ignore <details name>).
+    var secs = [].slice.call(menu.querySelectorAll('details'));
+    secs.forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (!d.open) return;
+        secs.forEach(function (o) { if (o !== d) o.open = false; });
+        // Closing the one above moves this one up: keep its heading in view.
+        var box = d.parentNode, top = d.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        if (top < 0 || top > box.clientHeight / 3) box.scrollTop += top;
+      });
+    });
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') return closeMenu();
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(menu.querySelectorAll('a,button,summary'), function (x) { return x.offsetParent !== null; });
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
 
   // CTA banner photos load just before they scroll into view.
   var lazyBgs = document.querySelectorAll('.evx-lazy-bg');

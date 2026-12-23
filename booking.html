@@ -59,25 +59,11 @@ body{
 }
 .btn-outline:hover:not(:disabled){background:rgba(213,165,56,.08);border-color:var(--gold)}
 .btn-outline:disabled{opacity:.5;cursor:not-allowed}
-.detail-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.detail-row:last-child{border-bottom:0}
-.detail-label{color:rgba(255,255,255,.45);font-size:12px;text-transform:uppercase;letter-spacing:.12em;width:110px;flex-shrink:0;padding-top:2px}
-.detail-value{color:rgba(255,255,255,.88)}
-.route-block{padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.07)}
-.route-point{display:flex;gap:14px}
-.route-markers{display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:4px}
-.route-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
-.route-dot.pickup{background:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,.18)}
-.route-dot.dropoff{background:var(--gold);box-shadow:0 0 0 3px rgba(213,165,56,.18)}
-.route-line{width:2px;flex:1;min-height:26px;background:rgba(255,255,255,.14);margin:4px 0}
-.route-label{color:rgba(255,255,255,.45);font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:3px}
-.route-value{color:rgba(255,255,255,.92);font-size:15px;line-height:1.45;font-weight:600}
-.route-stop{padding:12px 0}
 .status-pill{
-  display:inline-flex;align-items:center;gap:6px;
-  border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;
-  text-transform:uppercase;letter-spacing:.1em;
+  display:inline-flex;align-items:center;gap:8px;
+  border-radius:999px;padding:5px 14px 5px 12px;font-size:15px;font-weight:500;
 }
+.status-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .status-pending{background:rgba(234,179,8,.12);color:#eab308;border:1px solid rgba(234,179,8,.30)}
 .status-accepted{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.30)}
 .status-confirmed{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.30)}
@@ -93,6 +79,71 @@ body{
 @media(max-width:640px){
   .payment-grid{grid-template-columns:1fr!important}
 }
+.payment-grid{margin-top:20px}
+.payment-grid>.bp-panel{margin-top:0}
+/* Booking page */
+.bp{max-width:720px;margin:0 auto;padding:26px 20px 56px}
+.bp h1{margin:16px 0 0;font-size:clamp(32px,8.4vw,44px);font-weight:600;line-height:1.1;letter-spacing:-.015em}
+.bp h2{margin:0;font-size:21px;font-weight:600;line-height:1.25}
+.bp p{margin:0}
+.bp-lead{margin-top:10px!important;max-width:56ch;font-size:18px;line-height:1.5;color:rgba(255,255,255,.76)}
+.bp-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 0;padding:0}
+.bp-steps li{position:relative;padding-top:24px;font-size:15px;line-height:1.3;color:rgba(255,255,255,.55)}
+.bp-steps li::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:rgba(255,255,255,.16)}
+.bp-steps li:last-child::before{right:auto;width:14px}
+.bp-steps li::after{content:"";position:absolute;top:0;left:0;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:#0a1424;border:2px solid rgba(255,255,255,.3)}
+.bp-steps .is-done{color:rgba(255,255,255,.82)}
+.bp-steps .is-done::before{background:#d5a538}
+.bp-steps .is-done::after{background:#d5a538;border-color:#d5a538}
+.bp-steps .is-now{color:#fff;font-weight:600}
+.bp-steps .is-now::after{border-color:#d5a538;box-shadow:0 0 0 4px rgba(213,165,56,.2)}
+.bp-card{margin-top:20px;border-radius:14px;background:#0a1424;border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.bp-leg{padding:22px 22px 24px}
+.bp-leg+.bp-leg{border-top:1px solid rgba(255,255,255,.1)}
+.bp-leg h2{margin-bottom:12px;font-size:17px;font-weight:500;color:#e3bd62}
+.bp-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.bp-time{font-size:46px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bp-date{font-size:18px;color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}
+.bp-route{list-style:none;margin:20px 0 0;padding:0}
+.bp-route li{position:relative;padding:0 0 18px 28px}
+.bp-route li:last-child{padding-bottom:0}
+.bp-route li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid #d5a538}
+.bp-route li:last-child::before{background:#d5a538}
+.bp-route li:not(:last-child)::after{content:"";position:absolute;left:5px;top:21px;bottom:-1px;width:2px;background:rgba(213,165,56,.4)}
+.bp-route small{display:block;font-size:15px;line-height:1.4;color:rgba(255,255,255,.62)}
+.bp-route b{display:block;font-size:18px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.bp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 18px;margin:0;padding:18px 22px;border-top:1px solid rgba(255,255,255,.1)}
+.bp-facts:empty{display:none}
+.bp-facts dt{font-size:15px;color:rgba(255,255,255,.62)}
+.bp-facts dd{margin:1px 0 0;font-size:18px;font-weight:500}
+.bp-total{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-top:1px solid rgba(255,255,255,.1);background:#0f1b2f}
+.bp-total b{display:block;font-size:18px;font-weight:600}
+.bp-total small{display:block;font-size:15px;color:rgba(255,255,255,.66)}
+.bp-total strong{font-size:36px;font-weight:600;line-height:1;letter-spacing:-.01em;color:#e3bd62}
+.bp-ref{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px}
+.bp-ref small{display:block;font-size:15px;color:rgba(255,255,255,.62)}
+.bp-ref b{display:block;font-size:20px;font-weight:600;letter-spacing:.02em;overflow-wrap:anywhere}
+.bp-copy{flex:none;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:none;color:#fff;font:500 16px Jost,Arial,sans-serif;cursor:pointer}
+.bp-copy:hover{border-color:#d5a538;color:#e3bd62}
+.bp-refnote{padding:0 22px 18px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.62)}
+.bp-panel{margin-top:20px;padding:22px;border-radius:14px;background:#0a1424;border:1px solid rgba(255,255,255,.1);font-size:17px;line-height:1.55;color:rgba(255,255,255,.78)}
+.bp-panel h2{color:#fff;margin-bottom:8px}
+.bp-panel p+p{margin-top:10px}
+.bp-panel.is-good{border-color:rgba(74,222,128,.35)}
+.bp-panel.is-bad{border-color:rgba(248,113,113,.4)}
+.bp-help{margin-top:32px}
+.bp-help p{margin-top:6px;font-size:17px;line-height:1.5;color:rgba(255,255,255,.72)}
+.bp-help div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.bp-help div a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:8px;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:17px;font-weight:500;text-decoration:none}
+.bp-help div a:hover{border-color:#d5a538}
+.bp a.gold{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.bp-field label{display:block;margin-bottom:7px;font-size:16px;font-weight:500}
+.bp-field input{width:100%;height:54px;padding:0 16px;border-radius:8px;border:1px solid #3a4350;background:#0f1b2f;color:#fff;font:400 18px Jost,Arial,sans-serif}
+.bp-field input::placeholder{color:rgba(255,255,255,.42)}
+.bp-field input:focus{outline:2px solid #d5a538;outline-offset:-1px;border-color:#d5a538}
+.bp-field+.bp-field{margin-top:18px}
+.bp .btn-gold,.bp .btn-outline{min-height:52px;border-radius:8px;font-size:17px;font-weight:600}
+.bp :is(a,button):focus-visible{outline:2px solid #f0d58f;outline-offset:3px}
 </style>
 <link rel="stylesheet" href="/public/css/chrome.css">
 </head>
@@ -115,29 +166,27 @@ body{
 </nav>
 </header>
 <div class="evx-mmenu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation menu">
-<div class="evx-mmenu-top"><button id="menuClose" type="button" aria-label="Close menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 1.5l15 15M16.5 1.5l-15 15"/></svg></button></div>
+<div class="evx-mmenu-top"><a class="evx-brand" href="/" aria-label="EV Exec home"><img src="/public/images/opt/ev-exec-logo-160.jpg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="evx-brand-name">EV EXEC</span></a><button id="menuClose" type="button" aria-label="Close menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 2.5l13 13M15.5 2.5l-13 13"/></svg></button></div>
 <nav class="evx-mmenu-links" aria-label="Mobile">
-<details><summary>Services<svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="/airport-transfers">Airport Transfers</a><a href="/corporate-travel">Corporate Travel</a><a href="/private-hire">Private Hire</a><a href="/event-transfers">Event & Concert Transfers</a><a href="/long-distance-transfers">Long-distance transfers</a></div></details>
-<details><summary>Prices<svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="/prices">Prices</a><a href="/prices#how-pricing-works">How Pricing Works</a><a href="/quote">Get a Quote</a></div></details>
-<a href="/fleet">Fleet</a>
-<details><summary>Areas<svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="/areas#blackpool">Blackpool</a><a href="/areas">Fylde Coast</a><a href="/airport-transfer-lytham-st-annes">Lytham St Annes</a><a href="/airport-transfer-poulton-le-fylde">Poulton-le-Fylde</a><a href="/airport-transfer-fleetwood">Fleetwood & Thornton-Cleveleys</a><a href="/airport-transfer-kirkham">Kirkham, Freckleton & Warton</a><a href="/airport-transfer-preston">Preston</a></div></details>
-<a href="/reviews">Reviews</a>
-<a href="/booking">My Booking</a>
-<a href="/faq" id="mobileSupportBtn">Help &amp; FAQ</a>
-<a href="/account">Sign In</a>
+<details name="evx-mm"><summary class="evx-mm-top"><span>Services</span><svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="evx-mm-sub"><a class="evx-mm-photo" href="/airport-transfers"><img src="/public/images/opt/ev-exec-menu-airport-168.webp" alt="" width="56" height="56" loading="lazy" decoding="async"><span><b>Airport Transfers</b><small>Fixed prices, door to door</small></span></a><a class="evx-mm-photo" href="/corporate-travel"><img src="/public/images/opt/ev-exec-menu-corporate-168.webp" alt="" width="56" height="56" loading="lazy" decoding="async"><span><b>Corporate Travel</b><small>Business and executive travel, invoiced</small></span></a><a class="evx-mm-photo" href="/private-hire"><img src="/public/images/opt/ev-exec-menu-private-hire-168.webp" alt="" width="56" height="56" loading="lazy" decoding="async"><span><b>Private Hire</b><small>Pre-booked journeys across the North West</small></span></a><a class="evx-mm-photo" href="/event-transfers"><img src="/public/images/opt/ev-exec-menu-events-168.webp" alt="" width="56" height="56" loading="lazy" decoding="async"><span><b>Event & Concert Transfers</b><small>There and back, with the ride home booked</small></span></a><a class="evx-mm-photo" href="/long-distance-transfers"><img src="/public/images/opt/ev-exec-menu-long-distance-168.webp" alt="" width="56" height="56" loading="lazy" decoding="async"><span><b>Long-Distance Transfers</b><small>Door to door, anywhere in the UK</small></span></a></div></details>
+<details name="evx-mm"><summary class="evx-mm-top"><span>Prices</span><em>from £90</em><svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="evx-mm-sub"><a href="/manchester-airport-transfer-blackpool"><span>Manchester Airport</span><em>£90</em></a><a href="/liverpool-airport-transfer-blackpool"><span>Liverpool Airport</span><em>£95</em></a><a href="/leeds-bradford-airport-transfer-blackpool"><span>Leeds Bradford Airport</span><em>£135</em></a><a href="/prices"><span>Birmingham Airport</span><em>£215</em></a><a href="/prices"><span>Newcastle Airport</span><em>£250</em></a><a href="/prices"><span>All prices and returns</span></a><a href="/prices#how-pricing-works"><span>How pricing works</span></a></div></details>
+<a class="evx-mm-top" href="/fleet"><span>Fleet</span><em>All electric</em></a>
+<details name="evx-mm"><summary class="evx-mm-top"><span>Areas</span><svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="evx-mm-sub"><a href="/areas#blackpool"><span>Blackpool</span></a><a href="/areas"><span>All areas</span></a><a href="/airport-transfer-lytham-st-annes"><span>Lytham St Annes</span></a><a href="/airport-transfer-poulton-le-fylde"><span>Poulton-le-Fylde</span></a><a href="/airport-transfer-fleetwood"><span>Fleetwood &amp; Thornton-Cleveleys</span></a><a href="/airport-transfer-kirkham"><span>Kirkham, Freckleton &amp; Warton</span></a><a href="/airport-transfer-preston"><span>Preston</span></a></div></details>
+<a class="evx-mm-top" href="/reviews"><span>Reviews</span><em><i aria-hidden="true">★</i> 5.0 on Google</em></a>
+<div class="evx-mm-quick"><a href="/booking"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6"/></svg>My Booking</a><a href="/account"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.6-4 4.2-6 8-6s6.4 2 8 6"/></svg>Sign In</a><a href="/faq" id="mobileSupportBtn"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.8v.1"/></svg>Help</a></div>
 </nav>
-<div class="evx-mmenu-foot"><a class="evx-btn evx-btn-gold" href="/book">Book Now</a><a class="evx-btn evx-btn-dark" href="/quote">Get a Quote</a><p class="evx-mmenu-contact"><a href="tel:+447721070370">Call 07721 070370</a><span aria-hidden="true">&middot;</span><a href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer." target="_blank" rel="noopener">WhatsApp</a></p></div>
+<div class="evx-mmenu-foot"><a class="evx-btn evx-btn-gold" href="/book">Book Now</a><a class="evx-btn evx-btn-dark" href="/quote">Get a Quote</a><a class="evx-mm-contact" href="tel:+447721070370"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>07721 070370</a><a class="evx-mm-contact" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer." target="_blank" rel="noopener"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3a8.5 8.5 0 1 1 15.6-4.5z"/></svg>WhatsApp</a></div>
 </div>
 <!-- /evx:header -->
 <div class="evx-header-space"></div>
 
-<main class="max-w-3xl mx-auto px-4 md:px-6 py-10">
+<main class="bp">
 
 <!-- Loading state -->
 <div id="stateLoading">
   <div class="skeleton h-6 w-40 mb-3"></div>
   <div class="skeleton h-10 w-72 mb-8"></div>
-  <div class="glass rounded-xl p-7">
+  <div class="bp-panel">
     <div class="skeleton h-5 w-56 mb-4"></div>
     <div class="skeleton h-4 w-full mb-3"></div>
     <div class="skeleton h-4 w-3/4 mb-3"></div>
@@ -147,164 +196,134 @@ body{
 
 <!-- Error state -->
 <div id="stateError" class="hidden">
-  <h1 class="serif text-4xl font-bold mb-3">Booking <span class="gold">Not Found</span></h1>
-  <p class="text-white/65 mb-6" id="errorMsg">We couldn't load your booking details.</p>
-  <a class="btn-gold rounded-md px-7 py-3.5 font-bold inline-block" href="/">← Back to Home</a>
+  <h1 id="errorTitle">We couldn't load your booking</h1>
+  <p class="bp-lead" id="errorMsg">We couldn't load your booking details.</p>
+  <p style="margin-top:22px"><a class="btn-gold px-7 inline-flex items-center" href="/booking">Search by reference</a></p>
 </div>
 
 <!-- Lookup state: no ?id in the link, let the customer find their booking themselves -->
 <div id="stateLookup" class="hidden">
-  <h1 class="serif text-4xl md:text-5xl font-bold leading-tight mb-2">Check Your <span class="gold">Booking</span></h1>
-  <p class="text-white/55 mb-7 text-sm">Enter your booking reference and the phone number you booked with to see its status and, if accepted, choose how to pay.</p>
-  <div class="glass rounded-xl p-6 md:p-7">
-    <div class="flex flex-col gap-4">
-      <div>
-        <label for="lkRef" class="block text-xs uppercase tracking-[.12em] text-white/45 font-bold mb-2">Booking Reference</label>
-        <input id="lkRef" placeholder="EVX-XXXXXXXX" autocomplete="off" style="letter-spacing:.06em;text-transform:uppercase" class="w-full rounded-md px-4 py-3 text-white placeholder-white/30 bg-white/5 border border-white/15 focus:outline-none focus:border-[#d5a538]"/>
-      </div>
-      <div>
-        <label for="lkPhone" class="block text-xs uppercase tracking-[.12em] text-white/45 font-bold mb-2">Phone Number</label>
-        <input id="lkPhone" placeholder="07700 000000" type="tel" inputmode="tel" autocomplete="tel" class="w-full rounded-md px-4 py-3 text-white placeholder-white/30 bg-white/5 border border-white/15 focus:outline-none focus:border-[#d5a538]"/>
-      </div>
-      <button class="btn-gold rounded-md py-4 font-bold text-sm w-full mt-1" id="btnLookup" onclick="lookupBooking()">Find My Booking</button>
-      <p id="lookupError" class="text-red-400 text-xs hidden"></p>
+  <h1>Find your booking</h1>
+  <p class="bp-lead">See its status, and choose how to pay once it's confirmed.</p>
+  <div class="bp-panel">
+    <div class="bp-field">
+      <label for="lkRef">Booking reference</label>
+      <input id="lkRef" placeholder="EVX-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"/>
     </div>
+    <div class="bp-field">
+      <label for="lkPhone">Phone number you booked with</label>
+      <input id="lkPhone" placeholder="07700 000000" type="tel" inputmode="tel" autocomplete="tel"/>
+    </div>
+    <button class="btn-gold w-full" style="margin-top:22px" id="btnLookup" onclick="lookupBooking()">Find My Booking</button>
+    <p id="lookupError" role="alert" class="text-red-400 hidden" style="margin-top:12px;font-size:16px"></p>
   </div>
-  <p class="text-white/45 text-sm mt-5">Can't find your reference? <a class="gold" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.">WhatsApp us</a> or <a class="gold" href="tel:07721070370">call 07721 070370</a></p>
 </div>
 
 <!-- Booking content -->
 <div id="stateContent" class="hidden">
 
-  <div class="mb-7">
-    <div class="flex items-center gap-3 mb-2">
-      <span class="text-xs uppercase tracking-[.18em] text-white/45 font-bold">Your Booking</span>
-      <span id="statusPill" class="status-pill status-pending">Pending</span>
-    </div>
-    <h1 class="serif text-4xl md:text-5xl font-bold leading-tight" id="bookingHeadline">Your Airport Transfer</h1>
-    <p class="text-white/55 mt-2 text-sm" id="bookingSubline"></p>
-    <div class="mt-4 hidden" id="refBadge" style="background:rgba(213,165,56,.08);border:1px solid rgba(213,165,56,.35);border-radius:10px;padding:14px 16px;max-width:420px">
-      <p class="text-xs uppercase tracking-[.1em] font-bold" style="color:#d5a538;margin:0 0 4px">Your Booking Reference</p>
-      <p class="font-mono font-black" style="color:#fff;font-size:22px;letter-spacing:.05em;margin:0 0 6px" id="bookingRef"></p>
-      <p class="text-white/55" style="font-size:12px;line-height:1.5;margin:0">Save this. You'll need it, along with your phone number, to check your booking anytime at <a class="gold" href="/booking">evexec.co.uk/booking</a>.</p>
-    </div>
-  </div>
+  <span id="statusPill" class="status-pill status-pending">Pending</span>
+  <h1 id="bookingHeadline">Your booking</h1>
+  <p class="bp-lead" id="bookingLead"></p>
+  <ol class="bp-steps hidden" id="bookingSteps" aria-label="Booking progress"></ol>
 
   <!-- Journey summary -->
-  <div class="glass rounded-xl p-6 mb-5">
-    <p class="text-[#d5a538] text-xs uppercase tracking-[.18em] font-bold mb-4">Journey Details</p>
-    <div id="routeBlock"></div>
-    <div id="journeyDetails"></div>
-    <div id="priceDisplay" class="hidden mt-5 pt-5 border-t border-white/10">
-      <div class="flex items-baseline gap-2">
-        <span class="serif text-5xl font-bold gold" id="priceAmount"></span>
-        <span class="text-white/50 text-sm">all-inclusive · fixed price</span>
-      </div>
+  <div class="bp-card">
+    <div id="journeyLegs"></div>
+    <dl class="bp-facts" id="journeyDetails"></dl>
+    <div id="priceDisplay" class="hidden bp-total">
+      <div><b>Total price</b><small id="priceNote">All-inclusive fixed price</small></div>
+      <strong id="priceAmount"></strong>
     </div>
   </div>
 
   <!-- Pending state -->
-  <div id="panelPending" class="hidden glass rounded-xl p-6 mb-5">
-    <div class="flex gap-4">
-      <div class="w-10 h-10 rounded-full bg-yellow-500/15 border border-yellow-500/30 flex items-center justify-center flex-shrink-0 text-yellow-400 font-bold text-lg">!</div>
-      <div>
-        <h2 class="font-bold text-lg mb-1">Awaiting Confirmation</h2>
-        <p class="text-white/65 leading-relaxed">Your request has been received. EV Exec will review availability and get back to you shortly with confirmation and payment options.</p>
-        <p class="text-white/45 text-sm mt-3">Need to speak with us? <a class="gold" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27m%20checking%20on%20my%20booking%20request.">WhatsApp</a>, <a class="gold" href="https://m.me/61573301190822" rel="noopener">message us on Facebook</a> or <a class="gold" href="tel:07721070370">call 07721 070370</a></p>
-      </div>
-    </div>
+  <div id="panelPending" class="hidden bp-panel">
+    <h2>What happens next</h2>
+    <p>We check a driver and car are free, then confirm by email or text. After that you choose card or cash on this page. There is nothing to pay yet.</p>
   </div>
 
   <!-- Accepted: payment options -->
   <div id="panelPayment" class="hidden">
-    <p class="text-white/65 mb-5 leading-relaxed">Your transfer has been accepted. Please choose how you'd like to pay:</p>
-    <div class="glass rounded-xl p-5 mb-5" style="border-color:rgba(213,165,56,.35)">
-      <p class="font-bold text-sm mb-1" style="color:#d5a538">Before you pay: cancellations</p>
-      <p class="text-white/70 text-sm leading-relaxed" id="policySummary">Free more than 48 hours before pickup. 25% of the fare from 48 hours before, 50% from 24 hours before, and the full fare from 2 hours before, once the driver has set off, or if no one is there to be picked up. If someone you booked for cancels, it counts as your cancellation. Changing flight details or the passenger's name is free. If we cancel, you get a full refund. <a class="gold" id="policyLink" href="/terms#cancellation">Full policy</a></p>
-      <label id="policyAcceptRow" class="hidden flex items-start gap-3 mt-4 text-sm text-white/80" style="cursor:pointer">
-        <input type="checkbox" id="policyAccept" style="width:18px;height:18px;margin-top:2px;accent-color:#d5a538;flex-shrink:0">
+    <div class="bp-panel">
+      <h2>Before you pay: cancellations</h2>
+      <p id="policySummary">Free more than 48 hours before pickup. 25% of the fare from 48 hours before, 50% from 24 hours before, and the full fare from 2 hours before, once the driver has set off, or if no one is there to be picked up. If someone you booked for cancels, it counts as your cancellation. Changing flight details or the passenger's name is free. If we cancel, you get a full refund. <a class="gold" id="policyLink" href="/terms#cancellation">Full policy</a></p>
+      <label id="policyAcceptRow" class="hidden flex items-start gap-3 mt-4" style="cursor:pointer;color:#fff">
+        <input type="checkbox" id="policyAccept" style="width:24px;height:24px;margin-top:1px;accent-color:#d5a538;flex-shrink:0">
         <span>I have read and accept the <a class="gold" href="/terms#cancellation" target="_blank" rel="noopener">Booking, Payment, Changes and Cancellation Policy</a> and the <a class="gold" href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>, including the cancellation charges above.</span>
       </label>
-      <p id="policyError" class="text-red-400 text-xs mt-2 hidden">Please confirm you accept the cancellation policy to continue.</p>
+      <p id="policyError" role="alert" class="text-red-400 mt-2 hidden">Please confirm you accept the cancellation policy to continue.</p>
     </div>
     <div class="grid gap-4 payment-grid" style="grid-template-columns:1fr 1fr">
 
-      <div class="glass rounded-xl p-6 flex flex-col gap-4">
+      <div class="bp-panel flex flex-col gap-4 justify-between">
         <div>
-          <h2 class="font-bold text-xl mb-1">Pay by Card</h2>
-          <p class="text-white/55 text-sm leading-relaxed">Secure online payment via Stripe. Visa, Mastercard and more accepted. Confirmation sent immediately.</p>
+          <h2>Pay by Card</h2>
+          <p>Secure online payment via Stripe. Visa, Mastercard and more accepted. Confirmation sent immediately.</p>
         </div>
-        <button class="btn-gold rounded-md py-4 font-bold text-sm w-full" id="btnCard" onclick="payByCard()">Pay by Card Online</button>
-        <p id="cardError" class="text-red-400 text-xs hidden"></p>
+        <button class="btn-gold w-full" id="btnCard" onclick="payByCard()">Pay by Card Online</button>
+        <p id="cardError" role="alert" class="text-red-400 hidden"></p>
       </div>
 
-      <div class="glass rounded-xl p-6 flex flex-col gap-4">
+      <div class="bp-panel flex flex-col gap-4 justify-between">
         <div>
-          <h2 class="font-bold text-xl mb-1">Pay by Cash</h2>
-          <p class="text-white/55 text-sm leading-relaxed">Pay in cash on the day of travel. Your booking will be confirmed immediately.</p>
+          <h2>Pay by Cash</h2>
+          <p>Pay in cash on the day of travel. Your booking will be confirmed immediately.</p>
         </div>
-        <button class="btn-outline rounded-md py-4 font-bold text-sm w-full" id="btnCash" onclick="payByCash()">Pay Cash on the Day</button>
-        <p id="cashError" class="text-red-400 text-xs hidden"></p>
+        <button class="btn-outline w-full" id="btnCash" onclick="payByCash()">Pay Cash on the Day</button>
+        <p id="cashError" role="alert" class="text-red-400 hidden"></p>
       </div>
     </div>
   </div>
 
   <!-- Payment processing (Stripe redirect return before webhook fires) -->
-  <div id="panelPaymentPending" class="hidden glass rounded-xl p-6 mb-5">
-    <div class="flex gap-4">
-      <div class="w-10 h-10 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center flex-shrink-0 text-blue-400 font-bold text-lg">↻</div>
-      <div>
-        <h2 class="font-bold text-lg mb-1">Payment Received</h2>
-        <p class="text-white/65 leading-relaxed">Your payment has been received. This page will update automatically in a few seconds, and a confirmation will be sent to your phone or email.</p>
-      </div>
-    </div>
+  <div id="panelPaymentPending" class="hidden bp-panel" role="status">
+    <h2>Checking your payment</h2>
+    <p>This page will update by itself in a few seconds, and we'll send you a confirmation.</p>
   </div>
 
   <!-- Confirmed state -->
-  <div id="panelConfirmed" class="hidden glass rounded-xl p-6 mb-5" style="border-color:rgba(34,197,94,.25);background:linear-gradient(180deg,rgba(34,197,94,.05),rgba(255,255,255,.025))">
-    <div class="flex gap-4">
-      <div class="w-10 h-10 rounded-full bg-green-500/15 border border-green-500/30 flex items-center justify-center flex-shrink-0"><svg aria-hidden="true" style="width:18px;height:18px;stroke:#4ade80;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.2 4.2L19 7"></path></svg></div>
-      <div>
-        <h2 class="font-bold text-lg mb-1">Booking Confirmed</h2>
-        <p class="text-white/65 leading-relaxed" id="confirmedMsg">Your transfer is confirmed. We'll see you on the day!</p>
-        <button class="btn-outline rounded-md px-5 py-3 font-bold text-sm mt-3 hidden" id="btnCardInstead" type="button">Pay by card instead</button>
-        <p class="text-white/45 text-sm mt-2 hidden" id="receiptNote">A payment confirmation has been sent to your phone and email. Need a receipt? <a class="gold" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.">WhatsApp us</a> and we'll send one over.</p>
-        <p class="text-white/45 text-sm mt-3">Any questions? <a class="gold" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.">WhatsApp</a> or <a class="gold" href="tel:07721070370">call 07721 070370</a></p>
-      </div>
-    </div>
+  <div id="panelConfirmed" class="hidden bp-panel is-good">
+    <h2>Booking confirmed</h2>
+    <p id="confirmedMsg">Your transfer is confirmed. We'll see you on the day.</p>
+    <p class="hidden" id="receiptNote">We've sent a payment confirmation. Need a receipt? <a class="gold" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20please%20can%20I%20have%20a%20receipt.">Message us on WhatsApp</a>.</p>
+    <button class="btn-outline px-5 mt-4 hidden" id="btnCardInstead" type="button">Pay by card instead</button>
   </div>
 
   <!-- Payment cancelled banner -->
-  <div id="panelCancelled" class="hidden glass rounded-xl p-5 mb-5" style="border-color:rgba(234,179,8,.22)">
-    <p class="text-yellow-300/80 text-sm"><strong>Payment cancelled.</strong> Your booking is still accepted. Choose a payment method above whenever you're ready.</p>
+  <div id="panelCancelled" class="hidden bp-panel" role="status">
+    <p><strong style="color:#fff">Card payment wasn't completed.</strong> Your booking is still accepted. Choose a payment method above whenever you're ready.</p>
   </div>
 
   <!-- Claim-to-account panel (shown when user is signed into My Account) -->
-  <div id="panelClaim" class="hidden glass rounded-xl p-6 mb-5" style="border-color:rgba(213,165,56,.22)">
-    <div class="flex gap-4 items-start">
-      <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-xl" style="background:rgba(213,165,56,.12);border:1px solid rgba(213,165,56,.3);color:#d5a538">★</div>
-      <div style="flex:1">
-        <h2 class="font-bold text-lg mb-1">Earn Privilege Points</h2>
-        <p class="text-white/65 text-sm leading-relaxed mb-3">Link this booking to your EV Exec account to earn Privilege Points and track your journey history.</p>
-        <button class="btn-gold rounded-md px-5 py-3 font-bold text-sm" id="btnClaimBooking">Add to My Account</button>
-        <p id="claimMsg" class="text-sm mt-2 hidden"></p>
-      </div>
-    </div>
+  <div id="panelClaim" class="hidden bp-panel">
+    <h2>Earn Privilege Points</h2>
+    <p>Add this booking to your EV Exec account to earn points and keep your journey history together.</p>
+    <button class="btn-outline px-5 mt-4" id="btnClaimBooking">Add to My Account</button>
+    <p id="claimMsg" role="status" class="hidden" style="margin-top:10px"></p>
   </div>
 
   <!-- Rejected state -->
-  <div id="panelRejected" class="hidden glass rounded-xl p-6 mb-5" style="border-color:rgba(239,68,68,.22)">
-    <div class="flex gap-4">
-      <div class="w-10 h-10 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center flex-shrink-0 text-red-400 font-bold text-lg">✕</div>
-      <div>
-        <h2 class="font-bold text-lg mb-1">Journey Unavailable</h2>
-        <p class="text-white/65 leading-relaxed">Sorry, EV Exec is unable to cover this journey. No payment has been taken. Please get in touch if you have any questions.</p>
-        <p class="text-white/45 text-sm mt-3"><a class="gold" href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.">WhatsApp</a> or <a class="gold" href="tel:07721070370">07721 070370</a> · <a class="gold" href="/">Request another transfer</a></p>
-      </div>
-    </div>
+  <div id="panelRejected" class="hidden bp-panel is-bad">
+    <h2>Journey unavailable</h2>
+    <p>No payment has been taken. Please get in touch if you have any questions.</p>
+    <p><a class="gold" href="/book">Request another transfer</a></p>
+  </div>
+
+  <!-- Reference -->
+  <div class="bp-card hidden" id="refBadge">
+    <div class="bp-ref"><div><small>Booking reference</small><b id="bookingRef"></b></div><button class="bp-copy" id="btnCopyRef" type="button" aria-live="polite">Copy</button></div>
+    <p class="bp-refnote">Use it with your phone number to open this page again at <a class="gold" href="/booking">evexec.co.uk/booking</a>.</p>
   </div>
 
 </div>
+
+<!-- Help, for every state -->
+<section class="bp-help">
+  <h2>Need to change something?</h2>
+  <p>Call or message us and we'll sort it. You can also <a class="gold" href="https://m.me/61573301190822" rel="noopener">message us on Facebook</a>.</p>
+  <div><a href="tel:+447721070370"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>07721 070370</a><a href="https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27m%20getting%20in%20touch%20about%20my%20booking." id="helpWhatsApp" target="_blank" rel="noopener"><svg class="evx-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3a8.5 8.5 0 1 1 15.6-4.5z"/></svg>WhatsApp</a></div>
+</section>
 </main>
 
 <!-- Footer -->
@@ -358,19 +377,23 @@ body{
     if (['Cancelled', 'Completed', 'No Show'].includes(b.status) || b.operator_response === 'rejected') return false;
     return b.operator_response === 'accepted' || b.source === 'operator' || b.status === 'Dispatched';
   }
+  // Headline while the driver is on the job, or '' otherwise.
+  function onRoad(b) {
+    return { 'En Route': 'Your driver is on the way', 'Arrived': 'Your driver has arrived', 'Passenger On Board': 'You\'re on your way' }[b.status] || '';
+  }
   function isCashChosen(b) { return String(b.payment_method || '').toLowerCase() === 'cash'; }
 
   function setStatusPill(status, paymentStatus, b) {
     var pill = document.getElementById('statusPill');
     // Map DB status values to display labels + CSS class
     if (status === 'Cancelled' || status === 'No Show') {
-      pill.textContent = b && b.operator_response === 'rejected' ? 'Unavailable' : status === 'No Show' ? 'No Show' : 'Cancelled';
+      pill.textContent = b && b.operator_response === 'rejected' ? 'Unavailable' : status === 'No Show' ? 'No-show' : 'Cancelled';
       pill.className = 'status-pill status-rejected'; return;
     }
     if (status === 'Completed') {
       pill.textContent = 'Completed'; pill.className = 'status-pill status-confirmed'; return;
     }
-    if (['En Route', 'Passenger On Board'].includes(status)) {
+    if (['En Route', 'Arrived', 'Passenger On Board'].includes(status)) {
       pill.textContent = status; pill.className = 'status-pill status-confirmed'; return;
     }
     if (b && isConfirmed(b)) {
@@ -379,58 +402,63 @@ body{
       }
       pill.textContent = 'Accepted'; pill.className = 'status-pill status-accepted'; return;
     }
-    // Unassigned / Unassigned / Missed Call Recovery
-    pill.textContent = 'Awaiting Confirmation'; pill.className = 'status-pill status-pending';
+    // Unassigned / Missed Call Recovery
+    pill.textContent = 'Awaiting confirmation'; pill.className = 'status-pill status-pending';
   }
 
-  function addDetailRow(label, value) {
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function addFact(label, value) {
     if (!value) return;
-    var div = document.createElement('div');
-    div.className = 'detail-row';
-    var labelSpan = document.createElement('span');
-    labelSpan.className = 'detail-label';
-    labelSpan.textContent = label;
-    var valueSpan = document.createElement('span');
-    valueSpan.className = 'detail-value';
-    valueSpan.textContent = String(value);
-    div.appendChild(labelSpan);
-    div.appendChild(valueSpan);
-    document.getElementById('journeyDetails').appendChild(div);
+    var d = el('div');
+    d.appendChild(el('dt', '', label));
+    d.appendChild(el('dd', '', value));
+    document.getElementById('journeyDetails').appendChild(d);
+  }
+  // Weekday + DD/MM/YYYY, as in our emails. Worked out in UTC so the phone's
+  // timezone can't shift the day.
+  function longDate(d) {
+    var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return fmtDate(d);
+    return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(Date.UTC(+m[1], m[2] - 1, +m[3])).getUTCDay()] + ' ' + fmtDate(d);
+  }
+  function addLeg(title, date, time, from, to, flight) {
+    var leg = el('section', 'bp-leg');
+    if (title) leg.appendChild(el('h2', '', title));
+    var when = el('div', 'bp-when');
+    if (time) when.appendChild(el('span', 'bp-time', String(time).slice(0, 5)));
+    when.appendChild(el('span', 'bp-date', longDate(date)));
+    leg.appendChild(when);
+    var route = el('ol', 'bp-route');
+    [['Pickup', from], ['Drop-off', to]].forEach(function (r) {
+      var li = el('li');
+      li.appendChild(el('small', '', r[0] + (r[0] === 'Pickup' && flight ? ', flight ' + flight : '')));
+      li.appendChild(el('b', '', r[1]));
+      route.appendChild(li);
+    });
+    leg.appendChild(route);
+    document.getElementById('journeyLegs').appendChild(leg);
   }
 
-  function routePoint(kind, label, value) {
-    var point = document.createElement('div');
-    point.className = 'route-point';
-    var markers = document.createElement('div');
-    markers.className = 'route-markers';
-    var dot = document.createElement('span');
-    dot.className = 'route-dot ' + kind;
-    markers.appendChild(dot);
-    if (kind === 'pickup') {
-      var line = document.createElement('div');
-      line.className = 'route-line';
-      markers.appendChild(line);
-    }
-    var text = document.createElement('div');
-    text.className = 'route-stop';
-    var labelDiv = document.createElement('div');
-    labelDiv.className = 'route-label';
-    labelDiv.textContent = label;
-    var valueDiv = document.createElement('div');
-    valueDiv.className = 'route-value';
-    valueDiv.textContent = String(value);
-    text.appendChild(labelDiv);
-    text.appendChild(valueDiv);
-    point.appendChild(markers);
-    point.appendChild(text);
-    return point;
-  }
-
-  function renderRoute(from, to) {
-    var block = document.getElementById('routeBlock');
-    block.className = 'route-block';
-    block.appendChild(routePoint('pickup', 'Pickup', from));
-    block.appendChild(routePoint('dropoff', 'Drop-off', to));
+  // Headline, one line of explanation and how far along the booking is.
+  // `done` = finished steps of the four; null hides the progress line.
+  function setHead(title, lead, done, b) {
+    document.getElementById('bookingHeadline').textContent = title;
+    document.getElementById('bookingLead').textContent = lead;
+    var ol = document.getElementById('bookingSteps');
+    ol.textContent = '';
+    ol.classList.toggle('hidden', done == null);
+    if (done == null) return;
+    var pay = isCashChosen(b) && b.payment_status !== 'Paid' ? 'Cash on the day' : 'Payment';
+    ['Requested', done === 1 ? 'Confirming' : 'Confirmed', pay, 'Journey'].forEach(function (name, i) {
+      var li = el('li', i < done ? 'is-done' : i === done ? 'is-now' : '', name);
+      if (i === done) li.setAttribute('aria-current', 'step');
+      ol.appendChild(li);
+    });
   }
 
   function renderBooking(b) {
@@ -447,23 +475,28 @@ body{
     var from = b.pickup_location || b.airport || 'Pickup';
     var to   = b.dropoff_address || b.airport || 'Your destination';
 
-    document.getElementById('bookingSubline').textContent  = fmtDate(b.travel_date) + (b.travel_time ? ' at ' + String(b.travel_time).slice(0, 5) : '');
     if (b.ref) {
       document.getElementById('bookingRef').textContent = b.ref;
-      document.getElementById('refBadge').classList.remove('hidden');
+      show('refBadge');
+      document.getElementById('helpWhatsApp').href = 'https://wa.me/447721070370?text=' + encodeURIComponent('Hi EV Exec, I\'m getting in touch about my booking ' + b.ref + '.');
+      document.getElementById('btnCopyRef').onclick = function () {
+        var btn = this;
+        var done = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = 'Copy'; }, 2000); };
+        try { navigator.clipboard.writeText(b.ref).then(function () { done('Copied'); }, function () { done('Not copied'); }); } catch (_) { done('Not copied'); }
+      };
     }
 
-    renderRoute(from, to);
-    addDetailRow('Date', fmtDate(b.travel_date) + (b.travel_time ? ' at ' + String(b.travel_time).slice(0, 5) : ''));
-    if (b.passengers) addDetailRow('Passengers', b.passengers);
-    if (b.luggage)    addDetailRow('Luggage', b.luggage);
-    if (b.flight_number) addDetailRow('Flight', b.flight_number);
-    if (b.return_journey) addDetailRow('Return', fmtDate(b.return_date) + (b.return_time ? ' at ' + String(b.return_time).slice(0, 5) : ''));
+    var ret = b.return_journey && b.return_date;
+    addLeg(ret ? 'Outbound' : b.return_leg ? 'Return journey' : '', b.travel_date, b.travel_time, from, to, b.flight_number);
+    if (ret) addLeg('Return', b.return_date, b.return_time, to, from, b.return_flight);
+    addFact('Passengers', b.passengers);
+    addFact('Luggage', b.luggage);
 
     if (b.quoted_price && !b.return_leg) {
       show('priceDisplay');
       var qp = Number(b.quoted_price);
       document.getElementById('priceAmount').textContent = '£' + qp.toFixed(Number.isInteger(qp) ? 0 : 2);
+      if (ret) document.getElementById('priceNote').textContent = 'All-inclusive fixed price, both journeys';
     }
 
     // Status-specific panels — mapped to actual DB status values
@@ -471,23 +504,22 @@ body{
     // booking: never offer a second payment here.
     if (b.return_leg && (isConfirmed(b) || ['En Route', 'Arrived', 'Passenger On Board'].includes(b.status))) {
       show('panelConfirmed');
+      if (onRoad(b)) setHead(onRoad(b), 'This is your return journey.', 3, b);
+      else setHead('Your return is booked', 'We\'ll see you on the day.', 3, b);
       document.getElementById('confirmedMsg').textContent =
-        (['En Route', 'Arrived', 'Passenger On Board'].includes(b.status)
-          ? 'Your return journey is confirmed. Your driver is on the way. '
-          : 'Your return journey is confirmed. ') +
-        'It is paid with your outbound booking' + (b.outbound_ref ? ' (Ref ' + b.outbound_ref + ')' : '') + ', so there is nothing to pay here.';
+        'This journey is paid with your outbound booking' + (b.outbound_ref ? ' (Ref ' + b.outbound_ref + ')' : '') + ', so there is nothing to pay here.';
       return;
     }
     if (isConfirmed(b)) {
       var paid = b.payment_status === 'Paid';
       if (paid || b.payment_status === 'Invoiced' || isCashChosen(b)) {
         show('panelConfirmed');
-        var method = paid
-          ? (isCashChosen(b) ? 'Payment: Paid in cash.' : 'Payment: Paid by card online.')
-          : isCashChosen(b) ? 'Payment: Cash on the day of travel.'
-          : 'Payment: On account.';
-        document.getElementById('confirmedMsg').textContent =
-          'Your transfer is confirmed. ' + method + ' We\'ll see you on the day!';
+        setHead(onRoad(b) || 'You\'re booked', onRoad(b) ? 'See you soon.' : 'Your transfer is confirmed. We\'ll see you on the day.', 3, b);
+        document.querySelector('#panelConfirmed h2').textContent = paid ? 'Paid' : isCashChosen(b) ? 'Paying by cash' : 'On account';
+        document.getElementById('confirmedMsg').textContent = paid
+          ? (isCashChosen(b) ? 'Paid in cash. There is nothing more to pay.' : 'Paid by card online. There is nothing more to pay.')
+          : isCashChosen(b) ? 'Please pay your driver in cash on the day of travel.'
+          : 'This journey is on account.';
         if (paid && String(b.payment_method || '').toLowerCase() === 'card') {
           document.getElementById('receiptNote').classList.remove('hidden');
         }
@@ -502,6 +534,7 @@ body{
       }
       if (payment === 'success') {
         show('panelPaymentPending');
+        setHead('Thank you', 'We\'re checking your card payment now.', 2, b);
         // Ask the server to check the payment with Stripe straight away, so
         // it is recorded even if Stripe's webhook is slow or fails.
         fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: queryId, sessionId: params.get('session_id') || undefined }) })
@@ -531,6 +564,7 @@ body{
       } else {
         setupPolicy(b);
         show('panelPayment');
+        setHead('Choose how to pay', 'Good news, we can take your booking. Pay by card now or in cash on the day.', 2, b);
         if (payment === 'cancelled') show('panelCancelled');
       }
       return;
@@ -538,30 +572,33 @@ body{
 
     if (b.status === 'Unassigned' || b.status === 'Unassigned / Missed Call Recovery') {
       show('panelPending');
+      setHead('Request received', 'We\'re checking availability and will confirm shortly.', 1, b);
       return;
     }
 
     if (b.status === 'Completed') {
       show('panelConfirmed');
-      document.querySelector('#panelConfirmed h2').textContent = 'Journey Complete';
-      document.getElementById('confirmedMsg').textContent = 'Thank you for travelling with EV Exec.';
+      setHead('Journey complete', 'Thank you for travelling with EV Exec.', 4, b);
+      hide('panelConfirmed');
       return;
     }
 
     if (['En Route', 'Arrived', 'Passenger On Board'].includes(b.status)) {
       show('panelConfirmed');
-      document.getElementById('confirmedMsg').textContent =
-        'Your transfer is confirmed. Your driver is on the way. See you soon!';
+      setHead(onRoad(b), 'See you soon.', 3, b);
+      hide('panelConfirmed');
       return;
     }
 
     if (b.status === 'Cancelled' || b.status === 'No Show') {
       show('panelRejected');
+      setHead('We can\'t cover this journey', 'Sorry, we aren\'t able to take this booking.', null, b);
       // "Unavailable" is only for a request we declined.
       if (b.operator_response !== 'rejected') {
-        document.querySelector('#panelRejected h2').textContent = b.status === 'No Show' ? 'Marked as No Show' : 'Booking Cancelled';
+        setHead(b.status === 'No Show' ? 'Marked as a no-show' : 'Booking cancelled',
+          b.status === 'No Show' ? 'Your driver could not find you at the pickup.' : 'This booking has been cancelled.', null, b);
+        document.querySelector('#panelRejected h2').textContent = 'Refunds and questions';
         document.querySelector('#panelRejected p').textContent =
-          (b.status === 'No Show' ? 'Your driver could not find you at the pickup. ' : 'This booking has been cancelled. ') +
           (b.payment_status === 'Paid'
             ? 'We will confirm any refund or cancellation charge by email. Please get in touch if you have any questions.'
             : 'Please get in touch if you have any questions.');
@@ -627,9 +664,10 @@ body{
     } catch (_) {}
   }
 
-  function showError(msg) {
+  function showError(msg, notFound) {
     hide('stateLoading');
     show('stateError');
+    if (notFound) document.getElementById('errorTitle').textContent = 'We can\'t find that booking';
     document.getElementById('errorMsg').textContent = msg || 'We couldn\'t load your booking details.';
   }
 
@@ -639,17 +677,19 @@ body{
       show('stateLookup');
       return;
     }
+    var notFound = false;
     try {
       var res  = await fetch('/api/booking/get?id=' + encodeURIComponent(queryId));
       var data;
       try { data = await res.json(); } catch (_) {
         throw new Error(res.ok ? 'Unexpected response from server. Please try again.' : 'Service unavailable. Please try again in a moment.');
       }
-      if (!res.ok) throw new Error(data.error || 'Booking not found.');
+      notFound = res.status === 404 || res.status === 400;
+      if (!res.ok) throw new Error(notFound ? 'Check the link, or search with your reference and phone number.' : 'Please try again in a moment, or call us on 07721 070370.');
       renderBooking(data);
       tryClaimPanel(data);
     } catch (e) {
-      showError(e.message);
+      showError(e.message, notFound);
     }
   }
 
