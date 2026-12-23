@@ -52,8 +52,9 @@ test('home leads with the soonest trip, what is owed, the driver and the actions
   await expect(card).toContainText('In 5 days');
   await expect(card).toContainText('06:30');
   await expect(card).toContainText(uk(iso(5)));
-  await expect(card).toContainText('Sam · Tesla Model Y · AB12 CDE');
-  await expect(card).toContainText('£170.00 to pay');
+  for (const [label, value] of [['Driver', 'Sam'], ['Car', 'AB12 CDE'], ['Flight', 'LS123'], ['Reference', 'EVX-NEXT01']])
+    await expect(card.locator('.fact').filter({ has: page.locator('small', { hasText: new RegExp(`^${label}$`) }) })).toContainText(value);
+  await expect(card.locator('.pay')).toContainText(/To pay\s*Both trips, there and back\s*£170\.00/);
   await expect(card.getByRole('link', { name: 'Choose Card or Cash' })).toHaveAttribute('href', '/booking?id=t-next');
   await expect(view(page).getByRole('link', { name: 'Repeat Last Trip' })).toHaveAttribute('href', '/book?rebook=t-old');
   expect(calls.filter((c) => c.endsWith('/journeys'))).toHaveLength(1);
@@ -86,7 +87,7 @@ test('a trip has its own page: driver, return, cancel, calendar', async ({ page,
   await open(page, '#trips');
   await view(page).locator('.trip-row').first().click();
   await expect(page).toHaveURL(/#trip\/t-next$/);
-  for (const t of ['AB12 CDE', 'LS123', 'EVX-NEXT01', 'Fare (both ways)', 'Free cancellation until 06:30 on 01/01/2099.']) await expect(view(page)).toContainText(t);
+  for (const t of ['AB12 CDE', 'LS123', 'EVX-NEXT01', 'Both trips, there and back', 'Free cancellation until 06:30 on 01/01/2099.']) await expect(view(page)).toContainText(t);
   await expect(view(page).getByRole('heading', { name: 'Return Trip' })).toBeVisible();
   await expect(view(page).getByRole('link', { name: 'Cancel This Trip' })).toHaveAttribute('href', /\/api\/booking\/cancel\?id=t-next/);
   const dl = page.waitForEvent('download');
@@ -164,4 +165,19 @@ test('no page scrolls sideways', async ({ page }) => {
     await page.waitForTimeout(80);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), h).toBeLessThanOrEqual(0);
   }
+});
+
+test('missing details say so: no driver yet, and a flight number to send for an airport pickup', async ({ page }) => {
+  await open(page, '#trip/t-x', { trips: [trip({ id: 't-x', journey_type: 'From Airport', pickup_location: 'Manchester Airport', dropoff_address: '1 Example Road' })] });
+  await expect(view(page).locator('.fact', { hasText: 'Driver and car' })).toContainText('To be assigned');
+  await expect(view(page).locator('.fact', { hasText: 'Flight' })).toContainText('Not given yet');
+  await expect(view(page).getByRole('link', { name: 'Send It' })).toHaveAttribute('href', /wa\.me.*EVX-AAA111/);
+});
+
+test('on a phone, payment comes straight after the journey', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await open(page, '#trip/t-next');
+  const y = async (sel: string) => (await view(page).locator(sel).boundingBox())!.y;
+  expect(await y('.s-main')).toBeLessThan(await y('.s-pay'));
+  expect(await y('.s-pay')).toBeLessThan(await y('.s-driver'));
 });

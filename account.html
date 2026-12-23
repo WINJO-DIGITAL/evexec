@@ -196,6 +196,7 @@ h1,h2,h3,p{overflow-wrap:anywhere}
 .trip-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .when{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .when strong{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.when small{flex:0 0 100%;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:-6px}
 .when span{font-size:16px;color:var(--muted);font-weight:500}
 .route{list-style:none;margin:18px 0 0;padding:0}
 .route li{position:relative;padding:0 0 16px 26px;font-size:15.5px;line-height:1.4;font-weight:600}
@@ -204,8 +205,29 @@ h1,h2,h3,p{overflow-wrap:anywhere}
 .route li:last-child::before{background:var(--gold)}
 .route li:not(:last-child)::after{content:'';position:absolute;left:9px;top:21px;bottom:-4px;width:1px;background:rgba(255,255,255,.2)}
 .route small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
-.facts{display:grid;gap:8px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:var(--muted)}
-.facts b{color:#fff;font-weight:600}
+/* key facts: one label, one value, always in the same place */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid rgba(255,255,255,.1)}
+.fact small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:3px}
+.fact b{display:block;font-size:15.5px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.fact b.none{color:var(--muted);font-weight:500}
+.fact .link{padding:4px 0 0;font-size:13.5px;display:inline-block}
+.facts.solo{margin:0;padding:0;border:0}
+.plate{display:inline-block;padding:3px 10px;border:1px solid rgba(255,255,255,.34);border-radius:6px;font-size:16px;font-weight:700;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* money: the amount, what it is, and what to do about it */
+.pay{margin:20px 0 0;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.pay.due-now{border-color:rgba(213,165,56,.45);background:rgba(213,165,56,.08)}
+.pay-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.pay-top small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pay-top b{font-size:16px;font-weight:700}
+.pay-top strong{font-size:26px;line-height:1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay.due-now b,.pay.due-now strong{color:var(--gold)}
+.pay .btn{margin-top:14px}
+.lead{margin:0 0 16px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.tcols{display:flex;flex-direction:column}
+.tcols>div{display:contents}
+.s-pay .pay{margin:0}
+#tripReceipt .kv{padding:12px 4px 4px}
+.s-main{order:1}.s-pay{order:2}.s-driver{order:3}.s-info{order:4}.s-pair{order:5}.s-help{order:6}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .acts .full{grid-column:1/-1}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -214,16 +236,22 @@ h1,h2,h3,p{overflow-wrap:anywhere}
 .home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .home-stats .stat{padding:14px 8px}
 .stat strong{font-variant-numeric:tabular-nums}
-.trip-row .row-title{line-height:1.35}
-.trip-row .row-sub{color:#fff;font-weight:600;margin:0;font-variant-numeric:tabular-nums}
-.trip-row .row-pay{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.trip-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-bottom:5px}
-.trip-line .pill{font-size:10px;padding:4px 9px}
+/* a trip in a list: when on the left, where in the middle, state underneath */
+.trip-row{align-items:stretch;gap:14px}
+.tw{flex:0 0 84px;padding-right:12px;border-right:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.tw b{display:block;font-size:21px;line-height:1.1;font-weight:700}
+.tw span{display:block;margin-top:5px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.tr-from,.tr-to{font-size:15px;line-height:1.35;font-weight:600}
+.tr-to{margin-top:3px}
+.tr-from small,.tr-to small{display:inline-block;width:38px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.tr-end{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.tr-end .pill{font-size:10px;padding:4px 9px}
+.trip-row .row-chev{align-self:center}
 .card.kvs{padding:8px 20px}
 .card.kvs .acts{margin:14px 0 12px}
 .card.kvs .note{margin:0 0 12px}
-.kv:has(+ #tripReceipt:empty:last-child),#tripReceipt .kv{border-bottom:0}
-.due,.trip-row .row-pay.due{color:var(--gold);font-weight:700}
+#tripReceipt .kv{border-bottom:0}
+.due{color:var(--gold);font-weight:700}
 .note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
 details.add{border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.03)}
 details.add summary{list-style:none;cursor:pointer;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:15px}
@@ -257,6 +285,10 @@ body.signed-out{padding-bottom:24px}
   .toast-stack{bottom:28px}
   .wrap{padding-top:28px}
   body.wide .wrap{max-width:1040px}
+  .tcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+  .tcols>div{display:block}
+  .tcols>div>section:first-child>.sec{margin-top:0}
+  .tw{flex-basis:104px}.tw b{font-size:23px}
   .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
   .cols>div>.sec:first-child{margin-top:0;min-height:0}
   .page-head{display:flex;align-items:center;gap:14px;margin:0 0 20px}
@@ -459,7 +491,7 @@ const TITLES = {
   'account/security': 'Password', 'account/addresses': 'Saved Addresses',
   'account/invoices': 'Invoices', 'account/invoice': 'Invoice'
 };
-const WIDE = ['home', 'trips', 'account'];
+const WIDE = ['home', 'trips', 'trip', 'account'];
 // The menu item a page belongs to.
 function section() {
   const k = viewKey(route);
@@ -562,25 +594,61 @@ function pastTrips() { return journeys.filter(j => !j.upcoming).sort((a, b) => s
 
 function tripRow(j) {
   const pay = payText(j);
-  const date = j.travel_date ? `${weekday(j.travel_date).slice(0, 3)} ${fmtDate(j.travel_date)}` : 'Date to be confirmed';
   return `<button class="row trip-row" data-go="trip/${esc(j.id)}">
+    <div class="tw"><b>${esc(fmtTime(j.travel_time) || 'TBC')}</b><span>${j.travel_date ? `${weekday(j.travel_date)}<br>${esc(fmtDate(j.travel_date))}` : 'Date to be confirmed'}</span></div>
     <div class="row-body">
-      <div class="trip-line"><p class="row-sub">${esc(date)}${j.travel_time ? ' · ' + esc(fmtTime(j.travel_time)) : ''}</p>${tripPill(j)}</div>
-      <div class="row-title">${esc(shortRoute(j))}</div>
-      ${pay ? `<p class="row-pay ${j.can_pay ? 'due' : ''}">${esc(pay)}</p>` : ''}
-    </div>
-    ${CHEV}
+      <div class="tr-from"><small>From</small>${esc(shortPlace(pickupOf(j)))}</div>
+      <div class="tr-to"><small>To</small>${esc(shortPlace(dropOf(j)))}</div>
+      <div class="tr-end">${tripPill(j)}${pay ? `<span class="${j.can_pay ? 'due' : ''}">${esc(pay)}</span>` : ''}</div>
+    </div>${CHEV}
   </button>`;
 }
 function whenBlock(j) {
-  return `<div class="when"><strong>${esc(fmtTime(j.travel_time) || 'Time TBC')}</strong><span>${j.travel_date ? esc(`${weekday(j.travel_date)} ${fmtDate(j.travel_date)}`) : 'Date to be confirmed'}</span></div>`;
+  return `<div class="when"><small>Pickup time</small><strong>${esc(fmtTime(j.travel_time) || 'Time TBC')}</strong><span>${j.travel_date ? esc(`${weekday(j.travel_date)} ${fmtDate(j.travel_date)}`) : 'Date to be confirmed'}</span></div>`;
 }
 function routeList(j) {
   return `<ol class="route"><li><small>Pickup</small>${esc(pickupOf(j))}</li>${(j.stops || []).map((s, i) => `<li><small>Stop ${i + 1}</small>${esc(s)}</li>`).join('')}<li><small>Drop-off</small>${esc(dropOf(j))}</li></ol>`;
 }
-function driverText(j) {
-  if (!j.driver) return '';
-  return [j.driver.name, j.driver.vehicle, j.driver.registration].filter(Boolean).join(' · ');
+const fact = (label, value, extra = '') => `<div class="fact"><small>${label}</small>${value ? `<b>${value}</b>` : ''}${extra}</div>`;
+// Driver and car. Before one is assigned, say so rather than leaving a gap.
+function driverFacts(j) {
+  if (j.driver) return fact('Driver', esc(j.driver.name || 'Assigned')) + (j.driver.vehicle || j.driver.registration
+    ? fact('Car', esc(j.driver.vehicle || ''), j.driver.registration ? `<span class="plate" style="margin-top:6px">${esc(j.driver.registration)}</span>` : '') : '');
+  if (!j.upcoming || LIVE.includes(j.customer_status)) return '';
+  return `<div class="fact"><small>Driver and car</small><b class="none">${j.customer_status === 'Awaiting Approval' ? 'After we confirm' : 'To be assigned'}</b></div>`;
+}
+function flightFact(j) {
+  if (j.flight_number) return fact('Flight', esc(j.flight_number));
+  // We track the flight on an airport pickup, so ask for a missing one.
+  if (j.journey_type !== 'From Airport' || !j.upcoming || LIVE.includes(j.customer_status)) return '';
+  return `<div class="fact"><small>Flight</small><b class="none">Not given yet</b><a class="link" href="${esc(waLink(`Hi, the flight number for my booking ${j.ref || ''} is: `))}" target="_blank" rel="noopener">Send It</a></div>`;
+}
+function partyFact(j) {
+  const n = Number(j.passengers) || 0, bags = String(j.luggage || '').trim();
+  const text = [n ? `${n} passenger${n === 1 ? '' : 's'}` : '', /^\d+$/.test(bags) ? `${bags} suitcase${bags === '1' ? '' : 's'}` : bags].filter(Boolean).map(esc).join('<br>');
+  return text ? fact('Travelling', text) : '';
+}
+// Home shows the few facts needed on the day, in full rows of two.
+function homeFacts(j) {
+  const f = driverFacts(j) + flightFact(j) + fact('Reference', esc(j.ref || ''));
+  return f.split('class="fact"').length % 2 ? f : f + partyFact(j);
+}
+// The money, in one place: amount, what it covers, and the button when it is due.
+function payBlock(j) {
+  if (isOff(j)) return '';
+  const price = Number(j.quoted_price) > 0 ? money(j.quoted_price) : '';
+  if (j.return_leg) return `<div class="pay"><div class="pay-top"><div><b>Nothing extra to pay</b><small>Included in your outbound fare</small></div></div></div>`;
+  const covers = j.return_journey ? 'Both trips, there and back' : 'This trip';
+  let head = '', sub = covers;
+  if (j.payment_status === 'Paid') { head = 'Paid'; sub = [isCash(j) ? 'Cash' : j.payment_method, covers].filter(Boolean).join(' · '); }
+  else if (j.payment_status === 'Invoiced') head = 'On invoice';
+  else if (isCash(j)) { head = 'Cash to your driver'; }
+  else if (j.can_pay) head = 'To pay';
+  else if (j.upcoming && j.customer_status === 'Awaiting Approval') { head = 'Nothing to pay yet'; sub = 'You choose card or cash once we confirm'; }
+  else if (price) head = 'Fare';
+  if (!head) return '';
+  return `<div class="pay ${j.can_pay ? 'due-now' : ''}"><div class="pay-top"><div><b>${head}</b><small>${esc(sub)}</small></div>${price ? `<strong>${price}</strong>` : ''}</div>
+    ${j.can_pay ? `<a class="btn btn-gold btn-block" href="/booking?id=${esc(j.id)}">Choose Card or Cash</a>` : ''}</div>`;
 }
 const failedBox = `<div class="card empty"><h2 style="font-size:17px;margin:0 0 6px">We could not load your trips</h2><p class="muted" style="margin:0 0 16px">Check your connection and try again.</p><button class="btn btn-gold" data-retry>Try Again</button></div>`;
 
@@ -602,16 +670,11 @@ function viewHome() {
       <div class="trip-top"><span class="mini">${LIVE.includes(next.customer_status) ? 'Happening now' : `Next trip${inDays(next.travel_date) ? ' · ' + inDays(next.travel_date) : ''}`}</span>${tripPill(next)}</div>
       ${whenBlock(next)}
       ${routeList(next)}
-      <div class="facts">
-        ${driverText(next) ? `<div><b>Driver</b> · ${esc(driverText(next))}</div>` : ''}
-        ${next.flight_number ? `<div><b>Flight</b> · ${esc(next.flight_number)}</div>` : ''}
-        ${payText(next) ? `<div><b>Payment</b> · <span class="${next.can_pay ? 'due' : ''}">${esc(payText(next))}</span></div>` : ''}
-        ${next.customer_status === 'Awaiting Approval' ? '<div>We are checking a driver and car are free. We will email or text you to confirm.</div>' : ''}
-      </div>
+      ${payBlock(next)}
+      <div class="facts">${homeFacts(next)}</div>
       <div class="acts">
-        ${next.can_pay ? `<a class="btn btn-gold full" href="/booking?id=${esc(next.id)}">Choose Card or Cash</a>` : ''}
-        <button class="btn ${next.can_pay ? 'btn-ghost' : 'btn-gold'}" data-go="trip/${esc(next.id)}">View Trip</button>
-        <a class="btn btn-ghost" href="${esc(waLink(`Hi, about my booking ${next.ref || ''}`))}" target="_blank" rel="noopener">WhatsApp Us</a>
+        <button class="btn btn-ghost" data-go="trip/${esc(next.id)}">View Trip</button>
+        <a class="btn btn-ghost" href="${esc(waLink(`Hi, about my booking ${next.ref || ''}: `))}" target="_blank" rel="noopener">WhatsApp Us</a>
       </div>
     </div>` : `
     <div class="card empty">
@@ -724,42 +787,33 @@ const TRIP_LEAD = {
 function viewTrip() {
   const j = tripOf();
   if (!j) return loadFailed ? failedBox : `<div class="card empty"><h2 style="font-size:18px;margin:0 0 6px">Trip not found</h2><p class="muted" style="margin:0 0 16px">It may belong to another account.</p><button class="btn btn-gold" data-go="trips">All Trips</button></div>`;
-  const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : '';
   const pair = pairedTrip(j), lead = j.upcoming ? TRIP_LEAD[j.customer_status] : j.customer_status === 'Unavailable' ? TRIP_LEAD.Unavailable : '';
   const open = j.upcoming && !LIVE.includes(j.customer_status);
-  const paidBy = isCash(j) ? 'Cash' : j.payment_method || '';
-  return `
-    <div class="card">
+  const drv = driverFacts(j), pay = payBlock(j);
+  const part = (cls, title, body) => body ? `<section class="${cls}"><div class="sec"><h2>${title}</h2></div>${body}</section>` : '';
+  const main = `<section class="s-main"><div class="card">
       <div class="trip-top"><span class="mini">${esc(j.upcoming ? inDays(j.travel_date) || 'Upcoming' : 'Past trip')}${j.return_leg ? ' · Return' : ''}</span>${tripPill(j)}</div>
+      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
       ${whenBlock(j)}
       ${routeList(j)}
-      ${lead ? `<p class="note" style="margin-top:16px">${esc(lead)}</p>` : ''}
       <div class="acts">
-        ${j.can_pay ? `<a class="btn btn-gold full" href="/booking?id=${esc(j.id)}">Choose Card or Cash</a>` : ''}
         ${open && j.travel_date && j.travel_time ? '<button class="btn btn-ghost" id="tripCal">Add to Calendar</button>' : ''}
         ${j.upcoming ? `<a class="btn btn-ghost" href="/booking?id=${esc(j.id)}">Booking Status</a>` : ''}
         ${!j.upcoming && !j.return_leg ? `<a class="btn btn-gold full" href="/book?rebook=${esc(j.id)}">Book This Trip Again</a>` : ''}
       </div>
-    </div>
-    ${j.driver ? `<div class="sec"><h2>Your Driver</h2></div><div class="card kvs">${kv('Driver', j.driver.name)}${kv('Car', j.driver.vehicle)}${kv('Registration', j.driver.registration)}</div>` : ''}
-    <div class="sec"><h2>Details</h2></div>
-    <div class="card kvs">
-      <div class="kv" style="align-items:center"><span>Reference</span><span>${esc(j.ref || '')} <button class="link" id="copyRef" style="margin-left:10px">Copy</button></span></div>
-      ${kv('Flight', j.flight_number)}${kv('Passengers', j.passengers)}${kv('Luggage', j.luggage)}${kv('Booked', fmtStamp(j.created_at))}
-    </div>
-    ${pair ? `<div class="sec"><h2>${j.return_leg ? 'Outbound Trip' : 'Return Trip'}</h2></div><div class="row-group">${tripRow(pair)}</div>` : j.return_journey && j.return_date ? `<div class="sec"><h2>Return Trip</h2></div><div class="card kvs">${kv('Date', fmtDate(j.return_date))}${kv('Pickup time', fmtTime(j.return_time))}${kv('Flight', j.return_flight)}</div>` : ''}
-    ${payText(j) || j.invoice ? `<div class="sec"><h2>Payment</h2></div>
-    <div class="card kvs">
-      ${!j.return_leg && Number(j.quoted_price) > 0 ? kv(j.return_journey ? 'Fare (both ways)' : 'Fare', money(j.quoted_price)) : ''}
-      ${j.return_leg ? kv('Fare', 'Included in your outbound trip') : payText(j) ? kv('Status', payText(j).replace(/^£[\d.]+ · /, '').replace(/^£[\d.]+ to pay$/, 'To pay')) : ''}
-      ${j.payment_status === 'Paid' ? kv('Paid by', paidBy) : ''}
-      ${j.invoice ? kv('Invoice', j.invoice.number) : ''}
-      <div id="tripReceipt"></div>
-      ${j.invoice ? `<div class="acts"><button class="btn btn-ghost" id="tripInvView">View Invoice</button><button class="btn btn-ghost" id="tripInvPdf">Download PDF</button></div>${j.invoice.coversReturn ? '<p class="note">This invoice covers both journeys.</p>' : ''}` : ''}
-    </div>` : ''}
-    <div class="sec"><h2>${open ? 'Change or Cancel' : 'Need Help?'}</h2></div>
-    <div class="card">
-      ${open ? `<p class="muted" style="margin:0;font-size:14.5px;line-height:1.5">${j.cancel ? esc(j.cancel.line) + ' ' : ''}To change a time, address or flight, send us a message.${!j.cancel && j.upcoming ? ' We can cancel it for you too.' : ''}</p>` : `<p class="muted" style="margin:0;font-size:14.5px">Quote ${esc(j.ref || 'your reference')} when you get in touch.</p>`}
+    </div></section>`;
+  const info = `<div class="card"><div class="facts solo">
+      ${flightFact(j)}${partyFact(j)}
+      ${fact('Reference', esc(j.ref || ''), '<button class="link" id="copyRef">Copy</button>')}
+      ${j.created_at ? fact('Booked on', esc(fmtStamp(j.created_at))) : ''}</div></div>`;
+  const money2 = pay || j.invoice ? `${pay}<div id="tripReceipt"></div>
+      ${j.invoice ? `<div class="row-group" style="margin-top:10px"><div class="row" style="cursor:default"><div class="row-body"><div class="row-title">Invoice ${esc(j.invoice.number)}</div>${j.invoice.coversReturn ? '<p class="row-sub">Covers both trips</p>' : ''}</div>${invoicePill(j.invoice.status)}</div></div>
+      <div class="acts" style="margin-top:10px"><button class="btn btn-ghost" id="tripInvView">View Invoice</button><button class="btn btn-ghost" id="tripInvPdf">Download PDF</button></div>` : ''}` : '';
+  const back = pair ? `<div class="row-group">${tripRow(pair)}</div>` : j.return_journey && j.return_date
+    ? `<div class="card"><div class="facts solo">${fact('Pickup time', esc(fmtTime(j.return_time) || 'To be confirmed'))}${fact('Date', esc(`${weekday(j.return_date)} ${fmtDate(j.return_date)}`))}${j.return_flight ? fact('Flight', esc(j.return_flight)) : ''}</div></div>` : '';
+  const help = `<div class="card">
+      ${open && j.cancel ? `<p style="margin:0 0 6px;font-weight:600">${esc(j.cancel.line)}</p>` : ''}
+      <p class="muted" style="margin:0;font-size:14.5px;line-height:1.5">${open ? `To change a time, address or flight, send us a message.${j.cancel ? '' : ' We can cancel it for you too.'}` : `Quote ${esc(j.ref || 'your reference')} when you get in touch.`}</p>
       <div class="acts">
         <a class="btn btn-ghost" href="${esc(waLink(open ? `Hi, I would like to change my booking ${j.ref || ''}: ` : `Hi, about my booking ${j.ref || ''}: `))}" target="_blank" rel="noopener">WhatsApp Us</a>
         <a class="btn btn-ghost" href="tel:${HELP.tel}">Call Us</a>
@@ -767,6 +821,10 @@ function viewTrip() {
       </div>
       ${j.cancel ? '<p class="note">You will see any charge and be asked to confirm before anything is cancelled.</p>' : ''}
     </div>`;
+  return `<div class="tcols">
+    <div>${main}${part('s-driver', 'Your Driver', drv && `<div class="card"><div class="facts solo">${drv}</div></div>`)}${part('s-info', 'Trip Details', info)}</div>
+    <div>${part('s-pay', 'Payment', money2)}${part('s-pair', j.return_leg ? 'Outbound Trip' : 'Return Trip', back)}${part('s-help', open ? 'Change or Cancel' : 'Need Help?', help)}</div>
+  </div>`;
 }
 
 // UK wall-clock time to a calendar file's UTC stamp (summer time aware).
@@ -1160,10 +1218,10 @@ function viewInvoices() {
       <button class="row" data-invoice="${esc(i.id)}">
         <div class="row-body">
           <div class="row-title">Invoice ${esc(i.number)}</div>
-          <p class="row-sub">${esc(fmtDate(i.issueDate))} · ${esc(i.route)}</p>
-          <p class="row-sub" style="margin-top:6px;color:#fff;font-weight:700">£${(Number(i.total) || 0).toFixed(2)}</p>
+          <p class="row-sub">${esc(String(i.route || '').split(' → ').map(shortPlace).join(' → '))}</p>
+          <p class="row-sub">${esc(fmtDate(i.issueDate))}</p>
         </div>
-        ${invoicePill(i.status)}
+        <div style="flex:0 0 auto;text-align:right"><b style="display:block;font-size:17px;margin-bottom:7px;font-variant-numeric:tabular-nums">${money(Number(i.total) || 0)}</b>${invoicePill(i.status)}</div>
       </button>`).join('')}</div>` : `<div class="empty"><p class="muted">No invoices match that search.</p></div>`}`;
 }
 
