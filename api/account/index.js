@@ -14,7 +14,7 @@ const policy = require('../../lib/cancellation');
 const SUPABASE_URL = () => process.env.SUPABASE_URL || 'https://yoltkmhtxwluqxxpewbl.supabase.co';
 const SERVICE_KEY  = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
 // Public anon key (same one /api/config hands the browser); used only to call
-// sync_my_points() as the signed-in customer.
+// sync_my_invoices() as the signed-in customer.
 const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlvbHRrbWh0eHdsdXF4eHBld2JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0ODMwNjgsImV4cCI6MjA5NTA1OTA2OH0.kLwJK13TsSNn4oK3NZj33awGigWfdKgPP-cbqpqrIbo';
 
 // Stripe payment method IDs are pm_ followed only by alphanumerics. A bare
@@ -84,41 +84,23 @@ function attachCustomerStatus(rows) {
   });
 }
 
-// Privilege Points balance and history from the points ledger. The ledger is
-// written only by the database (one point per completed journey, once per
-// booking); sync_my_points() catches up any completed journeys of this
-// customer that were not awarded yet. It runs as the customer, using their
-// own token, so it can only ever touch their own bookings.
-async function getPoints(user, token) {
-  if (token) {
-    await fetch(`${SUPABASE_URL()}/rest/v1/rpc/sync_my_points`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: ANON_KEY, Authorization: `Bearer ${token}` },
-      body: '{}'
-    }).catch(() => {});
-  }
-  const r = await fetch(
-    `${SUPABASE_URL()}/rest/v1/points_transactions?user_id=eq.${user.id}&select=points,type,note,created_at&order=created_at.desc&limit=200`,
-    { headers: headers() }
-  );
-  if (!r.ok) throw new Error(await r.text());
-  const history = await r.json();
-  return { balance: history.reduce((sum, t) => sum + (t.points || 0), 0), history };
+// The profiles row still has the unused privilege_points column (the scheme was
+// removed on 23/12/2026); it is never sent out.
+function publicProfile(row) {
+  if (!row) return null;
+  const { privilege_points, ...rest } = row;
+  return rest;
 }
 
 // ── GET|PATCH /api/account/profile ─────────────────────────────────────────
 
-async function handleProfile(req, res, user, token) {
+async function handleProfile(req, res, user) {
   if (req.method === 'GET') {
     try {
-      const [r, points] = await Promise.all([
-        fetch(`${SUPABASE_URL()}/rest/v1/profiles?id=eq.${user.id}&select=*&limit=1`, { headers: headers() }),
-        getPoints(user, token)
-      ]);
+      const r = await fetch(`${SUPABASE_URL()}/rest/v1/profiles?id=eq.${user.id}&select=*&limit=1`, { headers: headers() });
       if (!r.ok) throw new Error(await r.text());
       const rows = await r.json();
-      const profile = { ...(rows[0] || { id: user.id, push_enabled: false }), privilege_points: points.balance };
-      return res.end(JSON.stringify({ profile, points_history: points.history }));
+      return res.end(JSON.stringify({ profile: publicProfile(rows[0] || { id: user.id, push_enabled: false }) }));
     } catch (err) {
       res.statusCode = 500;
       return res.end(JSON.stringify({ error: err.message }));
@@ -145,8 +127,7 @@ async function handleProfile(req, res, user, token) {
       );
       if (!r.ok) throw new Error(await r.text());
       const rows = await r.json();
-      const points = await getPoints(user, null);
-      return res.end(JSON.stringify({ profile: rows[0] ? { ...rows[0], privilege_points: points.balance } : null }));
+      return res.end(JSON.stringify({ profile: publicProfile(rows[0]) }));
     } catch (err) {
       res.statusCode = 500;
       return res.end(JSON.stringify({ error: err.message }));
@@ -592,8 +573,6 @@ async function handleClaimBooking(req, res, user) {
     );
     if (!upd.ok) throw new Error('Failed to link booking');
 
-    // Points are not awarded here: the database awards one point when a
-    // linked journey is completed (straight away if it already is).
     return res.end(JSON.stringify({ ok: true, completed: /^completed$/i.test(booking.status || '') }));
   } catch (err) {
     res.statusCode = 500;
@@ -810,7 +789,7 @@ module.exports = async function handler(req, res) {
   }
 
   const path = (req.url || '').split('?')[0];
-  if (path.endsWith('/profile'))                    return handleProfile(req, res, user, (req.headers['authorization'] || '').replace(/^Bearer /, ''));
+  if (path.endsWith('/profile'))                    return handleProfile(req, res, user);
   const token = (req.headers['authorization'] || '').replace(/^Bearer /, '');
   if (path.endsWith('/journeys'))                   return handleJourneys(req, res, user, token);
   if (path.endsWith('/invoices'))                   return handleInvoices(req, res, user, token);

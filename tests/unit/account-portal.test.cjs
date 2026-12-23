@@ -107,3 +107,30 @@ test('adding a phone booking asks for the phone number, then says when it does n
   assert.match(ask.body.message, /phone number used when booking/);
   assert.match((await call('/api/account/claim-booking', 'POST', { ref: bookings[0].ref, phone: '07000000009' })).body.message, /does not match/);
 });
+
+test('the profile no longer says anything about points, and never asks the database for them', async () => {
+  const before = global.fetch, seen = [];
+  global.fetch = async (url, opts = {}) => {
+    seen.push(String(url));
+    if (String(url).includes('/rest/v1/profiles')) return reply([{ id: USER.id, full_name: 'Jo', phone: '07000000001', privilege_points: 7 }]);
+    return before(url, opts);
+  };
+  try {
+    for (const [method, body] of [['GET'], ['PATCH', { full_name: 'Jo' }]]) {
+      const r = await call('/api/account/profile', method, body);
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.body, { profile: { id: USER.id, full_name: 'Jo', phone: '07000000001' } });
+    }
+    assert.ok(!seen.some((u) => /points/.test(u)));
+    seen.length = 0;
+    await call('/api/account/invoices');
+    assert.ok(seen.some((u) => u.includes('/rpc/sync_my_invoices')), 'invoices still catch up');
+  } finally { global.fetch = before; }
+});
+
+test('no page mentions the removed points scheme', () => {
+  const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..');
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /privilege.?points?|loyalty points/i, f);
+  }
+});

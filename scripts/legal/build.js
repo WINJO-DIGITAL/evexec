@@ -19,7 +19,7 @@ const { renderSections } = require('../../lib/legal/render');
 const ROOT = path.join(__dirname, '..', '..');
 const TERMS_VERSION_LABEL = '4';
 const TERMS_EFFECTIVE = '12/11/2026';
-const PRIVACY_UPDATED = '12/11/2026';
+const PRIVACY_UPDATED = '23/12/2026';
 
 const PREVIOUS = `Previous versions: <a class="gold" href="/terms-v3">Version 3</a> (bookings accepted from 16/10/2026 until version 4 took effect on ${TERMS_EFFECTIVE}), <a class="gold" href="/terms-v2">Version 2</a> (bookings accepted on 16/10/2026 before version 3) and <a class="gold" href="/terms-v1">Version 1</a> (bookings made before 16/10/2026).`;
 

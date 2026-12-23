@@ -34,7 +34,7 @@ async function open(page: Page, hash = '', o: Opts = {}) {
   await page.route('**/api/**', (r) => {
     const p = new URL(r.request().url()).pathname; calls.push(p);
     if (p === '/api/config') return r.fulfill({ json: { supabaseUrl: 'https://x.test', supabaseAnon: 'a' } });
-    if (p.endsWith('/profile')) return r.fulfill({ json: { profile: { id: 'u1', full_name: 'Jo Customer', phone: '07000000001', privilege_points: 4 }, points_history: [] } });
+    if (p.endsWith('/profile')) return r.fulfill({ json: { profile: { id: 'u1', full_name: 'Jo Customer', phone: '07000000001' } } });
     if (p.endsWith('/journeys')) return o.fail ? r.fulfill({ status: 500, json: { error: 'x' } }) : r.fulfill({ json: { journeys: o.trips || TRIPS } });
     if (p.endsWith('/addresses')) return r.fulfill({ json: { addresses: [{ id: 'a1', label: 'Home', address: '1 Example Road, Blackpool FY1 1AA' }] } });
     if (p.endsWith('/invoices')) return r.fulfill({ json: { invoices: [{ id: 'inv-1', number: 'INV-0001', issueDate: '2026-06-01', status: 'Paid', total: 95, route: 'Blackpool → Liverpool Airport' }] } });
@@ -160,7 +160,7 @@ test('a failed load says so and offers to try again, not "no trips"', async ({ p
 
 test('no page scrolls sideways', async ({ page }) => {
   await open(page);
-  for (const h of ['home', 'trips', 'trip/t-next', 'account', 'account/profile', 'account/addresses', 'account/invoices', 'account/rewards', 'account/notifications', 'account/security', 'account/payments']) {
+  for (const h of ['home', 'trips', 'trip/t-next', 'account', 'account/profile', 'account/addresses', 'account/invoices', 'account/notifications', 'account/security', 'account/payments']) {
     await page.goto('/account#' + h);
     await page.waitForTimeout(80);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), h).toBeLessThanOrEqual(0);
@@ -180,4 +180,13 @@ test('on a phone, payment comes straight after the journey', async ({ page, isMo
   const y = async (sel: string) => (await view(page).locator(sel).boundingBox())!.y;
   expect(await y('.s-main')).toBeLessThan(await y('.s-pay'));
   expect(await y('.s-pay')).toBeLessThan(await y('.s-driver'));
+});
+
+test('the points scheme is gone, and an old link to it opens Home', async ({ page }) => {
+  await open(page, '#account/rewards');
+  await expect(view(page)).toContainText('Hello, Jo');
+  await expect(view(page)).not.toContainText(/points|tier|CO₂/i);
+  await page.goto('/account#account');
+  await expect(view(page)).toContainText('Saved Cards');
+  await expect(view(page)).not.toContainText(/points|tier/i);
 });

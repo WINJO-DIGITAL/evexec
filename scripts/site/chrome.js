@@ -140,7 +140,7 @@ function header({ current = '', book = '/book' } = {}) {
 <a class="evx-btn evx-btn-dark evx-hide-sm" href="/quote">Get a Quote</a>
 <a class="evx-btn evx-btn-gold evx-hide-xs" href="${book}">Book Now</a>
 <div class="evx-has-dd evx-account"><button class="evx-icon-btn" type="button" aria-label="Account and help" aria-expanded="false" aria-controls="evx-dd-account">${userIcon}</button>
-<div class="evx-dd evx-dd-right" id="evx-dd-account"><a id="navSignInBtn" href="/account"><b>Sign in</b><span>Your bookings and privilege points</span></a><a id="navAccountBtn" href="/account" style="display:none"><b>My account</b></a><a href="/booking"><b>My booking</b><span>Check a booking with your reference</span></a><a id="navSupportBtn" href="/faq"><b>Help &amp; FAQ</b></a><a href="tel:${BUSINESS.phoneIntl}"><b>Call ${BUSINESS.phone}</b></a></div></div>
+<div class="evx-dd evx-dd-right" id="evx-dd-account"><a id="navSignInBtn" href="/account"><b>Sign in</b><span>Your trips and invoices</span></a><a id="navAccountBtn" href="/account" style="display:none"><b>My account</b></a><a href="/booking"><b>My booking</b><span>Check a booking with your reference</span></a><a id="navSupportBtn" href="/faq"><b>Help &amp; FAQ</b></a><a href="tel:${BUSINESS.phoneIntl}"><b>Call ${BUSINESS.phone}</b></a></div></div>
 <button class="evx-menu-btn" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span id="menuToggleLabel">Menu</span></button>
 </div>
 </nav>

@@ -71,7 +71,7 @@ Still open (small, judgement calls): on a phone the setup checklist sits above "
 
 - Not yet tested on a real second domain (needs a domain and a hosting decision).
 - Stripe Connect has not had a live end-to-end payment (test mode needs the Test Operator's Stripe onboarding).
-- Customer accounts and Privilege Points exist on EV Exec's site only; a business's website has the booking form, booking page, payment and look-up.
+- Customer accounts exist on EV Exec's site only; a business's website has the booking form, booking page, payment and look-up.
 - Invitation and password emails still come from the platform's sender address.
 - Monthly billing of businesses is not built (fees are recorded only). Needs the owner's approval, because Stripe Billing has its own fees.
 - The Winjo Digital website's platform page and its terms contradictions are outside these repositories (draft copy exists).
