@@ -1,4 +1,4 @@
-// Settings for the chat booking. The airports and prices normally come from
+// Settings for the booking form. The airports and prices normally come from
 // the operator's own price list (Operator app, Settings → Prices) via
 // /api/config; this list is only used if that cannot be loaded.
 
@@ -19,11 +19,26 @@ export const FALLBACK_EXTRA_STOP = 5;
 
 /** Seats in one car. More passengers than this go to Get a Quote. */
 export const MAX_PASSENGERS = 4;
-/** Luggage buttons 0..4, then "More" up to this. */
-export const MAX_BAGS = 8;
+/** The most suitcases one car takes (Škoda Enyaq). More go to Get a Quote. */
+export const MAX_BAGS = 5;
 export const MAX_STOPS = 5;
+
+/**
+ * How long before a European flight we suggest picking up, in minutes. These
+ * are the times already published on the airport pages (scripts/site/pages);
+ * keep the two in step. An airport that is not listed asks for a pickup time.
+ */
+export const PICKUP_LEAD: Record<string, number> = {
+  'Manchester Airport': 210,
+  'Liverpool Airport': 195,
+  'Leeds Bradford Airport': 240,
+  'Birmingham Airport': 300,
+};
+export const LONG_HAUL_EXTRA = 30;
+/** Pickups sooner than this get a "call us" note, as the FAQ advises. */
+export const SHORT_NOTICE_MINS = 180;
 
 export const PHONE_DISPLAY = '07721 070370';
 export const PHONE_TEL = '+447721070370';
 export const QUOTE_URL = '/quote';
-export const WHATSAPP_URL = 'https://wa.me/447721070370?text=Hi%20EV%20Exec%2C%20I%27d%20like%20to%20enquire%20about%20a%20transfer.';
+export const WHATSAPP_NUMBER = '447721070370';

@@ -14,13 +14,13 @@
 <title>Book Your Airport Transfer | EV Exec</title>
 <meta name="description" content="Book a fixed-price airport transfer from Blackpool and the Fylde Coast in about two minutes. Pay by card or cash once we confirm."/>
 <meta name="robots" content="noindex"/>
-<link rel="stylesheet" href="/public/css/chat-booking.css?v=20261221"/>
-<link rel="stylesheet" href="/public/css/book.css?v=20261221"/>
+<link rel="stylesheet" href="/public/css/chat-booking.css?v=20261223"/>
+<link rel="stylesheet" href="/public/css/book.css?v=20261223"/>
 <!-- Google Analytics loads only after cookie consent -->
 <script src="/public/js/consent.js" defer></script>
 </head>
 <body class="bk">
-<!-- The booking page. The chat itself is src/chat-booking (built to /public/js/chat-booking.js). -->
+<!-- The booking page. The form itself is src/chat-booking (built to /public/js/chat-booking.js). -->
 <header class="bk-top">
   <a class="bk-brand" href="/" aria-label="EV Exec home"><img src="/public/images/opt/ev-exec-logo-160.jpg" alt="" width="40" height="40" decoding="async"><span>EV EXEC</span></a>
   <nav class="bk-actions" aria-label="Contact">
@@ -30,17 +30,18 @@
   </nav>
 </header>
 <main class="bk-main" data-consent-slot>
-  <div id="chatBooking" data-mode="page">
+  <div id="chatBooking">
     <h1 class="bk-loading">Book Your Transfer</h1>
-    <p class="bk-loading-p">Loading the booking chat… If it does not appear, call <a href="tel:+447721070370">07721 070370</a> or <a href="/quote">ask for a quote</a>.</p>
+    <p class="bk-loading-p">Loading the booking form… If it does not appear, call <a href="tel:+447721070370">07721 070370</a> or <a href="/quote">ask for a quote</a>.</p>
   </div>
 </main>
 <script>
 // Close: go back to the page the customer came from on this site, or the homepage.
 document.querySelector('.bk-close').addEventListener('click', function (e) {
-  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (_) {}
+  // (Not history.back(): the form adds a history step per screen.)
+  try { var r = new URL(document.referrer); if (r.origin === location.origin && r.pathname !== location.pathname) { e.preventDefault(); location.href = r.href; } } catch (_) {}
 });
 </script>
-<script defer src="/public/js/chat-booking.js?v=20261221"></script>
+<script defer src="/public/js/chat-booking.js?v=20261223"></script>
 </body>
 </html>

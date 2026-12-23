@@ -208,8 +208,8 @@ test('the ICO data protection fee is flagged, not guessed', () => {
 });
 
 test('the booking form makes the obligation to pay clear before the request is sent', () => {
-  // The booking is the chat on /book (src/chat-booking), built into public/js/chat-booking.js.
-  const src = fs.readFileSync(path.join(ROOT, 'src', 'chat-booking', 'ChatBooking.tsx'), 'utf8');
+  // The booking is the form on /book (src/chat-booking), built into public/js/chat-booking.js.
+  const src = fs.readFileSync(path.join(ROOT, 'src', 'chat-booking', 'BookingForm.tsx'), 'utf8');
   const built = fs.readFileSync(path.join(ROOT, 'public', 'js', 'chat-booking.js'), 'utf8');
   for (const text of [src, built]) {
     assert.match(text, /I understand that if my booking is confirmed I must pay the price and any cancellation charge/);

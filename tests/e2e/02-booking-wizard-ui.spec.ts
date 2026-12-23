@@ -1,5 +1,5 @@
 /**
- * Browser (UI) tests for the chat booking on its own page (/book).
+ * Browser (UI) tests for the four-screen booking form (/book).
  * Every /api call is answered by the test, so nothing is booked for real.
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
@@ -9,6 +9,7 @@ const CONFIG = {
     airports: [
       { name: 'Manchester Airport', oneWay: 90, ret: 170 },
       { name: 'Liverpool Airport', oneWay: 95, ret: 180 },
+      { name: 'Newcastle Airport', oneWay: 250, ret: 500 },
     ],
     extraStop: 5,
   },
@@ -28,38 +29,34 @@ async function mockApi(page: Page, create?: (route: Route) => Promise<void>) {
   await page.route(/maps\.googleapis\.com/, (r) => r.abort());
 }
 
-const chat = (page: Page) => page.locator('.cb');
-const tap = (page: Page, name: string | RegExp) => chat(page).getByRole('button', { name, exact: typeof name === 'string' }).last().click();
-const me = (page: Page, text: string | RegExp) => chat(page).locator('.cb-me', { hasText: text });
+const form = (page: Page) => page.locator('.cb');
+const tap = (page: Page, name: string | RegExp) => form(page).getByRole('button', { name, exact: typeof name === 'string' }).first().click();
+const title = (page: Page) => form(page).getByRole('heading', { level: 1 });
+const field = (page: Page, label: string | RegExp) => form(page).getByLabel(label);
+const num = (page: Page, group: string, n: string) => form(page).getByRole('group', { name: group }).getByRole('button', { name: n, exact: true }).click();
+/** A date `n` days from now, YYYY-MM-DD and DD/MM/YYYY. */
+const day = (n: number) => { const iso = new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); return { iso, uk: iso.split('-').reverse().join('/') }; };
 
-/** Goes from the greeting to the summary: from the airport, return, Manchester. */
-async function fillToSummary(page: Page) {
-  await tap(page, 'Yes');
-  await tap(page, /From the airport/);
-  await tap(page, /^Return/);
-  await tap(page, /Manchester Airport/);
-  await expect(chat(page)).toContainText('£170 return');
-  await chat(page).getByLabel('Drop-off address').fill('1 Promenade, Blackpool FY1 1AA');
+async function where(page: Page, address = '1 Promenade, Blackpool FY1 1AA') {
+  await expect(title(page)).toHaveText('Where and who?');
+  await field(page, /^(Pickup|Drop-off) address/).fill(address);
+  await num(page, 'Passengers', '2');
+  await num(page, 'Suitcases', '1');
+}
+
+/** To Manchester, one way, 07:00 flight: up to the last screen, with contact details filled in. */
+async function toConfirm(page: Page) {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
   await tap(page, 'Continue');
-  await chat(page).getByLabel('Flight number').fill('ezy 2145');
+  await where(page);
   await tap(page, 'Continue');
-  await tap(page, '2');
-  await tap(page, '1');
-  // Outward: tomorrow at 14:30
-  await tap(page, 'Tomorrow');
-  await tap(page, '14');
-  await tap(page, '14:30');
-  // Return: first enabled day after tomorrow in the calendar, 09:00
-  const days = chat(page).locator('.cb-cal-day:not([disabled])');
-  await days.nth(2).click();
-  await tap(page, '09');
-  await tap(page, '09:00');
-  await tap(page, 'No extra stops');
-  await chat(page).getByLabel('Full name').fill('Sam Smith');
-  await chat(page).getByLabel('Phone number').fill('07700 900123');
-  await chat(page).getByLabel(/Email/).fill('sam@example.com');
-  await tap(page, 'Continue');
-  await expect(chat(page).locator('.cb-summary')).toBeVisible();
+  await expect(title(page)).toHaveText('Check and book');
+  await field(page, 'Full name').fill('Sam Smith');
+  await field(page, 'Mobile number').fill('07700 900123');
+  await field(page, /Email/).fill('sam@example.com');
 }
 
 test.beforeEach(async ({ page }) => {
@@ -67,121 +64,196 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/book');
 });
 
-test('opens with the greeting and Yes / No buttons', async ({ page }) => {
-  await expect(chat(page)).toContainText('Are you booking an airport transfer?');
-  await expect(chat(page).getByRole('button', { name: 'Yes' })).toBeVisible();
-  await expect(chat(page).getByRole('button', { name: 'No' })).toBeVisible();
+test('opens straight on the trip with prices showing, one of four', async ({ page }) => {
+  await expect(title(page)).toHaveText('Where are you going?');
+  await expect(form(page)).toContainText('1 of 4');
+  await expect(form(page).getByRole('button', { name: /^Manchester/ })).toContainText('£90');
+  await tap(page, 'Return');
+  await expect(form(page).getByRole('button', { name: /^Manchester/ })).toContainText('£170');
 });
 
-test('"No" ends politely with a quote link and a way back', async ({ page }) => {
-  await tap(page, 'No');
-  await expect(chat(page).getByRole('link', { name: 'Get a Quote' })).toHaveAttribute('href', '/quote');
-  await tap(page, /Actually, I'm booking/);
-  await expect(chat(page)).toContainText('Are you booking an airport transfer?');
-});
-
-test('questions come in order and the address question follows the direction', async ({ page }) => {
-  await tap(page, 'Yes');
-  await expect(chat(page)).toContainText('going to the airport or from the airport');
-  await tap(page, /To the airport/);
-  await tap(page, /One way/);
-  await tap(page, /Liverpool Airport/);
-  await expect(chat(page)).toContainText('£95 one way');
-  await expect(chat(page)).toContainText("What's your pickup address?");
-});
-
-test('tapping an earlier answer goes back to that question and keeps later answers', async ({ page }) => {
-  await tap(page, 'Yes');
-  await tap(page, /To the airport/);
-  await tap(page, /One way/);
-  await tap(page, /Liverpool Airport/);
-  await me(page, 'One way').click();
-  await expect(chat(page)).toContainText('One way, or a return journey?');
-  await tap(page, /^Return/);
-  // Airport already answered, so the chat goes straight to the address with the return price.
-  await expect(chat(page)).toContainText('£180 return');
-  await expect(me(page, 'Liverpool Airport')).toBeVisible();
-});
-
-test('5+ passengers points to a quote instead of booking', async ({ page }) => {
-  await tap(page, 'Yes');
-  await tap(page, /From the airport/);
-  await tap(page, /One way/);
-  await tap(page, /Manchester Airport/);
-  await chat(page).getByLabel('Drop-off address').fill('FY1 1AA');
+test('nothing chosen: says what is needed and stays put', async ({ page }) => {
   await tap(page, 'Continue');
-  await chat(page).getByLabel('Flight number').fill('BA12');
+  await expect(form(page).getByRole('alert')).toHaveCount(2);
+  await tap(page, /^Manchester/); // airport first is fine: waits for the direction
+  await expect(title(page)).toHaveText('Where are you going?');
+  await tap(page, 'From the airport');
   await tap(page, 'Continue');
-  await tap(page, '5+');
-  await expect(chat(page)).toContainText('seats up to 4 passengers');
-  await expect(chat(page).getByRole('link', { name: 'Get a Quote' })).toBeVisible();
+  await expect(title(page)).toHaveText('When do you travel?');
 });
 
-test('flight number and phone are checked before moving on', async ({ page }) => {
-  await tap(page, 'Yes');
-  await tap(page, /From the airport/);
-  await tap(page, /One way/);
-  await tap(page, /Manchester Airport/);
-  await chat(page).getByLabel('Drop-off address').fill('FY1 1AA');
-  await tap(page, 'Continue');
-  await tap(page, 'Continue');
-  await expect(chat(page).getByRole('alert')).toContainText('flight number');
+test('a flight time gives a suggested pickup, which can be changed and put back', async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  const box = form(page).locator('.cb-suggest');
+  await expect(box).toContainText(`${day(20).uk} at 03:30`);
+  await field(page, /long-haul/).check();
+  await expect(box).toContainText('at 03:00');
+  await field(page, /long-haul/).uncheck();
+  await tap(page, 'Change pickup time');
+  await field(page, 'Your pickup time').fill('05:30');
+  await expect(box).toContainText('at 05:30');
+  await expect(box).toContainText('tight');
+  await tap(page, /Use our suggestion/);
+  await expect(box).toContainText('at 03:30');
 });
 
-test('summary shows the price and dates in DD/MM/YYYY; terms must be ticked', async ({ page }) => {
-  await fillToSummary(page);
-  const summary = chat(page).locator('.cb-summary');
-  await expect(summary).toContainText('£170');
-  await expect(summary).toContainText(/\d{2}\/\d{2}\/\d{4} at 14:30/);
+test('a flight just after midnight is picked up the day before', async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('02:00');
+  await expect(form(page).locator('.cb-suggest')).toContainText(`${day(19).uk} at 22:30`);
+});
+
+test('no flight time, or an airport we have no journey time for: asks for the pickup instead', async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Newcastle/);
+  await expect(field(page, 'Pickup time')).toBeVisible();
+  await expect(field(page, 'Flight departs')).toHaveCount(0);
+  await tap(page, 'Back');
+  await tap(page, /^Manchester/);
+  await tap(page, /don't know my flight time/);
+  await field(page, 'Pickup date').fill(day(20).iso);
+  await field(page, 'Pickup time').fill('04:15');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Where and who?');
+});
+
+test('a one-way booking sends the pickup time and shows what happens next', async ({ page }) => {
+  await toConfirm(page);
   await tap(page, /Request Transfer/);
-  await expect(chat(page).getByRole('alert')).toContainText('cancellation policy');
+  await expect(form(page).getByRole('alert')).toContainText('cancellation policy');
   expect(lastBody).toBeNull();
-});
-
-test('a complete booking sends the same request as before and shows what happens next', async ({ page }) => {
-  await fillToSummary(page);
-  await chat(page).locator('.cb-check input').check();
+  await expect(form(page).locator('.cb-rows')).toContainText(`${day(20).uk} at 03:30`);
+  await expect(form(page).locator('#cbOrderLine')).toContainText('£90');
+  await form(page).locator('.cb-check input').check();
   await tap(page, /Request Transfer/);
-  await expect(chat(page)).toContainText('Booking request received');
-  await expect(chat(page).getByRole('link', { name: 'View My Booking Status' })).toHaveAttribute('href', '/booking?id=bk-123');
+  await expect(title(page)).toHaveText('Booking request received');
+  await expect(form(page).getByRole('link', { name: 'View My Booking Status' })).toHaveAttribute('href', '/booking?id=bk-123');
+  await expect(form(page)).not.toContainText("don't have your flight number"); // not needed for a drop-off
   expect(lastBody).toMatchObject({
-    journey_type: 'From Airport', airport: 'Manchester Airport', pickup_location: 'Manchester Airport',
-    dropoff_address: '1 Promenade, Blackpool FY1 1AA', flight_number: 'EZY2145', passengers: 2, luggage: '1 piece',
-    travel_time: '14:30', return_journey: true, return_time: '09:00', return_pickup: '1 Promenade, Blackpool FY1 1AA',
-    customer_name: 'Sam Smith', customer_phone: '07700 900123', customer_email: 'sam@example.com',
-    terms_accepted: true, company_website: '', additional_stops: [],
+    journey_type: 'To Airport', airport: 'Manchester Airport', pickup_location: '1 Promenade, Blackpool FY1 1AA', dropoff_address: 'Manchester Airport',
+    travel_date: day(20).iso, travel_time: '03:30', flight_number: null, passengers: 2, luggage: '1 piece', return_journey: false,
+    customer_name: 'Sam Smith', customer_phone: '07700 900123', customer_email: 'sam@example.com', terms_accepted: true, company_website: '', additional_stops: [],
   });
-  expect(lastBody.travel_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  expect(lastBody.return_date > lastBody.travel_date).toBe(true);
 });
 
-test('a server error is shown in the chat and the booking can be sent again', async ({ page }) => {
-  await page.unroute('**/api/booking/create');
-  await page.route('**/api/booking/create', (r) => { lastBody = JSON.parse(r.request().postData() || '{}'); return r.fulfill({ status: 429, json: { error: 'Too many requests. Please try again later.' } }); });
-  await fillToSummary(page);
-  await chat(page).locator('.cb-check input').check();
-  await tap(page, /Request Transfer/);
-  await expect(chat(page).getByRole('alert')).toContainText('Too many requests');
-  await expect(chat(page).getByRole('button', { name: /Request Transfer/ })).toBeEnabled();
-});
-
-test('on a 390px phone the chat fits the screen and buttons are large', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const box = await chat(page).boundingBox();
-  expect(box!.width).toBeLessThanOrEqual(390);
-  const yes = await chat(page).getByRole('button', { name: 'Yes' }).boundingBox();
-  expect(yes!.height).toBeGreaterThanOrEqual(48);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  expect(overflow).toBe(false);
-});
-
-test('changing a typed answer from the summary keeps what was typed', async ({ page }) => {
-  await fillToSummary(page);
-  await chat(page).getByRole('button', { name: 'Change name' }).click();
-  await expect(chat(page).getByLabel('Full name')).toHaveValue('Sam Smith');
-  await expect(chat(page).getByLabel('Phone number')).toHaveValue('07700 900123');
+test('from the airport with a return: landing time kept, flight number optional, return pickup suggested', async ({ page }) => {
+  await tap(page, 'From the airport');
+  await tap(page, 'Return');
+  await tap(page, /^Manchester/);
+  const out = form(page).getByRole('region', { name: 'Outward journey' });
+  const back = form(page).getByRole('region', { name: 'Return journey' });
+  await out.getByLabel('Flight date').fill(day(20).iso);
+  await out.getByLabel('Landing time').fill('23:50');
+  await back.getByLabel('Flight date').fill(day(19).iso);
+  await back.getByLabel('Flight departs').fill('12:00');
   await tap(page, 'Continue');
-  await expect(chat(page).locator('.cb-summary')).toBeVisible();
+  await expect(back.getByRole('alert')).toContainText('after your outward journey');
+  await back.getByLabel('Flight date').fill(day(27).iso);
+  await expect(back.locator('.cb-suggest')).toContainText('at 08:30');
+  await tap(page, 'Continue');
+  await where(page);
+  await tap(page, /Add an extra stop/);
+  await field(page, 'Extra stop 1 address').fill('5 Church Road, Lytham');
+  await tap(page, 'Continue');
+  await field(page, 'Full name').fill('Sam Smith');
+  await field(page, 'Mobile number').fill('07700 900123');
+  await form(page).locator('.cb-check input').check();
+  await expect(form(page).locator('#cbOrderLine')).toContainText('£175');
+  await tap(page, /Request Transfer/);
+  await expect(form(page)).toContainText("don't have your flight number");
+  expect(lastBody).toMatchObject({
+    journey_type: 'From Airport', pickup_location: 'Manchester Airport', dropoff_address: '1 Promenade, Blackpool FY1 1AA', flight_number: null,
+    travel_date: day(20).iso, travel_time: '23:50', return_journey: true, return_date: day(27).iso, return_time: '08:30',
+    return_pickup: '1 Promenade, Blackpool FY1 1AA', return_destination: 'Manchester Airport', additional_stops: ['5 Church Road, Lytham'], customer_email: null,
+  });
+});
+
+test('a one-way customer can add a return on the time screen', async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await expect(form(page).locator('.cb-add')).toContainText('£170 for both ways, saves £10');
+  await tap(page, /Add a return/);
+  await expect(form(page).getByRole('region', { name: 'Return journey' }).getByLabel('Landing time')).toBeVisible();
+  await expect(form(page).locator('.cb-foot')).toContainText('£170');
+});
+
+test('a postcode alone asks for the house number', async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  await tap(page, 'Continue');
+  await where(page, 'FY1 1AA');
+  await tap(page, 'Continue');
+  await expect(form(page).getByRole('alert')).toContainText('house number or name');
+  await field(page, 'House number or name').fill('12');
+  await tap(page, 'Continue');
+  await expect(form(page).locator('.cb-rows')).toContainText('12, FY1 1AA');
+});
+
+test('too many people or cases for one car points to a quote and cannot be booked', async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  await tap(page, 'Continue');
+  await where(page);
+  await num(page, 'Passengers', '5+');
+  await expect(form(page)).toContainText('seats up to 4');
+  await expect(form(page).getByRole('link', { name: 'Get a Quote' })).toBeVisible();
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Where and who?');
+  await num(page, 'Passengers', '4');
+  await num(page, 'Suitcases', '6+');
+  await expect(form(page)).toContainText('takes 5 suitcases');
+});
+
+test('changing one thing from the last screen comes straight back with everything kept', async ({ page }) => {
+  await toConfirm(page);
+  await tap(page, 'Change travelling');
+  await num(page, 'Passengers', '3');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Check and book');
+  await expect(form(page).locator('.cb-rows')).toContainText('3 passengers');
+  await expect(field(page, 'Full name')).toHaveValue('Sam Smith');
+  // A change that makes another answer wrong stops at that screen.
+  await tap(page, 'Change journey');
+  await tap(page, 'From the airport');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('When do you travel?');
+  await expect(field(page, 'Flight date')).toHaveValue(day(20).iso);
+});
+
+test("the phone's back button goes back a screen, and a refresh keeps everything", async ({ page }) => {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Where and who?');
+  await page.goBack();
+  await expect(title(page)).toHaveText('When do you travel?');
+  await expect(field(page, 'Flight departs')).toHaveValue('07:00');
+  await page.reload();
+  await expect(title(page)).toHaveText('When do you travel?');
+  await expect(field(page, 'Flight departs')).toHaveValue('07:00');
+  await tap(page, 'Back');
+  await expect(title(page)).toHaveText('Where are you going?');
+});
+
+test('a server error is shown and the booking can be sent again', async ({ page }) => {
+  await page.unroute('**/api/booking/create');
+  await page.route('**/api/booking/create', (r) => r.fulfill({ status: 429, json: { error: 'Too many requests. Please try again later.' } }));
+  await toConfirm(page);
+  await form(page).locator('.cb-check input').check();
+  await tap(page, /Request Transfer/);
+  await expect(form(page).getByRole('alert')).toContainText('Too many requests');
+  await expect(form(page).getByRole('button', { name: /Request Transfer/ })).toBeEnabled();
 });
 
 /** A stand-in for Google's address box that records how it was set up. */
@@ -199,13 +271,18 @@ async function fakePlaces(page: Page) {
   await page.reload();
 }
 
+async function toWhere(page: Page) {
+  await tap(page, 'To the airport');
+  await tap(page, /^Manchester/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  await tap(page, 'Continue');
+}
+
 test('address suggestions are limited to the UK', async ({ page }) => {
   await fakePlaces(page);
-  await tap(page, 'Yes');
-  await tap(page, /To the airport/);
-  await tap(page, /^One way/);
-  await tap(page, /Manchester Airport/);
-  await expect(chat(page).locator('.cb-places')).toBeAttached();
+  await toWhere(page);
+  await expect(form(page).locator('.cb-places')).toBeAttached();
   const opts = await page.evaluate(() => (window as any).__placesOptions);
   expect(opts.includedRegionCodes).toEqual(['gb']);
 });
@@ -213,75 +290,48 @@ test('address suggestions are limited to the UK', async ({ page }) => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
 
+  test('every screen fits the width, Continue is always in view and the page itself never scrolls', async ({ page }) => {
+    const check = async () => {
+      const r = await page.evaluate(() => {
+        const b = document.querySelector('.cb-foot .cb-btn')!.getBoundingClientRect();
+        const body = document.querySelector('.cb-body')!;
+        return { wide: document.documentElement.scrollWidth - innerWidth, inner: body.scrollWidth - body.clientWidth, page: document.documentElement.scrollHeight - innerHeight, bottom: innerHeight - b.bottom, h: b.height };
+      });
+      expect(r.wide).toBeLessThanOrEqual(0);
+      expect(r.inner).toBeLessThanOrEqual(0);
+      expect(r.page).toBeLessThanOrEqual(1);
+      expect(r.bottom).toBeGreaterThanOrEqual(0);
+      expect(r.h).toBeGreaterThanOrEqual(48);
+    };
+    await check();
+    await tap(page, 'To the airport');
+    await tap(page, 'Return');
+    await tap(page, /^Manchester/);
+    await check();
+    await tap(page, 'Remove the return');
+    await field(page, 'Flight date').fill(day(20).iso);
+    await field(page, 'Flight departs').fill('07:00');
+    await tap(page, 'Continue');
+    await check();
+  });
+
   test('the address box does not open the keyboard by itself', async ({ page }) => {
     await fakePlaces(page);
-    await tap(page, 'Yes');
-    await tap(page, /To the airport/);
-    await tap(page, /^One way/);
-    await tap(page, /Manchester Airport/);
-    await expect(chat(page).locator('.cb-places')).toBeAttached();
+    await toWhere(page);
+    await expect(form(page).locator('.cb-places')).toBeAttached();
     await page.waitForTimeout(300);
-    const focused = await page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.cb'));
-    expect(focused).toBe(false);
-  });
-
-  test('the page itself never scrolls: the chat scrolls inside and the next buttons are in view', async ({ page }) => {
-    await tap(page, 'Yes');
-    await tap(page, /To the airport/);
-    await tap(page, /^One way/);
-    await tap(page, /Manchester Airport/);
-    await chat(page).getByLabel('Pickup address').fill('1 Promenade, Blackpool FY1 1AA');
-    await tap(page, 'Continue');
-    await tap(page, '2');
-    await tap(page, '2');
-    await tap(page, 'Tomorrow');
-    await tap(page, '14');
-    await tap(page, '14:30');
-    await tap(page, 'No extra stops');
-    await expect(chat(page).getByLabel('Full name')).toBeAttached();
-    await page.waitForTimeout(800); // smooth scroll
-    const r = await page.evaluate(() => {
-      const log = document.querySelector('.cb-log') as HTMLElement;
-      const q = [...log.querySelectorAll('.cb-bot')].pop() as HTMLElement;
-      const qb = q.getBoundingClientRect(), lb = log.getBoundingClientRect();
-      return { page: document.documentElement.scrollHeight - window.innerHeight, qTop: qb.top, logTop: lb.top, logBottom: lb.bottom };
-    });
-    expect(r.page).toBeLessThanOrEqual(1);
-    expect(r.qTop).toBeGreaterThanOrEqual(r.logTop - 1);
-    expect(r.qTop).toBeLessThan(r.logBottom);
-  });
-
-  test('the route and fixed price show in a bar above the chat', async ({ page }) => {
-    await tap(page, 'Yes');
-    await tap(page, /From the airport/);
-    await tap(page, /^Return/);
-    await tap(page, /Manchester Airport/);
-    await expect(page.locator('.bk-bar')).toContainText('From Manchester · Return');
-    await expect(page.locator('.bk-bar')).toContainText('£170');
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).tagName)).not.toBe('INPUT');
   });
 });
 
 test('wide screens show the journey card filling in, with the fixed price', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 820 });
-  await expect(page.locator('.bk-side')).toBeVisible();
-  await tap(page, 'Yes');
-  await tap(page, /To the airport/);
-  await tap(page, /^Return/);
-  await tap(page, /Liverpool Airport/);
+  await tap(page, 'To the airport');
+  await tap(page, 'Return');
+  await tap(page, /^Liverpool/);
   const card = page.locator('.bk-side .bk-card').first();
-  await expect(card).toContainText('To the airport, return');
-  await expect(card).toContainText('Liverpool Airport');
+  await expect(card).toContainText('To Liverpool Airport, return');
   await expect(card.locator('.bk-total')).toContainText('£180');
-});
-
-test('a half-finished booking survives a page refresh', async ({ page }) => {
-  await tap(page, 'Yes');
-  await tap(page, /To the airport/);
-  await tap(page, /^One way/);
-  await tap(page, /Manchester Airport/);
-  await page.reload();
-  await expect(me(page, 'Manchester Airport')).toBeVisible();
-  await expect(chat(page)).toContainText("What's your pickup address?");
 });
 
 test('homepage Book buttons and the price cards open the booking page', async ({ page }) => {
@@ -292,11 +342,22 @@ test('homepage Book buttons and the price cards open the booking page', async ({
   await expect(page.locator('#quote .cb')).toHaveCount(0);
 });
 
-test('old links to the homepage booking box open the booking page with the airport', async ({ page }) => {
+test('old links to the homepage booking box open the booking page with the airport chosen', async ({ page }) => {
   await page.goto('/?airport=Liverpool%20Airport#quote');
   await expect(page).toHaveURL(/\/book/);
-  await tap(page, 'Yes');
-  await tap(page, /To the airport/);
-  await tap(page, /^One way/);
-  await expect(chat(page).locator('.cb-opt.cb-selected')).toContainText('Liverpool Airport');
+  await expect(form(page).locator('.cb-airport.cb-selected')).toContainText('Liverpool');
+  await expect(form(page).locator('.cb-foot')).toContainText('£95');
+  await tap(page, 'To the airport');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('When do you travel?');
+});
+
+test('"Book This Trip Again" fills in the trip and starts at the dates', async ({ page }) => {
+  await page.route('**/api/booking/get*', (r) => r.fulfill({ json: { journey_type: 'To Airport', airport: 'Liverpool Airport', pickup_location: '1 High St, Blackpool', return_journey: false, passengers: 2, luggage: '2 pieces' } }));
+  await page.goto('/book?rebook=abc');
+  await expect(title(page)).toHaveText('When do you travel?');
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('12:00');
+  await tap(page, 'Continue');
+  await expect(field(page, 'Pickup address')).toHaveValue('1 High St, Blackpool');
 });

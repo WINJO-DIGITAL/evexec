@@ -1,6 +1,6 @@
-// Builds the chat booking (src/chat-booking) into one file for the homepage:
+// Builds the booking form (src/chat-booking) into one file for /book:
 // public/js/chat-booking.js. The source uses the React API; Preact runs it
-// (react → preact/compat) so the homepage carries ~15 KB instead of ~60 KB.
+// (react → preact/compat) so the page carries ~15 KB instead of ~60 KB.
 // Run: npm run build:chat   (the built file is committed, like tw.min.css)
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';

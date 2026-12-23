@@ -1,22 +1,15 @@
-// Mounts the chat booking. On /book (<div id="chatBooking" data-mode="page">)
-// it is the full booking page; anywhere else, the chat on its own.
-// ?airport=<name> highlights that airport (price cards, airport pages);
+// Mounts the booking form on /book (<div id="chatBooking">).
+// ?airport=<name> starts with that airport chosen (price cards, airport pages);
 // ?rebook=<booking id> fills in a past trip ("Book This Trip Again").
 import { createRoot } from 'react-dom/client';
 import { BookPage } from './BookPage';
-import { ChatBooking } from './ChatBooking';
 
 function mount() {
   const el = document.getElementById('chatBooking');
   if (!el) return;
   const qs = new URLSearchParams(location.search);
-  const airport = qs.get('airport') || undefined;
-  const rebook = qs.get('rebook') || undefined;
   el.innerHTML = '';
-  createRoot(el).render(el.dataset.mode === 'page'
-    ? <BookPage preselectAirport={airport} rebookId={rebook} />
-    : <ChatBooking preselectAirport={airport} rebookId={rebook} />);
-  if (airport || rebook) { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
+  createRoot(el).render(<BookPage preselectAirport={qs.get('airport') || undefined} rebookId={qs.get('rebook') || undefined} />);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

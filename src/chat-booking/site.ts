@@ -2,7 +2,8 @@
 // Google Places and the booking API.
 
 import type { Airport } from './config';
-import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, OTHER_AIRPORT } from './config';
+import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, MAX_BAGS, OTHER_AIRPORT } from './config';
+import type { Answers } from './logic';
 
 export function getConfig(): Promise<Record<string, any>> {
   if (!window.evexecConfig) {
@@ -135,7 +136,7 @@ export async function submitBooking(payload: Record<string, unknown>): Promise<S
 }
 
 /** Prefill for "Book This Trip Again" (My Account): ?rebook=<booking id>. */
-export async function loadRebook(id: string, airports: Airport[]): Promise<Record<string, any> | null> {
+export async function loadRebook(id: string, airports: Airport[]): Promise<Partial<Answers> | null> {
   try {
     const r = await fetch('/api/booking/get?id=' + encodeURIComponent(id));
     if (!r.ok) return null;
@@ -143,13 +144,12 @@ export async function loadRebook(id: string, airports: Airport[]): Promise<Recor
     const from = d.journey_type === 'From Airport';
     const bags = d.luggage && String(d.luggage).match(/\d+/);
     return {
-      intent: 'yes',
       direction: from ? 'from' : 'to',
       trip: d.return_journey ? 'return' : 'oneway',
       airport: airports.some((a) => a.name === d.airport) ? d.airport : (d.airport || OTHER_AIRPORT),
       address: (from ? d.dropoff_address : d.pickup_location) || undefined,
       passengers: d.passengers >= 1 && d.passengers <= 4 ? d.passengers : undefined,
-      bags: bags ? Math.min(8, parseInt(bags[0], 10)) : 0,
+      bags: bags ? Math.min(MAX_BAGS, parseInt(bags[0], 10)) : 0,
     };
   } catch { return null; }
 }

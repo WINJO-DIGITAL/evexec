@@ -1,4 +1,4 @@
-// Pure logic of the chat booking (src/chat-booking/logic.ts, dates.ts).
+// Pure logic of the booking form (src/chat-booking/logic.ts, dates.ts).
 // Compiled on the fly with esbuild so the TypeScript source is what is tested.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -18,55 +18,109 @@ const AIRPORTS = [
   { name: 'Other UK Airport', oneWay: null, ret: null },
 ];
 
-test('stepsFor: one way to the airport has no flight or return steps', () => {
-  assert.deepEqual(L.stepsFor({ intent: 'yes', direction: 'to', trip: 'oneway' }),
-    ['intent', 'direction', 'trip', 'airport', 'address', 'passengers', 'bags', 'when', 'stops', 'contact', 'summary']);
+const base = (o) => ({ ...L.emptyAnswers(), ...o });
+const NOW = new Date('2026-12-19T10:00:00Z');
+
+test('suggested pickup matches the times on the airport pages', () => {
+  const s = (airport, flightTime, extra) => L.suggestion(base({ direction: 'to', airport, out: { date: '2027-01-10', flightTime }, ...extra }), 'out');
+  assert.deepEqual(s('Manchester Airport', '07:00'), { date: '2027-01-10', time: '03:30' });
+  assert.deepEqual(s('Manchester Airport', '06:00'), { date: '2027-01-10', time: '02:30' }); // as the Manchester page says
+  assert.deepEqual(s('Leeds Bradford Airport', '07:00'), { date: '2027-01-10', time: '03:00' }); // as the Leeds page says
+  assert.deepEqual(s('Liverpool Airport', '12:00'), { date: '2027-01-10', time: '08:45' });
+  assert.deepEqual(s('Manchester Airport', '12:00', { longHaul: true }), { date: '2027-01-10', time: '08:00' });
+  assert.deepEqual(s('Birmingham Airport', '12:00', { longHaul: true }), { date: '2027-01-10', time: '06:30' });
+  assert.deepEqual(s('Manchester Airport', '07:02'), { date: '2027-01-10', time: '03:30' }); // rounds back to 5 minutes
 });
 
-test('stepsFor: return from the airport asks flight and return time, no return flight', () => {
-  assert.deepEqual(L.stepsFor({ intent: 'yes', direction: 'from', trip: 'return' }),
-    ['intent', 'direction', 'trip', 'airport', 'address', 'flight', 'passengers', 'bags', 'when', 'retWhen', 'stops', 'contact', 'summary']);
+test('a very early flight is picked up the day before, across a new year too', () => {
+  assert.deepEqual(L.pickupBefore('2027-01-01', '02:00', 210), { date: '2026-12-31', time: '22:30' });
+  assert.deepEqual(L.pickupBefore('2027-01-10', '03:30', 210), { date: '2027-01-10', time: '00:00' });
 });
 
-test('stepsFor: return to the airport asks the return flight (pickup at the airport)', () => {
-  const s = L.stepsFor({ intent: 'yes', direction: 'to', trip: 'return' });
-  assert.ok(s.includes('retWhen') && s.includes('retFlight') && !s.includes('flight'));
-  assert.ok(s.indexOf('retFlight') === s.indexOf('retWhen') + 1);
+test('no suggestion where we publish no journey time: the customer gives the pickup', () => {
+  for (const airport of ['Newcastle Airport', 'Glasgow Airport']) {
+    const a = base({ direction: 'to', airport, out: { date: '2027-01-10', pickupTime: '04:00' } });
+    assert.equal(L.suggestion(a, 'out'), null);
+    assert.equal(L.isDirect(a, 'out'), true);
+    assert.deepEqual(L.legWhen(a, 'out'), { date: '2027-01-10', time: '04:00' });
+  }
 });
 
-test('stepsFor: "No" ends the flow', () => {
-  assert.deepEqual(L.stepsFor({ intent: 'no' }), ['intent']);
-  assert.equal(L.nextStep({ intent: 'no' }), null);
+test('a landing is booked at the landing time, never moved', () => {
+  const a = base({ direction: 'from', airport: 'Manchester Airport', out: { date: '2027-01-10', flightTime: '23:50' } });
+  assert.deepEqual(L.legWhen(a, 'out'), { date: '2027-01-10', time: '23:50' });
+  assert.equal(L.suggestion(a, 'out'), null);
 });
 
-test('nextStep: first unanswered active step', () => {
-  assert.equal(L.nextStep({}), 'intent');
-  assert.equal(L.nextStep({ intent: 'yes', direction: 'from', trip: 'oneway', airport: 'Liverpool Airport', address: 'FY1 1AA' }), 'flight');
-  assert.equal(L.nextStep({ intent: 'yes', direction: 'to', trip: 'oneway', airport: 'x', address: 'y', passengers: 2, bags: 0, date: '2026-12-20', time: '10:00', stops: [] }), 'contact');
+test('a pickup time the customer picks replaces the suggestion, on the right day', () => {
+  const a = (pickupTime, flightTime) => base({ direction: 'to', airport: 'Manchester Airport', out: { date: '2027-01-10', flightTime, pickupTime } });
+  assert.deepEqual(L.legWhen(a('03:00', '07:00'), 'out'), { date: '2027-01-10', time: '03:00' });
+  assert.deepEqual(L.legWhen(a('22:00', '02:00'), 'out'), { date: '2027-01-09', time: '22:00' });
+  assert.equal(L.legWhen(a('', '07:00'), 'out'), null); // emptied, not the suggestion
+  assert.equal(L.pickupWarning(a('03:00', '07:00'), 'out'), null);
+  assert.match(L.pickupWarning(a('05:30', '07:00'), 'out'), /tight/);
+  assert.match(L.pickupWarning(a('08:00', '07:00'), 'out'), /12 hours/);
 });
 
-test('rewind keeps compatible answers', () => {
-  const a = { intent: 'yes', direction: 'from', trip: 'return', airport: 'Liverpool Airport', address: 'FY1 1AA', flight: 'EZY1', passengers: 2, bags: 1, date: '2026-12-20', time: '10:00', retDate: '2026-12-27', retTime: '12:00', stops: [] };
-  // Re-answering the direction: the flight number no longer applies.
-  const r = L.rewindTo(a, 'direction');
-  assert.equal(r.direction, undefined);
-  assert.equal(r.flight, undefined);
-  assert.equal(r.address, 'FY1 1AA');
-  assert.equal(r.passengers, 2);
-  // Editing passengers keeps everything else.
-  const p = L.rewindTo(a, 'passengers');
-  assert.equal(p.passengers, undefined);
-  assert.equal(p.flight, 'EZY1');
-  assert.equal(p.retDate, '2026-12-27');
-  // Editing the outbound date drops the return date/time (it may now be before it).
-  const w = L.rewindTo(a, 'when');
-  assert.equal(w.date, undefined);
-  assert.equal(w.retDate, undefined);
-  assert.equal(w.retTime, undefined);
-  // Switching to one way: return answers dropped.
-  const t = L.rewindTo(a, 'trip');
-  assert.equal(t.retDate, undefined);
-  assert.equal(t.retFlight, undefined);
+test('legs: which one is a landing and which a departure', () => {
+  assert.equal(L.legKind({ direction: 'to' }, 'out'), 'depart');
+  assert.equal(L.legKind({ direction: 'to' }, 'back'), 'arrive');
+  assert.equal(L.legKind({ direction: 'from' }, 'out'), 'arrive');
+  assert.equal(L.legKind({ direction: 'from' }, 'back'), 'depart');
+});
+
+test('changing the trip clears only what no longer applies', () => {
+  const a = base({ direction: 'to', airport: 'Manchester Airport', address: '1 High St, Blackpool', out: { date: '2027-01-10', flightTime: '07:00', pickupTime: '03:00' } });
+  const d = L.changeTrip(a, { direction: 'from' });
+  assert.deepEqual(d.out, { date: '2027-01-10' });
+  assert.equal(d.address, '1 High St, Blackpool');
+  const p = L.changeTrip(a, { airport: 'Leeds Bradford Airport' });
+  assert.equal(p.out.flightTime, '07:00');
+  assert.deepEqual(L.legWhen(p, 'out'), { date: '2027-01-10', time: '03:00' }); // Leeds' own suggestion
+  assert.equal(p.out.pickupTime, undefined);
+  assert.equal(L.changeTrip(a, { trip: 'return' }).out.pickupTime, '03:00');
+});
+
+test('needsHouse: a postcode or a bare street needs a number, a full address or named place does not', () => {
+  for (const v of ['FY1 1AA', 'fy11aa', 'Blackpool FY1 1AA', 'Blackpool FY1 1AA, UK', 'Church Street, Blackpool FY1 1AA, UK', 'Church Street, Blackpool, Lancashire'])
+    assert.equal(L.needsHouse(v), true, v);
+  for (const v of ['12 Church Street, Blackpool FY1 1AA', '1 Promenade', 'Flat 2, Church Street, Blackpool', 'Imperial Hotel, North Promenade, Blackpool FY1 2HB, UK', 'Rose Cottage, Church Lane, Lytham', ''])
+    assert.equal(L.needsHouse(v), false, v);
+});
+
+test('fullAddress adds the house number or name', () => {
+  const f = (address, house) => L.fullAddress(base({ address, house }));
+  assert.equal(f('FY1 1AA', '12'), '12, FY1 1AA');
+  assert.equal(f('Church Street, Blackpool FY1 1AA', '12a'), '12a Church Street, Blackpool FY1 1AA');
+  assert.equal(f('Church Street, Blackpool FY1 1AA', 'Rose Cottage'), 'Rose Cottage, Church Street, Blackpool FY1 1AA');
+  assert.equal(f('9 Church Street, Blackpool', '12'), '9 Church Street, Blackpool'); // left over from an earlier address
+});
+
+test('problems: each screen says what is missing and passes when complete', () => {
+  assert.deepEqual(Object.keys(L.problems('trip', base({}))), ['direction', 'airport']);
+  assert.ok(L.problems('trip', base({ direction: 'to', airport: 'Other UK Airport' })).airport);
+  assert.deepEqual(L.problems('trip', base({ direction: 'to', airport: 'Manchester Airport' })), {});
+  const w = (o) => L.problems('when', base({ direction: 'to', airport: 'Manchester Airport', ...o }), NOW);
+  assert.deepEqual(Object.keys(w({})), ['outDate', 'outFlight']);
+  assert.deepEqual(w({ out: { date: '2027-01-10', flightTime: '07:00' } }), {});
+  assert.ok(w({ out: { date: '2026-12-19', flightTime: '12:00' } }).outWhen); // pickup would be 08:30, already gone
+  assert.ok(w({ trip: 'return', out: { date: '2027-01-10', flightTime: '07:00' } }).backDate);
+  assert.ok(w({ trip: 'return', out: { date: '2027-01-10', flightTime: '07:00' }, back: { date: '2027-01-09', flightTime: '07:00' } }).backWhen);
+  assert.deepEqual(Object.keys(L.problems('where', base({}))), ['address', 'passengers', 'bags']);
+  assert.ok(L.problems('where', base({ address: 'FY1 1AA', passengers: 1, bags: 0 })).house);
+  assert.deepEqual(L.problems('where', base({ address: 'FY1 1AA', house: '3', passengers: 1, bags: 0 })), {});
+  assert.deepEqual(Object.keys(L.problems('confirm', base({}))), ['name', 'phone']);
+});
+
+test('the flight number is optional but checked when given, and we know to ask for it later', () => {
+  const a = (flight) => base({ direction: 'from', airport: 'Manchester Airport', out: { date: '2027-01-10', flightTime: '14:00', flight } });
+  assert.deepEqual(L.problems('when', a(undefined), NOW), {});
+  assert.deepEqual(L.problems('when', a('ezy 2145'), NOW), {});
+  assert.ok(L.problems('when', a('my flight'), NOW).outNumber);
+  assert.equal(L.missingFlightNumber(a('')), true);
+  assert.equal(L.missingFlightNumber(a('EZY1')), false);
+  assert.equal(L.missingFlightNumber(base({ direction: 'to' })), false); // no pickup at the airport
+  assert.equal(L.missingFlightNumber(base({ direction: 'to', trip: 'return' })), true);
 });
 
 test('price: list price, return price and extra stops', () => {
@@ -80,8 +134,8 @@ test('price null for other airport', () => {
   assert.equal(L.priceFor({ airport: 'Nowhere', trip: 'oneway' }, AIRPORTS, 5), null);
 });
 
-test('buildPayload: from the airport with return matches the old form mapping', () => {
-  const p = L.buildPayload({ intent: 'yes', direction: 'from', trip: 'return', airport: 'Liverpool Airport', address: '1 High St, Blackpool', flight: 'ezy 123', passengers: 3, bags: 2, date: '2026-12-20', time: '10:05', retDate: '2026-12-27', retTime: '12:00', stops: ['Stop A', ' '], name: ' Sam Smith ', phone: '07700 900123', email: '' }, '');
+test('buildPayload: from the airport with return keeps the API request shape', () => {
+  const p = L.buildPayload(base({ direction: 'from', trip: 'return', airport: 'Liverpool Airport', address: '1 High St, Blackpool', passengers: 3, bags: 2, out: { date: '2026-12-20', flightTime: '10:05', flight: 'ezy 123' }, back: { date: '2026-12-27', flightTime: '15:15' }, stops: ['Stop A', ' '], name: ' Sam Smith ', phone: '07700 900123', email: '' }), '');
   assert.deepEqual(p, {
     journey_type: 'From Airport', pickup_location: 'Liverpool Airport', airport: 'Liverpool Airport', flight_number: 'EZY123',
     dropoff_address: '1 High St, Blackpool', travel_date: '2026-12-20', travel_time: '10:05', passengers: 3, luggage: '2 pieces',
@@ -92,11 +146,13 @@ test('buildPayload: from the airport with return matches the old form mapping', 
   });
 });
 
-test('buildPayload: one way to the airport, no bags', () => {
-  const p = L.buildPayload({ intent: 'yes', direction: 'to', trip: 'oneway', airport: 'Manchester Airport', address: 'FY8 1AA', passengers: 1, bags: 0, date: '2026-12-20', time: '04:30', stops: [], name: 'A B', phone: '07700900123', email: 'a@b.co' }, 'bot');
+test('buildPayload: one way to the airport books the pickup, not the flight', () => {
+  const p = L.buildPayload(base({ direction: 'to', airport: 'Manchester Airport', address: 'FY8 1AA', house: '4', passengers: 1, bags: 0, out: { date: '2027-01-01', flightTime: '02:00' }, back: { date: '2027-01-09' }, name: 'A B', phone: '07700900123', email: 'a@b.co' }), 'bot');
   assert.equal(p.journey_type, 'To Airport');
-  assert.equal(p.pickup_location, 'FY8 1AA');
+  assert.equal(p.pickup_location, '4, FY8 1AA');
   assert.equal(p.dropoff_address, 'Manchester Airport');
+  assert.equal(p.travel_date, '2026-12-31');
+  assert.equal(p.travel_time, '22:30');
   assert.equal(p.flight_number, null);
   assert.equal(p.luggage, null);
   assert.equal(p.return_journey, false);
@@ -106,11 +162,12 @@ test('buildPayload: one way to the airport, no bags', () => {
 });
 
 test('buildPayload: one bag is "1 piece"; return to the airport carries the return flight', () => {
-  const p = L.buildPayload({ direction: 'to', trip: 'return', airport: 'Manchester Airport', address: 'FY8', bags: 1, passengers: 1, date: '2026-12-20', time: '04:30', retDate: '2026-12-21', retTime: '09:00', retFlight: 'ba 12', name: 'A', phone: '07700900123' }, '');
+  const p = L.buildPayload(base({ direction: 'to', trip: 'return', airport: 'Manchester Airport', address: '1 High St', bags: 1, passengers: 1, out: { date: '2026-12-20', flightTime: '08:00' }, back: { date: '2026-12-21', flightTime: '09:00', flight: 'ba 12' }, name: 'A', phone: '07700900123' }), '');
   assert.equal(p.luggage, '1 piece');
   assert.equal(p.return_flight, 'BA12');
+  assert.equal(p.return_time, '09:00');
   assert.equal(p.return_pickup, 'Manchester Airport');
-  assert.equal(p.return_destination, 'FY8');
+  assert.equal(p.return_destination, '1 High St');
 });
 
 test('validatePhone and validateEmail', () => {

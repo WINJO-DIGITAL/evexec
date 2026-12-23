@@ -527,3 +527,14 @@ User asked for a dedicated full-screen booking page instead of the chat inside t
 - Payment flow unchanged (checked 21/12/2026): after the operator accepts, the Booking Confirmed email (and the two-tap text) links to `/booking?id=`, where the customer picks card (Stripe) or cash.
 - Tests: `tests/e2e/02-booking-wizard-ui.spec.ts` (19, runs against `/book`).
 
+## Update — 2026-12-23: the booking is a four-screen form, not a chat (preview, awaiting approval)
+
+User asked for the 4-screen version after an audit of the chat (chat: 10–12 questions, 20 taps one way / 25 return; this: 14 / 17, same counting). Replaces the chat on `/book`; same `/api/booking/create` body, no API, database or email change.
+
+- **Source** is still `src/chat-booking/` (folder, `#chatBooking`, `public/js/chat-booking.js` and `public/css/chat-booking.css` keep their old names to avoid churn). `logic.ts` = all rules (tested), `screens.tsx` = trip / when / where, `BookingForm.tsx` = navigation, confirm, sending, success, `BookPage.tsx` = page and side card. `ChatBooking.tsx`, `steps.tsx`, `DatePicker.tsx` are gone. Build: `npm run build:chat`; bump `?v=` in `book.html`.
+- **Screens:** 1 trip (to/from, one way/return, airport with prices; tapping an airport moves on) → 2 when (phone's own date and time pickers) → 3 where (address, passengers, suitcases, optional stops) → 4 check, contact details, policy tick box, price directly above the button. Price stays in the bottom bar on 1–3. The phone's back button goes back a screen; changing something from screen 4 returns straight to it.
+- **Suggested pickup:** the customer gives the flight time and `PICKUP_LEAD` (`config.ts`) works out the pickup: Manchester 3 h 30, Liverpool 3 h 15, Leeds Bradford 4 h, Birmingham 5 h before, plus 30 minutes for long-haul. These are the times on the airport pages (`scripts/site/pages`); keep them in step. An airport not in the list (Newcastle, any typed one) asks for the pickup time. `travel_date`/`travel_time` are always the pickup, which can be the day before the flight. The flight departure time itself is not stored.
+- **Flight number is optional** on airport pickups; the success screen then offers a WhatsApp link to send it. The office needs to chase any that are missing.
+- **Address:** `needsHouse()` asks for a house number or name when only a postcode or street was given. **Luggage:** at most 5 suitcases per car (Škoda Enyaq), 6+ goes to a quote. A pickup within 3 hours shows a "please also call" note.
+- **Analytics:** `booking_step` now has `step` (`trip`, `when`, `where`, `confirm`) and `step_number`; `booking_submitted` unchanged. Consenting visitors only.
+- Confirmation is still by the office; instant confirmation was recommended only for standard jobs and is not built.

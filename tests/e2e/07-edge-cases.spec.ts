@@ -55,7 +55,7 @@ test('Booking form shows user-friendly error when API fails mid-submission', asy
     }),
   );
 
-  // The chat booking's error handling (message shown in the chat, button usable
+  // The booking form's error handling (message shown, button usable
   // again) is tested end to end in 02-booking-wizard-ui.spec.ts.
   await expect(page.locator('#chatBooking')).toBeVisible();
 });
