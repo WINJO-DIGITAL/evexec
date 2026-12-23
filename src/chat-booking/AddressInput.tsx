@@ -3,7 +3,7 @@
 // the customer is never stuck. Without Google it is a plain text box.
 
 import { useEffect, useRef, useState } from 'react';
-import { placeAddress } from './logic';
+import { pickedAddress } from './logic';
 import { loadPlaces } from './site';
 
 type Props = {
@@ -44,17 +44,23 @@ export function AddressInput({ value, onChange, onEnter, placeholder, label, aut
       el.setAttribute('aria-label', label);
       const typed = plain.current ? plain.current.value : '';
       if (typed) { try { el.value = typed; } catch { /* older versions */ } }
+      let written = typed;
       el.addEventListener('input', (e: Event) => {
         const src = (e.composedPath && e.composedPath()[0]) as HTMLInputElement | undefined;
         const v = src && typeof src.value === 'string' ? src.value : (typeof el.value === 'string' ? el.value : '');
+        written = v;
         latest.current(v);
       });
       el.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' && enter.current) setTimeout(() => enter.current && enter.current(), 0); });
       el.addEventListener('gmp-select', async (e: any) => {
+        // The text they tapped is kept straight away, in case the lookup fails.
+        const before = written;
+        const shown = e.placePrediction && e.placePrediction.text ? String(e.placePrediction.text) : '';
+        if (shown) latest.current(pickedAddress(before, shown));
         try {
           const place = e.placePrediction.toPlace();
           await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'types'] });
-          latest.current(placeAddress(place.displayName || '', place.formattedAddress || '', place.types || []));
+          latest.current(pickedAddress(before, shown, place.displayName || '', place.formattedAddress || '', place.types || []));
         } catch { /* keep what was typed */ }
         // On phones Google's suggestions open full screen; when they close,
         // bring the box (and its Continue button) back into view.

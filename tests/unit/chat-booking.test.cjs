@@ -96,6 +96,24 @@ test('placeAddress: a street is not repeated, a named place keeps its name', () 
   assert.equal(L.placeAddress('12 Church St', '12 Church St, Blackpool, UK', ['street_address']), '12 Church St, Blackpool, UK');
 });
 
+test('pickedAddress: the house number picked or typed is never dropped', () => {
+  const shown = '3 Knotts Wood Cl, Blackpool, Thornton-Cleveleys, UK';
+  const street = ['Knotts Wood Close', 'Knotts Wood Cl, Thornton-Cleveleys FY5 4EB, UK', ['route']];
+  // Google's lookup came back as the street alone.
+  assert.equal(L.pickedAddress('knotts wood', shown, ...street), `${shown} FY5 4EB`);
+  assert.equal(L.needsHouse(L.pickedAddress('knotts wood', shown, ...street)), false);
+  // The lookup failed altogether.
+  assert.equal(L.pickedAddress('knotts wood', shown), shown);
+  // They typed the number, then picked the street.
+  const picked = L.pickedAddress('3 knotts wood', 'Knotts Wood Close, Thornton-Cleveleys, UK', ...street);
+  assert.equal(picked, '3 Knotts Wood Cl, Thornton-Cleveleys FY5 4EB, UK');
+  // A full lookup is used as it is, and a named place keeps its name.
+  assert.equal(L.pickedAddress('3 kno', shown, '3 Knotts Wood Cl', '3 Knotts Wood Cl, Thornton-Cleveleys FY5 4EB, UK', ['premise']), '3 Knotts Wood Cl, Thornton-Cleveleys FY5 4EB, UK');
+  assert.equal(L.pickedAddress('imperial', 'Imperial Hotel, North Promenade, Blackpool, UK', 'Imperial Hotel', 'N Promenade, Blackpool FY1 2HB, UK', ['lodging']), 'Imperial Hotel, N Promenade, Blackpool FY1 2HB, UK');
+  // No number anywhere: the box still asks.
+  assert.equal(L.needsHouse(L.pickedAddress('knotts', 'Knotts Wood Close, Thornton-Cleveleys, UK', ...street)), true);
+});
+
 test('fullAddress adds the house number or name', () => {
   const f = (address, house) => L.fullAddress(base({ address, house }));
   assert.equal(f('FY1 1AA', '12'), '12, FY1 1AA');

@@ -287,6 +287,20 @@ test('address suggestions are limited to the UK', async ({ page }) => {
   expect(opts.includedRegionCodes).toEqual(['gb']);
 });
 
+test('a picked address that has a house number is not asked for it again', async ({ page }) => {
+  await fakePlaces(page);
+  await toWhere(page);
+  await expect(form(page).locator('.cb-places')).toBeAttached();
+  // Google shows the number but its details lookup returns the street alone.
+  await page.evaluate(() => {
+    const el = document.querySelector('.cb-places')!;
+    const place = { displayName: 'Knotts Wood Close', formattedAddress: 'Knotts Wood Cl, Thornton-Cleveleys FY5 4EB, UK', types: ['route'], fetchFields: async () => {} };
+    el.dispatchEvent(Object.assign(new Event('gmp-select'), { placePrediction: { text: '3 Knotts Wood Cl, Thornton-Cleveleys, UK', toPlace: () => place } }));
+  });
+  await tap(page, '2');
+  await expect(form(page).locator('#cb-house')).toHaveCount(0);
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
 

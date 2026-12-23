@@ -143,6 +143,26 @@ export function placeAddress(title: string, address: string, types: string[] = [
   return area || address.indexOf(title) === 0 || STREET.test(title) ? address : `${title}, ${address}`;
 }
 
+const hasNumber = (v: string) => /\d/.test(v.replace(POSTCODE, ' '));
+
+/**
+ * The address for a picked suggestion. `shown` is the text the customer tapped,
+ * `typed` what they had typed, and the rest is Google's details lookup, which
+ * can come back as the street alone. A house number the customer picked or
+ * typed is never dropped.
+ */
+export function pickedAddress(typed: string, shown: string, title = '', formatted = '', types: string[] = []): string {
+  const looked = placeAddress(title, formatted, types);
+  let address = looked || shown;
+  if (looked && shown && !hasNumber(looked) && hasNumber(shown)) {
+    const code = looked.match(POSTCODE);
+    address = code && code[0].includes(' ') && !shown.includes(code[0]) ? `${shown} ${code[0]}` : shown;
+  }
+  const number = (typed || '').trim().match(/^(\d+[a-z]?)[ ,]+[a-z]{2}/i);
+  if (number && !hasNumber(address) && STREET.test(address.split(',')[0].trim())) address = `${number[1]} ${address}`;
+  return address;
+}
+
 /**
  * True when the driver could not find the door from this address: a postcode,
  * or a street and town, with no house number or name. A named place with a
