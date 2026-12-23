@@ -174,9 +174,105 @@ label.field .field-label{display:block;margin-bottom:6px;font-size:11px;letter-s
 .chip-row::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);cursor:pointer}
 .chip.active{background:rgba(213,165,56,.15);color:var(--gold);border-color:rgba(213,165,56,.4)}
+
+/* ── layout (23/12/2026): same colours, clearer structure ─────────── */
+button,a,input,summary{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f0d58f;outline-offset:3px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:46px}
+.btn{min-height:46px}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:13px}
+.input{font-size:16px}
+.sheet{max-height:92vh;overflow-y:auto}
+h1,h2,h3,p{overflow-wrap:anywhere}
+.page-title{font-size:26px;line-height:1.15;margin:6px 0 16px;font-weight:700}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.sec h2{margin:0;font-size:17px;font-weight:700}
+.link{background:none;border:0;padding:6px 0;color:var(--gold);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+.hello{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 16px}
+.hello h1{font-size:26px;line-height:1.15;margin:0;font-weight:700}
+.hello p{margin:4px 0 0;font-size:14px}
+.hello button{background:none;border:0;padding:0;cursor:pointer;border-radius:50%;flex:0 0 auto;color:#fff}
+.av-sm{width:48px;height:48px;font-weight:800;font-size:16px;display:grid;place-items:center}
+.trip-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.when{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.when strong{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.when span{font-size:16px;color:var(--muted);font-weight:500}
+.route{list-style:none;margin:18px 0 0;padding:0}
+.route li{position:relative;padding:0 0 16px 26px;font-size:15.5px;line-height:1.4;font-weight:600}
+.route li:last-child{padding-bottom:0}
+.route li::before{content:'';position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.route li:last-child::before{background:var(--gold)}
+.route li:not(:last-child)::after{content:'';position:absolute;left:9px;top:21px;bottom:-4px;width:1px;background:rgba(255,255,255,.2)}
+.route small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.facts{display:grid;gap:8px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:var(--muted)}
+.facts b{color:#fff;font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.acts .full{grid-column:1/-1}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick .q{display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;text-align:left;text-decoration:none;font-weight:700;font-size:14.5px;line-height:1.25;cursor:pointer}
+.quick .q svg{color:var(--gold);flex:0 0 auto}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.home-stats .stat{padding:14px 8px}
+.stat strong{font-variant-numeric:tabular-nums}
+.trip-row .row-title{line-height:1.35}
+.trip-row .row-sub{color:#fff;font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+.trip-row .row-pay{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.trip-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-bottom:5px}
+.trip-line .pill{font-size:10px;padding:4px 9px}
+.card.kvs{padding:8px 20px}
+.card.kvs .acts{margin:14px 0 12px}
+.card.kvs .note{margin:0 0 12px}
+.kv:has(+ #tripReceipt:empty:last-child),#tripReceipt .kv{border-bottom:0}
+.due,.trip-row .row-pay.due{color:var(--gold);font-weight:700}
+.note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+details.add{border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.03)}
+details.add summary{list-style:none;cursor:pointer;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:15px}
+details.add summary::-webkit-details-marker{display:none}
+details.add summary small{display:block;font-weight:500;font-size:13px;color:var(--muted);margin-top:2px}
+details.add summary .row-chev{transform:rotate(90deg);transition:transform .15s}
+details.add[open] summary .row-chev{transform:rotate(-90deg)}
+details.add form{padding:0 16px 16px}
+.pwd{position:relative;display:block}
+.pwd .input{padding-right:68px}
+.pwd button{position:absolute;right:4px;top:4px;height:40px;padding:0 12px;background:none;border:0;color:var(--gold);font-weight:700;font-size:13px;cursor:pointer}
+.page-head{display:none}
+.top-nav{display:none}
+.bn-btn{text-decoration:none;min-height:48px}
+.bn-book .bn-plus{width:42px;height:30px;margin:-4px 0 0;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#dcb354,#c99a35);color:#06101c}
+.bn-book .bn-label{color:#fff}
+body.signed-out{padding-bottom:24px}
+
+@media(min-width:900px){
+  body{padding-bottom:48px}
+  .head-inner{max-width:1040px}
+  .head-inner .head-sub{display:none!important}
+  .head-inner.is-sub .brand{display:flex!important}
+  .top-nav{display:flex;align-items:center;gap:4px}
+  body.signed-out .top-nav{display:none}
+  .top-nav button{background:none;border:0;color:var(--muted);font-weight:700;font-size:15px;padding:10px 14px;border-radius:10px;cursor:pointer}
+  .top-nav button:hover{color:#fff}
+  .top-nav button.active{color:var(--gold)}
+  .top-nav .btn{margin-left:10px}
+  .bottom-nav{display:none}
+  .toast-stack{bottom:28px}
+  .wrap{padding-top:28px}
+  body.wide .wrap{max-width:1040px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+  .cols>div>.sec:first-child{margin-top:0;min-height:0}
+  .page-head{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+  .page-head h1{margin:0;font-size:26px;font-weight:700}
+  .page-title,.hello h1{font-size:32px}
+  .cols .quick{grid-template-columns:1fr}
+}
+@media(max-width:899px){
+  .head-inner.is-sub .brand{display:none}
+  .head-sub{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+}
+@media(max-width:360px){.when strong{font-size:34px}.acts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
+<body class="signed-out">
 
 <header class="header"><div class="head-inner" id="headInner">
   <a href="/" class="brand"><img src="./public/images/ev-exec-image-3.jpg" alt="EV Exec logo"><div><div class="brand-title">EV EXEC</div><div class="brand-sub">My Account</div></div></a>
@@ -188,33 +284,33 @@ label.field .field-label{display:block;margin-bottom:6px;font-size:11px;letter-s
     <div style="max-width:390px;width:100%;text-align:center">
       <img src="./public/images/ev-exec-image-3.jpg" alt="EV Exec logo" style="width:72px;height:72px;border-radius:50%;object-fit:cover;margin:0 auto 18px;display:block">
       <h1 class="serif" style="font-size:38px;margin:0 0 8px">My Account</h1>
-      <p class="muted" style="margin-bottom:22px">Sign in to manage your journeys, rewards, payments and preferences.</p>
+      <p class="muted" style="margin-bottom:22px">Your trips, payments and invoices in one place.</p>
       <div id="authTabs" style="display:flex;gap:8px;justify-content:center;margin-bottom:16px">
         <button class="tab active" data-tab="signin">Sign In</button>
         <button class="tab" data-tab="signup">Create Account</button>
       </div>
-      <div id="tabSignin" class="card" style="text-align:left">
+      <form id="tabSignin" class="card" style="text-align:left" novalidate>
         <label class="field"><span class="field-label">Email address</span><input class="input" id="siEmail" type="email" autocomplete="email"></label>
         <label class="field"><span class="field-label">Password</span><input class="input" id="siPassword" type="password" autocomplete="current-password"></label>
-        <button class="btn btn-gold btn-block" id="siBtn">Sign In</button>
-        <p id="siMsg" style="text-align:center;font-size:12.5px;min-height:16px;margin:10px 0 0"></p>
-        <button id="forgotBtn" style="background:none;border:0;color:var(--muted-dim);width:100%;padding:8px;cursor:pointer">Forgot password?</button>
-      </div>
-      <div id="tabSignup" class="card hidden" style="text-align:left">
+        <button type="submit" class="btn btn-gold btn-block" id="siBtn">Sign In</button>
+        <p id="siMsg" role="status" style="text-align:center;font-size:13.5px;min-height:16px;margin:10px 0 0"></p>
+        <button type="button" id="forgotBtn" style="background:none;border:0;color:var(--muted-dim);width:100%;padding:8px;cursor:pointer">Forgot password?</button>
+      </form>
+      <form id="tabSignup" class="card hidden" style="text-align:left" novalidate>
         <label class="field"><span class="field-label">Full name</span><input class="input" id="suName" autocomplete="name"></label>
         <label class="field"><span class="field-label">Phone number</span><input class="input" id="suPhone" type="tel" autocomplete="tel"></label>
         <label class="field"><span class="field-label">Email address</span><input class="input" id="suEmail" type="email" autocomplete="email"></label>
         <label class="field"><span class="field-label">Password (8+ characters, a letter and a number)</span><input class="input" id="suPassword" type="password" autocomplete="new-password"></label>
-        <button class="btn btn-gold btn-block" id="suBtn">Create Account</button>
-        <p id="suMsg" style="text-align:center;font-size:12.5px;min-height:16px;margin:10px 0 0"></p>
-      </div>
-      <div id="tabReset" class="card hidden" style="text-align:left">
+        <button type="submit" class="btn btn-gold btn-block" id="suBtn">Create Account</button>
+        <p id="suMsg" role="status" style="text-align:center;font-size:13.5px;min-height:16px;margin:10px 0 0"></p>
+      </form>
+      <form id="tabReset" class="card hidden" style="text-align:left" novalidate>
         <p class="muted" style="margin-top:0">Enter your email and we'll send a reset link.</p>
-        <label class="field"><span class="field-label">Email address</span><input class="input" id="rpEmail" type="email"></label>
-        <button class="btn btn-gold btn-block" id="rpBtn">Send Reset Link</button>
-        <p id="rpMsg" style="text-align:center;font-size:12.5px;min-height:16px;margin:10px 0 0"></p>
-        <button id="backToSignin" style="background:none;border:0;color:var(--muted-dim);width:100%;padding:8px;cursor:pointer">Back to Sign In</button>
-      </div>
+        <label class="field"><span class="field-label">Email address</span><input class="input" id="rpEmail" type="email" autocomplete="email"></label>
+        <button type="submit" class="btn btn-gold btn-block" id="rpBtn">Send Reset Link</button>
+        <p id="rpMsg" role="status" style="text-align:center;font-size:13.5px;min-height:16px;margin:10px 0 0"></p>
+        <button type="button" id="backToSignin" style="background:none;border:0;color:var(--muted-dim);width:100%;padding:8px;cursor:pointer">Back to Sign In</button>
+      </form>
     </div>
   </section>
 
@@ -224,11 +320,13 @@ label.field .field-label{display:block;margin-bottom:6px;font-size:11px;letter-s
   </section>
 </main>
 
-<nav class="bottom-nav hidden" id="bottomNav">
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="My Account">
   <div class="bn-inner">
-    <button class="bn-btn" data-nav="home"><svg class="svg" width="22" height="22" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="bn-label">Home</span></button>
-    <button class="bn-btn" data-nav="trips"><svg class="svg" width="22" height="22" viewBox="0 0 24 24"><path d="M5 16l1.6-4.8A3 3 0 019.4 9h5.2a3 3 0 012.8 2.2L19 16"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M4 16h16"/></svg><span class="bn-label">Trips</span></button>
-    <button class="bn-btn" data-nav="account"><svg class="svg" width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="bn-label">Account</span></button>
+    <button class="bn-btn" data-nav="home"><svg class="svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="bn-label">Home</span></button>
+    <button class="bn-btn" data-nav="trips"><svg class="svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.6-4.8A3 3 0 019.4 9h5.2a3 3 0 012.8 2.2L19 16"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M4 16h16"/></svg><span class="bn-label">Trips</span></button>
+    <a class="bn-btn bn-book" href="/book"><span class="bn-plus"><svg class="svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M12 5v14M5 12h14"/></svg></span><span class="bn-label">Book</span></a>
+    <button class="bn-btn" data-nav="account/invoices"><svg class="svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="bn-label">Invoices</span></button>
+    <button class="bn-btn" data-nav="account"><svg class="svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="bn-label">Account</span></button>
   </div>
 </nav>
 
@@ -250,6 +348,10 @@ if (!cfg.supabaseUrl || !cfg.supabaseAnon) {
   $('authGate').innerHTML = '<p class="muted">Account system not configured.</p>';
   return;
 }
+// A password-reset email opens this page with the sign-in in the address; the
+// library removes it, so note it first.
+const arrivedFrom = location.hash;
+const recovering = /type=recovery/.test(arrivedFrom);
 const sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnon);
 let stripe = null;
 if (cfg.stripePublishableKey && window.Stripe) stripe = Stripe(cfg.stripePublishableKey);
@@ -257,11 +359,14 @@ if (cfg.stripePublishableKey && window.Stripe) stripe = Stripe(cfg.stripePublish
 // ── state ────────────────────────────────────────────────────────────────
 let session = null, profile = null, pointsHistory = [], journeys = [], addresses = [], paymentMethods = [], defaultPmId = null;
 let route = 'home'; // home | trips | account | account/profile | account/payments | account/rewards | account/notifications | account/security | account/addresses
-let tripFilter = 'all', tripQuery = '';
+let tripFilter = null, tripQuery = '', loadFailed = false, choosingPassword = recovering;
 let invoicesList = null, invoiceQuery = '', invoiceBack = 'account/invoices';
 const invoiceCache = {};
-// "account/invoice/<id>" shows one invoice; every other route is a VIEWS key.
-function viewKey(r) { return String(r || '').startsWith('account/invoice/') ? 'account/invoice' : r; }
+const HELP = { tel: '+447721070370', shown: '07721 070370', wa: '447721070370' };
+function waLink(text) { return `https://wa.me/${HELP.wa}?text=${encodeURIComponent(text)}`; }
+// "account/invoice/<id>" shows one invoice and "trip/<id>" one trip; every
+// other route is a VIEWS key.
+function viewKey(r) { r = String(r || ''); return r.startsWith('account/invoice/') ? 'account/invoice' : r.startsWith('trip/') ? 'trip' : r; }
 function invoicePill(status) { return `<span class="pill ${status === 'Paid' ? 'paid' : status === 'Cancelled' ? 'cancelled' : ''}">${esc(status)}</span>`; }
 
 // House date style: DD/MM/YYYY, 24-hour HH:MM (UK time for timestamps).
@@ -270,6 +375,33 @@ function fmtTime(t) { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); ret
 function fmtStamp(ts) { return ts ? new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/London' }) : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function initials(name) { return String(name||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || 'EV'; }
+const money = n => '£' + Number(n).toFixed(2);
+// Calendar days from today (UK) to a YYYY-MM-DD date.
+function daysTo(d) {
+  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+  return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(t[0], t[1] - 1, t[2])) / 864e5);
+}
+function inDays(d) { const n = daysTo(d); return n == null || n < 0 ? '' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`; }
+function weekday(d) { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : ''; }
+function icon(name, size = 20) { return `<svg class="svg" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`; }
+const ICONS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  star: '<path d="M12 2l2.8 6.5 7 .6-5.3 4.6 1.6 6.9L12 17l-6.1 3.6 1.6-6.9L2.2 9.1l7-.6L12 2z"/>',
+  bell: '<path d="M6 8a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M9.5 20a2.5 2.5 0 005 0"/>',
+  pin: '<path d="M12 21s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+  doc: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  again: '<path d="M4 11a8 8 0 0114-4.5L20 9"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 01-14 4.5L4 15"/><path d="M4 20v-5h5"/>',
+  chat: '<path d="M4 20l1.4-4A8 8 0 1112 20a8 8 0 01-4-1.1z"/>',
+  phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  car: '<path d="M5 16l1.6-4.8A3 3 0 019.4 9h5.2a3 3 0 012.8 2.2L19 16"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M4 16h16"/>'
+};
+const CHEV = '<svg class="svg row-chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function tier(pts) { return pts >= 20 ? 'Executive' : pts >= 10 ? 'Preferred' : 'Client'; }
 
 async function api(path, opts = {}) {
@@ -278,7 +410,7 @@ async function api(path, opts = {}) {
   if (s) headers.Authorization = 'Bearer ' + s.access_token;
   const res = await fetch(path, { ...opts, headers });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  if (!res.ok) { const e = new Error(data.message || data.error || 'Something went wrong. Please try again.'); e.code = data.error; throw e; }
   return data;
 }
 
@@ -286,6 +418,7 @@ async function api(path, opts = {}) {
 function toast(text, type = '') {
   const stack = $('toastStack');
   const el = document.createElement('div');
+  el.setAttribute('role', type === 'error' ? 'alert' : 'status');
   el.className = 'toast' + (type ? ' ' + type : '');
   el.textContent = text;
   stack.appendChild(el);
@@ -297,13 +430,15 @@ function confirmDialog({ title, body, confirmLabel = 'Confirm', danger = true })
   return new Promise(resolve => {
     const overlay = document.createElement('div');
     overlay.className = 'overlay';
-    overlay.innerHTML = `<div class="sheet">
+    overlay.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <h2 style="margin:0 0 8px;font-size:19px">${esc(title)}</h2>
       <p class="muted" style="margin:0 0 20px">${esc(body)}</p>
       <button class="btn btn-block ${danger ? 'btn-danger-ghost' : 'btn-gold'}" id="cdConfirm">${esc(confirmLabel)}</button>
       <button class="btn btn-ghost btn-block" id="cdCancel" style="margin-top:10px">Cancel</button>
     </div>`;
     document.body.appendChild(overlay);
+    overlay.addEventListener('keydown', e => { if (e.key === 'Escape') { overlay.remove(); resolve(false); } });
+    overlay.querySelector('#cdCancel').focus();
     overlay.querySelector('#cdConfirm').onclick = () => { overlay.remove(); resolve(true); };
     overlay.querySelector('#cdCancel').onclick = () => { overlay.remove(); resolve(false); };
     overlay.addEventListener('click', e => { if (e.target === overlay) { overlay.remove(); resolve(false); } });
@@ -317,44 +452,66 @@ function skeletonRows(n = 3) {
   ).join('<div style="border-bottom:1px solid rgba(255,255,255,.06)"></div>');
 }
 
-// ── header (title + back button on sub-views) ───────────────────────────
-const TOP_LEVEL = ['home', 'trips', 'account'];
+// ── header (title + back button on sub-views; full menu on wide screens) ──
+const TITLES = {
+  trip: 'Your Trip', 'account/profile': 'Profile', 'account/payments': 'Saved Cards',
+  'account/rewards': 'Privilege Points', 'account/notifications': 'Messages From Us',
+  'account/security': 'Password', 'account/addresses': 'Saved Addresses',
+  'account/invoices': 'Invoices', 'account/invoice': 'Invoice'
+};
+const WIDE = ['home', 'trips', 'account'];
+// The menu item a page belongs to.
+function section() {
+  const k = viewKey(route);
+  return k === 'trip' ? 'trips' : k === 'account/invoice' ? 'account/invoices' : k === 'account/invoices' || k === 'home' || k === 'trips' ? k : 'account';
+}
+function isSub() { return Boolean(TITLES[viewKey(route)]) && route !== 'account/invoices'; }
+function goBack() {
+  const k = viewKey(route);
+  go(k === 'account/invoice' ? invoiceBack : k === 'trip' ? 'trips' : 'account');
+}
 function renderHeader() {
-  const isSub = !TOP_LEVEL.includes(route);
-  const titles = {
-    home: '', trips: 'Trips', account: 'Account',
-    'account/profile': 'Profile', 'account/payments': 'Payments',
-    'account/rewards': 'Rewards', 'account/notifications': 'Notifications',
-    'account/security': 'Security', 'account/addresses': 'Saved Addresses',
-    'account/invoices': 'Invoices', 'account/invoice': 'Invoice'
-  };
-  if (!isSub) {
-    $('headInner').innerHTML = `<a href="/" class="brand"><img src="./public/images/ev-exec-image-3.jpg" alt="EV Exec logo"><div><div class="brand-title">EV EXEC</div><div class="brand-sub">My Account</div></div></a>`;
-  } else {
-    $('headInner').innerHTML = `<button class="head-back" id="backBtn" aria-label="Back"><svg class="svg" width="18" height="18" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="head-title">${esc(titles[viewKey(route)] || '')}</div>`;
-    $('backBtn').onclick = () => go(viewKey(route) === 'account/invoice' ? invoiceBack : 'account');
-  }
+  const here = section(), sub = isSub();
+  $('headInner').className = 'head-inner' + (sub ? ' is-sub' : '');
+  $('headInner').innerHTML = `
+    <a href="/" class="brand"><img src="./public/images/ev-exec-image-3.jpg" alt="EV Exec logo"><div><div class="brand-title">EV EXEC</div><div class="brand-sub">My Account</div></div></a>
+    ${sub ? `<div class="head-sub"><button class="head-back" data-back aria-label="Back"><svg class="svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="head-title">${esc(TITLES[viewKey(route)])}</div></div>` : ''}
+    <nav class="top-nav" aria-label="My Account">${[['home','Home'],['trips','Trips'],['account/invoices','Invoices'],['account','Account']]
+      .map(([k, l]) => `<button data-nav="${k}" class="${here === k ? 'active' : ''}"${here === k ? ' aria-current="page"' : ''}>${l}</button>`).join('')}<a class="btn btn-gold sm" href="/book">Book a Transfer</a></nav>`;
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    b.onclick = () => go(b.dataset.nav);
+    if (b.classList.contains('bn-btn')) { b.classList.toggle('active', here === b.dataset.nav); here === b.dataset.nav ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
+  });
+  document.body.classList.toggle('wide', WIDE.includes(viewKey(route)));
+}
+// Wide screens keep the menu in the header, so the page carries its own back button and title.
+function pageHead() {
+  return isSub() ? `<div class="page-head"><button class="head-back" data-back aria-label="Back"><svg class="svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>${esc(TITLES[viewKey(route)])}</h1></div>` : '';
 }
 
-function go(r) { route = r; location.hash = r; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-window.addEventListener('hashchange', () => { route = (location.hash || '#home').slice(1); render(); });
+function routeFromHash() {
+  let r = (location.hash || '#home').slice(1);
+  return VIEWS[viewKey(r)] ? r : 'home';
+}
+// Changing the address draws the page (once): the hashchange listener does it.
+function go(r) {
+  if (location.hash === '#' + r) { route = r; render(); } else location.hash = r;
+}
+window.addEventListener('hashchange', () => { if (!session) return; route = routeFromHash(); window.scrollTo(0, 0); render(); });
 
 // ── data loading ─────────────────────────────────────────────────────────
 async function loadAll() {
-  try {
-    const [pr, jr, ar] = await Promise.all([
-      api('/api/account/profile'),
-      api('/api/account/journeys'),
-      api('/api/account/addresses')
-    ]);
-    profile = pr.profile;
-    pointsHistory = pr.points_history || [];
-    journeys = jr.journeys || [];
-    addresses = ar.addresses || [];
-  } catch (e) {
-    toast(e.message, 'error');
-  }
-  render();
+  const [pr, jr, ar] = await Promise.allSettled([
+    api('/api/account/profile'),
+    api('/api/account/journeys'),
+    api('/api/account/addresses')
+  ]);
+  if (pr.status === 'fulfilled') { profile = pr.value.profile; pointsHistory = pr.value.points_history || []; }
+  if (jr.status === 'fulfilled') journeys = jr.value.journeys || [];
+  if (ar.status === 'fulfilled') addresses = ar.value.addresses || [];
+  loadFailed = jr.status === 'rejected';
+  if (pr.status === 'rejected' || ar.status === 'rejected') toast('Some of your account could not be loaded. Please refresh the page.', 'error');
+  await render();
 }
 
 async function loadPaymentMethods() {
@@ -365,174 +522,292 @@ async function loadPaymentMethods() {
   } catch (e) { toast(e.message, 'error'); }
 }
 
+// ── trips: shared pieces ─────────────────────────────────────────────────
+const STATUS = {
+  'Awaiting Approval': 'Requested', 'Trip Confirmed': 'Confirmed', 'Driver Confirmed': 'Driver assigned',
+  'Driver En Route': 'Driver on the way', 'Driver Arrived': 'Driver has arrived', 'On Board': 'On your way', 'Trip Completed': 'Completed'
+};
+const LIVE = ['Driver En Route', 'Driver Arrived', 'On Board'];
+function statusOf(j) {
+  // A request nobody confirmed before its date has simply lapsed.
+  if (!j.upcoming && j.customer_status === 'Awaiting Approval') return 'Not confirmed';
+  return STATUS[j.customer_status] || j.customer_status || 'Awaiting confirmation';
+}
+function tripPill(j) { return `<span class="pill ${j.upcoming ? '' : 'cancelled'}">${esc(statusOf(j))}</span>`; }
+const isCash = j => String(j.payment_method || '').toLowerCase() === 'cash';
+const isOff = j => ['Cancelled', 'Unavailable', 'No Show'].includes(j.customer_status);
+// What the customer owes, in a few words. The return leg is paid with its outbound trip.
+function payText(j) {
+  const price = Number(j.quoted_price) > 0 ? money(j.quoted_price) : '';
+  if (isOff(j)) return '';
+  if (j.return_leg) return 'Included in your outbound fare';
+  if (j.payment_status === 'Paid') return [price, 'Paid'].filter(Boolean).join(' · ');
+  if (j.payment_status === 'Invoiced') return [price, 'On invoice'].filter(Boolean).join(' · ');
+  if (isCash(j)) return [price, 'Cash to your driver'].filter(Boolean).join(' · ');
+  if (j.can_pay) return `${price ? price + ' to pay' : 'Payment due'}`;
+  if (j.customer_status === 'Awaiting Approval' && j.upcoming) return price ? `${price} · Nothing to pay yet` : '';
+  return price;
+}
+function pickupOf(j) { return j.pickup_location || j.airport || 'Pickup to be confirmed'; }
+function dropOf(j) { return j.dropoff_address || j.airport || 'Destination to be confirmed'; }
+// First line of an address: "3 Knotts Wood Close, Blackpool, ..." -> "3 Knotts Wood Close".
+function shortPlace(a) { const p = String(a).split(',').map(x => x.trim()); return /^\d+[a-z]?$/i.test(p[0]) && p[1] ? `${p[0]} ${p[1]}` : p[0]; }
+function shortRoute(j) { return `${shortPlace(pickupOf(j))} → ${shortPlace(dropOf(j))}`; }
+const sortKey = j => `${j.travel_date || '9999-99-99'} ${fmtTime(j.travel_time) || '99:99'}`;
+function upcomingTrips() {
+  const live = j => LIVE.includes(j.customer_status) ? 0 : 1;
+  return journeys.filter(j => j.upcoming).sort((a, b) => live(a) - live(b) || sortKey(a).localeCompare(sortKey(b)));
+}
+function pastTrips() { return journeys.filter(j => !j.upcoming).sort((a, b) => sortKey(b).localeCompare(sortKey(a))); }
+
+function tripRow(j) {
+  const pay = payText(j);
+  const date = j.travel_date ? `${weekday(j.travel_date).slice(0, 3)} ${fmtDate(j.travel_date)}` : 'Date to be confirmed';
+  return `<button class="row trip-row" data-go="trip/${esc(j.id)}">
+    <div class="row-body">
+      <div class="trip-line"><p class="row-sub">${esc(date)}${j.travel_time ? ' · ' + esc(fmtTime(j.travel_time)) : ''}</p>${tripPill(j)}</div>
+      <div class="row-title">${esc(shortRoute(j))}</div>
+      ${pay ? `<p class="row-pay ${j.can_pay ? 'due' : ''}">${esc(pay)}</p>` : ''}
+    </div>
+    ${CHEV}
+  </button>`;
+}
+function whenBlock(j) {
+  return `<div class="when"><strong>${esc(fmtTime(j.travel_time) || 'Time TBC')}</strong><span>${j.travel_date ? esc(`${weekday(j.travel_date)} ${fmtDate(j.travel_date)}`) : 'Date to be confirmed'}</span></div>`;
+}
+function routeList(j) {
+  return `<ol class="route"><li><small>Pickup</small>${esc(pickupOf(j))}</li>${(j.stops || []).map((s, i) => `<li><small>Stop ${i + 1}</small>${esc(s)}</li>`).join('')}<li><small>Drop-off</small>${esc(dropOf(j))}</li></ol>`;
+}
+function driverText(j) {
+  if (!j.driver) return '';
+  return [j.driver.name, j.driver.vehicle, j.driver.registration].filter(Boolean).join(' · ');
+}
+const failedBox = `<div class="card empty"><h2 style="font-size:17px;margin:0 0 6px">We could not load your trips</h2><p class="muted" style="margin:0 0 16px">Check your connection and try again.</p><button class="btn btn-gold" data-retry>Try Again</button></div>`;
+
 // ── VIEW: home ───────────────────────────────────────────────────────────
 function viewHome() {
-  const completed = journeys.filter(j => j.status === 'Completed').length;
-  const upcoming = journeys.filter(j => j.upcoming);
+  const up = upcomingTrips(), next = up[0], later = up.slice(1, 4);
+  const past = pastTrips();
+  const completed = journeys.filter(j => j.customer_status === 'Trip Completed').length;
   const pts = profile?.privilege_points ?? 0;
-  const name = profile?.full_name || session.user.user_metadata?.full_name || session.user.email;
+  const name = profile?.full_name || session.user.user_metadata?.full_name || '';
+  const first = name.trim().split(/\s+/)[0];
   const avatar = profile?.avatar_url
-    ? `<img class="avatar-img" style="width:56px;height:56px" src="${esc(profile.avatar_url)}" alt="">`
-    : `<div class="avatar-img" style="width:56px;height:56px;display:grid;place-items:center;font-weight:800;font-size:18px">${esc(initials(name))}</div>`;
+    ? `<img class="avatar-img av-sm" src="${esc(profile.avatar_url)}" alt="">`
+    : `<span class="avatar-img av-sm">${esc(initials(name || session.user.email))}</span>`;
+  const last = past.find(j => !j.return_leg && j.customer_status === 'Trip Completed') || past.find(j => !j.return_leg);
+
+  const nextCard = loadFailed ? failedBox : next ? `
+    <div class="card">
+      <div class="trip-top"><span class="mini">${LIVE.includes(next.customer_status) ? 'Happening now' : `Next trip${inDays(next.travel_date) ? ' · ' + inDays(next.travel_date) : ''}`}</span>${tripPill(next)}</div>
+      ${whenBlock(next)}
+      ${routeList(next)}
+      <div class="facts">
+        ${driverText(next) ? `<div><b>Driver</b> · ${esc(driverText(next))}</div>` : ''}
+        ${next.flight_number ? `<div><b>Flight</b> · ${esc(next.flight_number)}</div>` : ''}
+        ${payText(next) ? `<div><b>Payment</b> · <span class="${next.can_pay ? 'due' : ''}">${esc(payText(next))}</span></div>` : ''}
+        ${next.customer_status === 'Awaiting Approval' ? '<div>We are checking a driver and car are free. We will email or text you to confirm.</div>' : ''}
+      </div>
+      <div class="acts">
+        ${next.can_pay ? `<a class="btn btn-gold full" href="/booking?id=${esc(next.id)}">Choose Card or Cash</a>` : ''}
+        <button class="btn ${next.can_pay ? 'btn-ghost' : 'btn-gold'}" data-go="trip/${esc(next.id)}">View Trip</button>
+        <a class="btn btn-ghost" href="${esc(waLink(`Hi, about my booking ${next.ref || ''}`))}" target="_blank" rel="noopener">WhatsApp Us</a>
+      </div>
+    </div>` : `
+    <div class="card empty">
+      <div class="empty-icon">${icon('car', 34)}</div>
+      <h2 style="font-size:19px;margin:0 0 6px">No trips booked</h2>
+      <p class="muted" style="margin:0 0 18px">When you book, your name and number are already filled in.</p>
+      <a class="btn btn-gold" href="/book">Book a Transfer</a>
+    </div>`;
 
   return `
-    <div class="card" style="display:flex;align-items:center;gap:16px">
-      ${avatar}
-      <div style="min-width:0;flex:1">
-        <div class="mini">Welcome back</div>
-        <h1 style="font-size:22px;margin:4px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</h1>
-        <p class="muted" style="margin:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(session.user.email)}</p>
+    <div class="hello"><div><h1>${first ? `Hello, ${esc(first)}` : 'Hello'}</h1><p class="muted">${up.length ? `${up.length} upcoming trip${up.length === 1 ? '' : 's'}` : 'Welcome to your account'}</p></div>
+      <button data-go="account/profile" aria-label="Your profile">${avatar}</button></div>
+    <div class="cols">
+      <div>
+        ${nextCard}
+        ${later.length ? `<div class="sec"><h2>Coming Up</h2>${up.length > 4 ? '<button class="link" data-go="trips">See All</button>' : ''}</div><div class="row-group">${later.map(tripRow).join('')}</div>` : ''}
       </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><strong class="gold">${completed * 12}kg</strong><span class="muted" style="font-size:12px">CO₂ Saved</span></div>
-      <div class="stat"><strong>${journeys.length}</strong><span class="muted" style="font-size:12px">Trips</span></div>
-      <div class="stat"><strong>${pts}</strong><span class="muted" style="font-size:12px">Points</span></div>
-    </div>
-    <div class="row-group" style="margin-top:12px">
-      <button class="row" data-go="trips">
-        <div class="row-ico"><svg class="svg" width="22" height="22" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div>
-        <div class="row-body"><div class="row-title">Upcoming Rides</div><p class="row-sub">${upcoming.length ? upcoming.length + ' scheduled' : 'No upcoming rides'}</p></div>
-        <svg class="svg row-chev" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <button class="row" data-go="account/rewards">
-        <div class="row-ico"><svg class="svg-fill" width="22" height="22" viewBox="0 0 24 24"><path d="M12 2l2.8 6.5 7 .6-5.3 4.6 1.6 6.9L12 17l-6.1 3.6 1.6-6.9L2.2 9.1l7-.6L12 2z"/></svg></div>
-        <div class="row-body"><div class="row-title gold">Privilege Points</div><p class="row-sub">${pts} pts · ${tier(pts)} Tier</p></div>
-        <svg class="svg row-chev" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-    </div>
-    <div style="margin-top:16px">
-      <div class="mini" style="margin-bottom:10px">Add a Booking</div>
-      <div class="card">
-        <p class="muted" style="margin:0 0 14px">Booked by phone or WhatsApp?</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input class="input" id="claimRefInput" placeholder="e.g. EVX-1A2B3C4D" maxlength="20" style="flex:1 1 160px;letter-spacing:.05em">
-          <button class="btn btn-gold" id="claimRefBtn" style="flex:0 0 auto">Add</button>
+      <div>
+        <div class="sec"><h2>Quick Actions</h2></div>
+        <div class="quick">
+          ${last ? `<a class="q" href="/book?rebook=${esc(last.id)}">${icon('again')}Repeat Last Trip</a>` : `<a class="q" href="/book">${icon('plus')}Book a Transfer</a>`}
+          <button class="q" data-go="account/addresses">${icon('pin')}Saved Addresses</button>
+          <a class="q" href="/faq">${icon('doc')}Common Questions</a>
+          <a class="q" href="tel:${HELP.tel}">${icon('phone')}Call Us</a>
         </div>
-        <input class="input hidden" id="claimPhoneInput" placeholder="Phone number used when booking" type="tel" style="margin-top:8px">
-        <p id="claimRefMsg" class="muted" style="margin:10px 0 0;font-size:13px"></p>
+        <div class="sec"><h2>Privilege Points</h2><button class="link" data-go="account/rewards">${tier(pts)} Tier</button></div>
+        <div class="home-stats">
+          <div class="stat"><strong class="gold">${pts}</strong><span class="muted" style="font-size:12px">Points</span></div>
+          <div class="stat"><strong>${completed}</strong><span class="muted" style="font-size:12px">Trips Taken</span></div>
+          <div class="stat"><strong>${completed * 12}kg</strong><span class="muted" style="font-size:12px">CO₂ Saved</span></div>
+        </div>
+        <div style="margin-top:20px">${addBooking()}</div>
       </div>
-    </div>
-  `;
+    </div>`;
+}
+
+// Bring in a booking made by phone or WhatsApp.
+function addBooking() {
+  return `<details class="add" id="addBooking"><summary><span>Add a Booking<small>Booked by phone or WhatsApp? Add it here.</small></span>${CHEV}</summary>
+    <form id="claimForm">
+      <label class="field"><span class="field-label">Booking reference</span><input class="input" id="claimRefInput" placeholder="e.g. EVX-1A2B3C4D" maxlength="20" autocapitalize="characters" autocomplete="off" style="letter-spacing:.05em"></label>
+      <label class="field hidden" id="claimPhoneField"><span class="field-label">Phone number used when booking</span><input class="input" id="claimPhoneInput" type="tel" autocomplete="tel"></label>
+      <button type="submit" class="btn btn-gold btn-block" id="claimRefBtn">Add Booking</button>
+      <p id="claimRefMsg" class="note" role="status"></p>
+    </form></details>`;
 }
 
 function wireHome() {
-  $('claimRefBtn').onclick = async () => {
+  $('claimForm').onsubmit = async ev => {
+    ev.preventDefault();
     const ref = ($('claimRefInput').value || '').trim().toUpperCase();
     const phone = ($('claimPhoneInput').value || '').trim();
-    const m = $('claimRefMsg');
-    if (!/^[A-Z]{2,5}-[A-Z0-9]{3,}$/.test(ref)) { m.textContent = 'Enter a valid booking reference (e.g. EVX-XXXXXXXX).'; m.style.color = 'var(--danger)'; return; }
-    m.style.color = ''; m.textContent = 'Adding…';
+    const m = $('claimRefMsg'), btn = $('claimRefBtn');
+    if (!/^[A-Z]{2,5}-[A-Z0-9]{3,}$/.test(ref)) { m.textContent = 'Enter the reference from your confirmation, for example EVX-1A2B3C4D.'; m.style.color = 'var(--danger)'; return; }
+    m.style.color = ''; m.textContent = 'Adding…'; btn.disabled = true;
     try {
       const d = await api('/api/account/claim-booking', { method: 'POST', body: JSON.stringify({ ref, phone }) });
       if (d.already_claimed) { toast('This booking is already in your account.'); m.textContent = ''; return; }
-      toast(d.completed ? 'Booking added. Your Privilege Point has been added.' : 'Booking added. You\'ll earn a Privilege Point once the journey is completed.', 'success');
-      $('claimRefInput').value = ''; m.textContent = '';
+      toast(d.completed ? 'Booking added, with its Privilege Point.' : 'Booking added. You earn a Privilege Point when the journey is completed.', 'success');
       await loadAll();
     } catch (e) {
-      if (e.message.includes('phone number used when booking')) $('claimPhoneInput').classList.remove('hidden');
+      if (e.code === 'phone_required') { $('claimPhoneField').classList.remove('hidden'); $('claimPhoneInput').focus(); }
       m.style.color = 'var(--danger)'; m.textContent = e.message;
-    }
+    } finally { btn.disabled = false; }
   };
 }
 
 // ── VIEW: trips ──────────────────────────────────────────────────────────
-function statusOf(j) { return j.customer_status || (j.status === 'Completed' ? 'Trip Completed' : j.status === 'Cancelled' ? 'Unavailable' : j.status || 'Awaiting Approval'); }
-function payLine(j) {
-  if (!j.quoted_price || j.status === 'Cancelled') return '';
-  const label = j.payment_status === 'Paid' ? 'Paid' : String(j.payment_method || '').toLowerCase() === 'cash' ? 'Cash on the day' : j.payment_method ? 'Card payment' : 'Payment pending';
-  return `<p class="row-sub" style="margin-top:2px">£${j.quoted_price} · ${esc(label)}</p>`;
-}
-function routeText(j) {
-  // Literal pickup/drop-off always win over the airport fallback -- same
-  // precedence as the server-side email/SMS templates.
-  return `${j.pickup_location || j.airport || 'Pickup'} → ${j.dropoff_address || j.airport || 'Destination'}`;
-}
-
-function viewTrips() {
+function tripList() {
   const q = tripQuery.trim().toLowerCase();
-  let list = journeys;
-  if (tripFilter === 'upcoming') list = list.filter(j => j.upcoming);
-  if (tripFilter === 'completed') list = list.filter(j => j.status === 'Completed');
-  if (q) list = list.filter(j => (j.ref||'').toLowerCase().includes(q) || routeText(j).toLowerCase().includes(q));
-
-  const chips = [['all','All'],['upcoming','Upcoming'],['completed','Completed']]
-    .map(([k,l]) => `<button class="chip ${tripFilter===k?'active':''}" data-filter="${k}">${l}</button>`).join('');
-
-  const body = !journeys.length
-    ? `<div class="empty"><div class="empty-icon"><svg class="svg" width="34" height="34" viewBox="0 0 24 24"><path d="M5 16l1.6-4.8A3 3 0 019.4 9h5.2a3 3 0 012.8 2.2L19 16"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M4 16h16"/></svg></div><h2 style="font-size:17px">No journeys yet</h2><p class="muted">Your completed transfers and receipts will appear here automatically.</p></div>`
-    : !list.length
-      ? `<div class="empty"><p class="muted">No trips match that search.</p></div>`
-      : `<div class="row-group">${list.map(j => `
-        <div class="row" data-trip="${esc(j.id)}" style="cursor:pointer">
-          <div class="row-ico"><svg class="svg" width="21" height="21" viewBox="0 0 24 24"><path d="M5 16l1.6-4.8A3 3 0 019.4 9h5.2a3 3 0 012.8 2.2L19 16"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><path d="M4 16h16"/></svg></div>
-          <div class="row-body">
-            <div class="row-title">${esc(routeText(j))}</div>
-            <p class="row-sub">${esc((j.travel_date ? fmtDate(j.travel_date) : 'Date TBC') + ' · ' + (j.travel_time ? fmtTime(j.travel_time) : 'Time TBC'))}</p>
-            ${payLine(j)}
-          </div>
-          <span class="pill">${esc(statusOf(j))}</span>
-        </div>`).join('')}</div>`;
-
+  const all = tripFilter === 'upcoming' ? upcomingTrips() : pastTrips();
+  const list = q ? all.filter(j => [j.ref, pickupOf(j), dropOf(j), fmtDate(j.travel_date)].join(' ').toLowerCase().includes(q)) : all;
+  if (list.length) return `<div class="row-group">${list.map(tripRow).join('')}</div>`;
+  if (q) return `<div class="empty"><p class="muted">No ${tripFilter} trips match “${esc(tripQuery.trim())}”.</p></div>`;
+  return tripFilter === 'upcoming'
+    ? `<div class="card empty"><div class="empty-icon">${icon('car', 34)}</div><h2 style="font-size:19px;margin:0 0 6px">No upcoming trips</h2><p class="muted" style="margin:0 0 18px">When you book, your trip appears here.</p><a class="btn btn-gold" href="/book">Book a Transfer</a></div>`
+    : `<div class="card empty"><p class="muted" style="margin:0">Trips you have taken will appear here, with their invoices.</p></div>`;
+}
+function viewTrips() {
+  const up = upcomingTrips().length, past = pastTrips().length;
+  if (!tripFilter) tripFilter = up || !past ? 'upcoming' : 'past';
   return `
-    <div class="search-row"><input class="input" id="tripSearch" placeholder="Search by reference or route" value="${esc(tripQuery)}"></div>
-    <div class="chip-row">${chips}</div>
-    ${body}
-  `;
+    <h1 class="page-title">Trips</h1>
+    ${loadFailed ? failedBox : `
+    <div class="chip-row" role="group" aria-label="Which trips">${[['upcoming', 'Upcoming', up], ['past', 'Past', past]]
+      .map(([k, l, n]) => `<button class="chip ${tripFilter === k ? 'active' : ''}" aria-pressed="${tripFilter === k}" data-filter="${k}" style="min-height:42px;padding:8px 18px;font-size:14px">${l} (${n})</button>`).join('')}</div>
+    ${journeys.length > 5 ? `<div class="search-row"><input class="input" id="tripSearch" type="search" aria-label="Search trips" placeholder="Search by place, date or reference" value="${esc(tripQuery)}"></div>` : ''}
+    <div id="tripList">${tripList()}</div>`}`;
 }
-
 function wireTrips() {
-  $('tripSearch').oninput = e => { tripQuery = e.target.value; renderInto(); };
+  // Only the list is redrawn while typing, so the search box keeps its cursor.
+  if ($('tripSearch')) $('tripSearch').oninput = e => { tripQuery = e.target.value; $('tripList').innerHTML = tripList(); wireLinks(); };
   document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { tripFilter = b.dataset.filter; renderInto(); });
-  document.querySelectorAll('[data-trip]').forEach(b => b.onclick = () => openTripDetail(b.dataset.trip));
 }
 
-async function openTripDetail(id) {
-  const j = journeys.find(x => x.id === id);
-  if (!j) return;
-  const overlay = document.createElement('div');
-  overlay.className = 'overlay';
-  overlay.innerHTML = `<div class="sheet">
-    <h2 style="margin:0 0 4px;font-size:19px">${esc(routeText(j))}</h2>
-    <p class="muted" style="margin:0 0 18px">${esc(j.ref || '')} · ${esc(fmtDate(j.travel_date) + ' · ' + fmtTime(j.travel_time))}</p>
-    <div id="receiptBody"><div class="sk sk-line" style="width:80%"></div><div class="sk sk-line" style="width:60%"></div></div>
-    ${j.invoice ? `
-    <div class="mini" style="margin:20px 0 10px">Invoice</div>
-    <div class="row-group"><div class="row" style="cursor:default">
-      <div class="row-body"><div class="row-title">Invoice ${esc(j.invoice.number)}</div>${j.invoice.coversReturn ? '<p class="row-sub">Covers your return journey</p>' : ''}</div>
-      ${invoicePill(j.invoice.status)}
-    </div></div>
-    <div class="inv-actions">
-      <button class="btn btn-gold btn-block" id="tripInvView">View Invoice</button>
-      <button class="btn btn-ghost btn-block" id="tripInvPdf">Download PDF</button>
+// ── VIEW: one trip ───────────────────────────────────────────────────────
+function tripOf() { const id = route.slice('trip/'.length); return journeys.find(j => j.id === id); }
+function pairedTrip(j) {
+  return j.return_leg ? journeys.find(x => x.ref && x.ref === j.outbound_ref) : journeys.find(x => x.return_leg && x.outbound_ref && x.outbound_ref === j.ref);
+}
+const TRIP_LEAD = {
+  'Awaiting Approval': 'We are checking a driver and car are free, then we will email or text you. There is nothing to pay yet.',
+  'Trip Confirmed': 'Your trip is confirmed. Your driver’s details appear here once assigned.',
+  'Driver Confirmed': 'Your trip is confirmed and your driver is assigned.',
+  'Driver En Route': 'Your driver is on the way to your pickup.',
+  'Driver Arrived': 'Your driver is at the pickup point.',
+  'On Board': 'Enjoy your journey.',
+  'Unavailable': 'We could not cover this trip. Nothing is owed.'
+};
+function viewTrip() {
+  const j = tripOf();
+  if (!j) return loadFailed ? failedBox : `<div class="card empty"><h2 style="font-size:18px;margin:0 0 6px">Trip not found</h2><p class="muted" style="margin:0 0 16px">It may belong to another account.</p><button class="btn btn-gold" data-go="trips">All Trips</button></div>`;
+  const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : '';
+  const pair = pairedTrip(j), lead = j.upcoming ? TRIP_LEAD[j.customer_status] : j.customer_status === 'Unavailable' ? TRIP_LEAD.Unavailable : '';
+  const open = j.upcoming && !LIVE.includes(j.customer_status);
+  const paidBy = isCash(j) ? 'Cash' : j.payment_method || '';
+  return `
+    <div class="card">
+      <div class="trip-top"><span class="mini">${esc(j.upcoming ? inDays(j.travel_date) || 'Upcoming' : 'Past trip')}${j.return_leg ? ' · Return' : ''}</span>${tripPill(j)}</div>
+      ${whenBlock(j)}
+      ${routeList(j)}
+      ${lead ? `<p class="note" style="margin-top:16px">${esc(lead)}</p>` : ''}
+      <div class="acts">
+        ${j.can_pay ? `<a class="btn btn-gold full" href="/booking?id=${esc(j.id)}">Choose Card or Cash</a>` : ''}
+        ${open && j.travel_date && j.travel_time ? '<button class="btn btn-ghost" id="tripCal">Add to Calendar</button>' : ''}
+        ${j.upcoming ? `<a class="btn btn-ghost" href="/booking?id=${esc(j.id)}">Booking Status</a>` : ''}
+        ${!j.upcoming && !j.return_leg ? `<a class="btn btn-gold full" href="/book?rebook=${esc(j.id)}">Book This Trip Again</a>` : ''}
+      </div>
+    </div>
+    ${j.driver ? `<div class="sec"><h2>Your Driver</h2></div><div class="card kvs">${kv('Driver', j.driver.name)}${kv('Car', j.driver.vehicle)}${kv('Registration', j.driver.registration)}</div>` : ''}
+    <div class="sec"><h2>Details</h2></div>
+    <div class="card kvs">
+      <div class="kv" style="align-items:center"><span>Reference</span><span>${esc(j.ref || '')} <button class="link" id="copyRef" style="margin-left:10px">Copy</button></span></div>
+      ${kv('Flight', j.flight_number)}${kv('Passengers', j.passengers)}${kv('Luggage', j.luggage)}${kv('Booked', fmtStamp(j.created_at))}
+    </div>
+    ${pair ? `<div class="sec"><h2>${j.return_leg ? 'Outbound Trip' : 'Return Trip'}</h2></div><div class="row-group">${tripRow(pair)}</div>` : j.return_journey && j.return_date ? `<div class="sec"><h2>Return Trip</h2></div><div class="card kvs">${kv('Date', fmtDate(j.return_date))}${kv('Pickup time', fmtTime(j.return_time))}${kv('Flight', j.return_flight)}</div>` : ''}
+    ${payText(j) || j.invoice ? `<div class="sec"><h2>Payment</h2></div>
+    <div class="card kvs">
+      ${!j.return_leg && Number(j.quoted_price) > 0 ? kv(j.return_journey ? 'Fare (both ways)' : 'Fare', money(j.quoted_price)) : ''}
+      ${j.return_leg ? kv('Fare', 'Included in your outbound trip') : payText(j) ? kv('Status', payText(j).replace(/^£[\d.]+ · /, '').replace(/^£[\d.]+ to pay$/, 'To pay')) : ''}
+      ${j.payment_status === 'Paid' ? kv('Paid by', paidBy) : ''}
+      ${j.invoice ? kv('Invoice', j.invoice.number) : ''}
+      <div id="tripReceipt"></div>
+      ${j.invoice ? `<div class="acts"><button class="btn btn-ghost" id="tripInvView">View Invoice</button><button class="btn btn-ghost" id="tripInvPdf">Download PDF</button></div>${j.invoice.coversReturn ? '<p class="note">This invoice covers both journeys.</p>' : ''}` : ''}
     </div>` : ''}
-    <button class="btn btn-ghost btn-block" id="closeTrip" style="margin-top:18px">Close</button>
-  </div>`;
-  document.body.appendChild(overlay);
-  overlay.querySelector('#closeTrip').onclick = () => overlay.remove();
-  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
-  if (j.invoice) {
-    overlay.querySelector('#tripInvView').onclick = () => { overlay.remove(); openInvoice(j.invoice.id, 'trips'); };
-    overlay.querySelector('#tripInvPdf').onclick = e => downloadInvoicePdf(j.invoice.id, e.currentTarget);
-  }
+    <div class="sec"><h2>${open ? 'Change or Cancel' : 'Need Help?'}</h2></div>
+    <div class="card">
+      ${open ? `<p class="muted" style="margin:0;font-size:14.5px;line-height:1.5">${j.cancel ? esc(j.cancel.line) + ' ' : ''}To change a time, address or flight, send us a message.${!j.cancel && j.upcoming ? ' We can cancel it for you too.' : ''}</p>` : `<p class="muted" style="margin:0;font-size:14.5px">Quote ${esc(j.ref || 'your reference')} when you get in touch.</p>`}
+      <div class="acts">
+        <a class="btn btn-ghost" href="${esc(waLink(open ? `Hi, I would like to change my booking ${j.ref || ''}: ` : `Hi, about my booking ${j.ref || ''}: `))}" target="_blank" rel="noopener">WhatsApp Us</a>
+        <a class="btn btn-ghost" href="tel:${HELP.tel}">Call Us</a>
+        ${j.cancel ? `<a class="btn btn-danger-ghost full" href="${esc(j.cancel.url)}">Cancel This Trip</a>` : ''}
+      </div>
+      ${j.cancel ? '<p class="note">You will see any charge and be asked to confirm before anything is cancelled.</p>' : ''}
+    </div>`;
+}
 
-  try {
-    const r = await api('/api/account/receipt?bookingId=' + encodeURIComponent(id));
-    const b = overlay.querySelector('#receiptBody');
-    if (r.stripeReceiptUrl) {
-      b.innerHTML = `<p class="muted">Paid by card. View or download your official Stripe receipt:</p>
-        <a class="btn btn-gold btn-block" style="display:block;text-align:center;text-decoration:none" href="${esc(r.stripeReceiptUrl)}" target="_blank" rel="noopener">Open Receipt</a>`;
-    } else {
-      const bk = r.booking;
-      b.innerHTML = `
-        <div class="row-group">
-          <div class="row" style="cursor:default"><div class="row-body"><div class="row-sub">Fare</div><div class="row-title">£${esc(bk.quotedPrice ?? '—')}</div></div></div>
-          <div class="row" style="cursor:default"><div class="row-body"><div class="row-sub">Payment</div><div class="row-title">${esc(bk.paymentMethod || 'TBC')} · ${esc(bk.paymentStatus || 'Pending')}</div></div></div>
-          <div class="row" style="cursor:default"><div class="row-body"><div class="row-sub">Booked</div><div class="row-title">${esc(fmtStamp(bk.createdAt))}</div></div></div>
-        </div>`;
-    }
-  } catch (e) {
-    overlay.querySelector('#receiptBody').innerHTML = `<p style="color:var(--danger)">${esc(e.message)}</p>`;
+// UK wall-clock time to a calendar file's UTC stamp (summer time aware).
+function icsStamp(date, time, addMinutes = 0) {
+  const [y, mo, d] = date.slice(0, 10).split('-').map(Number), [h, mi] = time.split(':').map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+  const offset = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - guess;
+  return new Date(guess - offset + addMinutes * 60000).toISOString().replace(/[-:]|\.\d{3}/g, '');
+}
+function calendarFile(j) {
+  const t = s => String(s || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+  const time = fmtTime(j.travel_time);
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EV Exec//My Account//EN', 'BEGIN:VEVENT', `UID:${j.id}@evexec.co.uk`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`, `DTSTART:${icsStamp(j.travel_date, time)}`, `DTEND:${icsStamp(j.travel_date, time, 60)}`,
+    `SUMMARY:${t(`EV Exec pickup: ${shortRoute(j)}`)}`, `LOCATION:${t(pickupOf(j))}`,
+    `DESCRIPTION:${t(`Pickup ${time}. To ${dropOf(j)}. Reference ${j.ref || ''}. Questions: ${HELP.shown}`)}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+function wireTrip() {
+  const j = tripOf();
+  if (!j) return;
+  $('copyRef').onclick = async () => {
+    try { await navigator.clipboard.writeText(j.ref); toast('Reference copied', 'success'); } catch { toast(j.ref); }
+  };
+  if ($('tripCal')) $('tripCal').onclick = () => {
+    const url = URL.createObjectURL(new Blob([calendarFile(j)], { type: 'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `EV-Exec-${j.ref || 'trip'}.ics`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  if (j.invoice) {
+    $('tripInvView').onclick = () => openInvoice(j.invoice.id, 'trip/' + j.id);
+    $('tripInvPdf').onclick = e => downloadInvoicePdf(j.invoice.id, e.currentTarget);
+  }
+  // Stripe's own card receipt, when there is one. The page is complete without it.
+  if (j.payment_status === 'Paid' && !isCash(j) && !j.return_leg) {
+    api('/api/account/receipt?bookingId=' + encodeURIComponent(j.id)).then(r => {
+      const box = $('tripReceipt');
+      if (box && r.stripeReceiptUrl && route === 'trip/' + j.id) box.innerHTML = `<div class="kv" style="align-items:center"><span>Card receipt</span><span><a class="link" href="${esc(r.stripeReceiptUrl)}" target="_blank" rel="noopener">Open</a></span></div>`;
+    }).catch(() => {});
   }
 }
 
@@ -540,43 +815,42 @@ async function openTripDetail(id) {
 function viewAccount() {
   const name = profile?.full_name || session.user.user_metadata?.full_name || session.user.email;
   const avatar = profile?.avatar_url
-    ? `<img class="avatar-img" src="${esc(profile.avatar_url)}" alt="">`
-    : `<div class="avatar-img" style="display:grid;place-items:center;font-weight:800;font-size:26px">${esc(initials(name))}</div>`;
-
-  const items = [
-    ['account/profile', 'Profile', 'Name, phone, photo', 'user'],
-    ['account/payments', 'Payments', 'Saved cards', 'card'],
-    ['account/rewards', 'Rewards', tier(profile?.privilege_points ?? 0) + ' tier', 'star'],
-    ['account/notifications', 'Notifications', 'Email, SMS, push', 'bell'],
-    ['account/invoices', 'Invoices', 'Receipts for your journeys', 'doc'],
-    ['account/addresses', 'Saved Addresses', addresses.length + ' saved', 'pin'],
-    ['account/security', 'Security', 'Password', 'lock'],
-  ];
-  const icons = {
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',
-    card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
-    star: '<path d="M12 2l2.8 6.5 7 .6-5.3 4.6 1.6 6.9L12 17l-6.1 3.6 1.6-6.9L2.2 9.1l7-.6L12 2z"/>',
-    bell: '<path d="M6 8a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M9.5 20a2.5 2.5 0 005 0"/>',
-    pin: '<path d="M12 21s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
-    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',
-    doc: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'
-  };
-
+    ? `<img class="avatar-img av-sm" src="${esc(profile.avatar_url)}" alt="" style="width:56px;height:56px">`
+    : `<span class="avatar-img av-sm" style="width:56px;height:56px">${esc(initials(name))}</span>`;
+  const row = (attr, title, sub, i) => `<${attr.tag} class="row" ${attr.at}>
+      <div class="row-ico plain">${icon(i)}</div>
+      <div class="row-body"><div class="row-title">${title}</div><p class="row-sub">${esc(sub)}</p></div>${CHEV}
+    </${attr.tag}>`;
+  const to = r => ({ tag: 'button', at: `data-go="${r}"` });
+  const url = (h, blank) => ({ tag: 'a', at: `href="${esc(h)}"${blank ? ' target="_blank" rel="noopener"' : ''}` });
+  const pts = profile?.privilege_points ?? 0;
   return `
-    <div class="card" style="text-align:center">
-      <div class="avatar-wrap">${avatar}</div>
-      <h1 style="font-size:20px;margin:12px 0 2px">${esc(name)}</h1>
-      <p class="muted" style="margin:0;font-size:13px">${esc(session.user.email)}</p>
-    </div>
-    <div class="row-group" style="margin-top:14px">
-      ${items.map(([r,t,s,i]) => `
-        <button class="row" data-go="${r}">
-          <div class="row-ico plain"><svg class="svg" width="20" height="20" viewBox="0 0 24 24">${icons[i]}</svg></div>
-          <div class="row-body"><div class="row-title">${t}</div><p class="row-sub">${esc(s)}</p></div>
-          <svg class="svg row-chev" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-        </button>`).join('')}
-    </div>
-    <button class="btn btn-danger-ghost btn-block" id="signOutBtn" style="margin-top:16px">Sign Out</button>
+    <h1 class="page-title">Account</h1>
+    <div class="cols"><div>
+      <button class="card row" data-go="account/profile" style="border:1px solid var(--line)">${avatar}
+        <div class="row-body"><div class="row-title" style="font-size:17px">${esc(name)}</div><p class="row-sub">${esc(session.user.email)}</p></div>${CHEV}</button>
+      <div class="sec"><h2>Your Details</h2></div>
+      <div class="row-group">
+        ${row(to('account/profile'), 'Profile', 'Name, phone and photo', 'user')}
+        ${row(to('account/addresses'), 'Saved Addresses', addresses.length ? `${addresses.length} saved for faster booking` : 'Add your home for faster booking', 'pin')}
+        ${row(to('account/security'), 'Password', 'Change your password', 'lock')}
+        ${row(to('account/notifications'), 'Messages From Us', 'When we email and text you', 'bell')}
+      </div>
+    </div><div>
+      <div class="sec"><h2>Payments and Points</h2></div>
+      <div class="row-group">
+        ${row(to('account/invoices'), 'Invoices', 'View and download', 'doc')}
+        ${row(to('account/payments'), 'Saved Cards', 'Add or remove a card', 'card')}
+        ${row(to('account/rewards'), 'Privilege Points', `${pts} point${pts === 1 ? '' : 's'} · ${tier(pts)} tier`, 'star')}
+      </div>
+      <div class="sec"><h2>Help</h2></div>
+      <div class="row-group">
+        ${row(url(waLink('Hi, I have a question about my account: '), true), 'WhatsApp Us', 'Changes, questions, lost property', 'chat')}
+        ${row(url('tel:' + HELP.tel), 'Call Us', HELP.shown, 'phone')}
+        ${row(url('/faq'), 'Common Questions', 'Delays, luggage, cancelling', 'doc')}
+      </div>
+      <button class="btn btn-danger-ghost btn-block" id="signOutBtn" style="margin-top:16px">Sign Out</button>
+    </div></div>
   `;
 }
 
@@ -600,15 +874,16 @@ function viewProfile() {
     <div class="card" style="text-align:center">
       <div class="avatar-wrap">
         ${avatar}
-        <label class="avatar-edit" for="avatarInput"><svg class="svg" width="14" height="14" viewBox="0 0 24 24" stroke="#06101c"><path d="M4 13.5V19h5.5L18 10.5 12.5 5 4 13.5z"/></svg></label>
+        <label class="avatar-edit" for="avatarInput" aria-label="Change photo"><svg class="svg" width="14" height="14" viewBox="0 0 24 24" stroke="#06101c"><path d="M4 13.5V19h5.5L18 10.5 12.5 5 4 13.5z"/></svg></label>
         <input type="file" id="avatarInput" accept="image/*" class="hidden">
       </div>
       <p class="muted" style="font-size:12px;margin:10px 0 0" id="avatarStatus"></p>
     </div>
     <div class="card">
-      <label class="field"><span class="field-label">Full name</span><input class="input" id="pfName" value="${esc(name)}"></label>
-      <label class="field"><span class="field-label">Phone number</span><input class="input" id="pfPhone" type="tel" value="${esc(phone)}"></label>
+      <label class="field"><span class="field-label">Full name</span><input class="input" id="pfName" autocomplete="name" value="${esc(name)}"></label>
+      <label class="field"><span class="field-label">Phone number</span><input class="input" id="pfPhone" type="tel" autocomplete="tel" value="${esc(phone)}"></label>
       <label class="field"><span class="field-label">Email address</span><input class="input" value="${esc(session.user.email)}" disabled style="opacity:.55"></label>
+      <p class="note" style="margin:-4px 0 16px">We use these when you book. To change your email, message us.</p>
       <button class="btn btn-gold btn-block" id="pfSave">Save Changes</button>
     </div>
   `;
@@ -619,7 +894,9 @@ function wireProfile() {
     const btn = $('pfSave'); btn.disabled = true; btn.textContent = 'Saving…';
     try {
       const d = await api('/api/account/profile', { method: 'PATCH', body: JSON.stringify({ full_name: $('pfName').value.trim(), phone: $('pfPhone').value.trim() }) });
-      profile = d.profile;
+      profile = { ...profile, ...d.profile, privilege_points: d.profile?.privilege_points ?? profile?.privilege_points };
+      // The booking form fills in the name and phone held on the sign-in.
+      await sb.auth.updateUser({ data: { full_name: $('pfName').value.trim(), phone: $('pfPhone').value.trim() } }).catch(() => {});
       toast('Profile updated', 'success');
     } catch (e) { toast(e.message, 'error'); }
     finally { btn.disabled = false; btn.textContent = 'Save Changes'; }
@@ -760,100 +1037,56 @@ function viewRewards() {
   `;
 }
 
-// ── VIEW: notifications ──────────────────────────────────────────────────
-function switchRow(id, label, sub, on, disabled = false) {
-  return `<div class="switch-row"><div><div class="row-title" style="font-size:14.5px">${label}</div><p class="row-sub">${sub}</p></div><button class="switch ${on?'on':''}" id="${id}" ${disabled?'disabled':''}></button></div>`;
-}
-
+// ── VIEW: messages from us ───────────────────────────────────────────────
+// What we send and when. There are no switches: every message is about a
+// booking the customer made (nothing in the system reads notify_email /
+// notify_sms, and customer push cannot be stored: push_subscriptions needs a driver).
 function viewNotifications() {
+  const phone = profile?.phone || session.user.user_metadata?.phone || '';
+  const row = (t, d) => `<div class="kv" style="display:block"><b style="font-size:15px">${t}</b><p class="row-sub">${d}</p></div>`;
   return `
-    <div class="card">
-      ${switchRow('swEmail', 'Email', 'Booking confirmations and receipts', profile?.notify_email !== false)}
-      ${switchRow('swSms', 'SMS', "Fallback only, when email can't be delivered", profile?.notify_sms !== false)}
-      ${switchRow('swPush', 'Push notifications', 'Live updates on this device', pushLocalState, !stripe && false)}
+    <div class="card kvs">
+      ${row('When you book', 'We tell you we have your request, then confirm it.')}
+      ${row('About a week before', 'A reminder with your date, time and pickup.')}
+      ${row('The day before', 'A reminder with your driver and car, once assigned.')}
+      ${row('On the day', 'When your driver sets off and when they arrive.')}
+      ${row('After you pay', 'A payment confirmation.')}
     </div>
-    <p class="dim" style="font-size:12px;margin-top:12px">Trip-critical messages (like your driver being en route) may still be sent by SMS if email delivery fails, even with SMS turned off.</p>
+    <div class="sec"><h2>Where We Send Them</h2><button class="link" data-go="account/profile">Edit</button></div>
+    <div class="card kvs">
+      <div class="kv"><span>Email</span><span>${esc(session.user.email)}</span></div>
+      <div class="kv"><span>Phone</span><span>${esc(phone || 'Not added yet')}</span></div>
+    </div>
+    <p class="note">Messages for a trip go to the email and phone number given when it was booked. We only message you about your bookings.</p>
   `;
-}
-
-let pushLocalState = false;
-async function refreshPushState() {
-  try {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushLocalState = false; return; }
-    const reg = await navigator.serviceWorker.getRegistration();
-    const sub = reg ? await reg.pushManager.getSubscription() : null;
-    pushLocalState = Boolean(sub) && profile?.push_enabled !== false;
-  } catch { pushLocalState = false; }
-}
-
-function urlB64ToUint8Array(b64) {
-  const pad = '='.repeat((4 - b64.length % 4) % 4);
-  const raw = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + pad);
-  return Uint8Array.from(Array.from(raw).map(c => c.charCodeAt(0)));
-}
-
-function wireNotifications() {
-  const toggle = async (key, current) => {
-    try { const d = await api('/api/account/profile', { method: 'PATCH', body: JSON.stringify({ [key]: !current }) }); profile = d.profile; toast('Preference saved', 'success'); }
-    catch (e) { toast(e.message, 'error'); }
-    renderInto();
-  };
-  $('swEmail').onclick = () => toggle('notify_email', profile?.notify_email !== false);
-  $('swSms').onclick = () => toggle('notify_sms', profile?.notify_sms !== false);
-  $('swPush').onclick = async () => {
-    const btn = $('swPush'); btn.disabled = true;
-    try {
-      if (pushLocalState) {
-        const reg = await navigator.serviceWorker.getRegistration();
-        const sub = reg ? await reg.pushManager.getSubscription() : null;
-        if (sub) await sub.unsubscribe();
-        await api('/api/account/profile', { method: 'PATCH', body: JSON.stringify({ push_enabled: false }) });
-        toast('Push notifications turned off');
-      } else {
-        if (!cfg.vapidPublic) throw new Error('Push notifications are not configured yet.');
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') throw new Error('Notification permission was not granted.');
-        const reg = await navigator.serviceWorker.register('/public/sw.js');
-        await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(cfg.vapidPublic) });
-        const subJson = sub.toJSON();
-        await fetch('/api/notifications/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
-          body: JSON.stringify({ endpoint: subJson.endpoint, keys: subJson.keys, customer_email: session.user.email })
-        });
-        await api('/api/account/profile', { method: 'PATCH', body: JSON.stringify({ push_enabled: true }) });
-        toast('Push notifications enabled', 'success');
-      }
-      profile = (await api('/api/account/profile')).profile;
-      await refreshPushState();
-    } catch (e) { toast(e.message, 'error'); }
-    finally { btn.disabled = false; renderInto(); }
-  };
 }
 
 // ── VIEW: security ───────────────────────────────────────────────────────
 function viewSecurity() {
   return `
     <div class="card">
-      <div class="mini" style="margin-bottom:14px">Change Password</div>
-      <label class="field"><span class="field-label">New password</span><input class="input" id="newPwd" type="password" autocomplete="new-password"></label>
+      ${choosingPassword ? '<h2 style="font-size:20px;margin:0 0 6px">Choose a new password</h2><p class="muted" style="margin:0 0 18px">You are signed in from your reset link.</p>' : ''}
+      <form id="pwdForm" novalidate>
+      <input type="hidden" autocomplete="username" value="${esc(session.user.email)}">
+      <label class="field"><span class="field-label">New password (8+ characters, a letter and a number)</span><input class="input" id="newPwd" type="password" autocomplete="new-password"></label>
       <label class="field"><span class="field-label">Confirm new password</span><input class="input" id="newPwd2" type="password" autocomplete="new-password"></label>
-      <button class="btn btn-gold btn-block" id="changePwdBtn">Update Password</button>
-      <p id="pwdMsg" class="muted" style="min-height:16px;margin:10px 0 0"></p>
+      <button type="submit" class="btn btn-gold btn-block" id="changePwdBtn">Update Password</button>
+      <p id="pwdMsg" class="muted" role="status" style="min-height:16px;margin:10px 0 0"></p></form>
     </div>
   `;
 }
 
 function wireSecurity() {
-  $('changePwdBtn').onclick = async () => {
+  showButtons();
+  $('pwdForm').onsubmit = async ev => {
+    ev.preventDefault();
     const p1 = $('newPwd').value, p2 = $('newPwd2').value, m = $('pwdMsg');
     m.style.color = '';
     if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/[0-9]/.test(p1)) { m.style.color = 'var(--danger)'; m.textContent = 'Password must be at least 8 characters, with a letter and a number.'; return; }
     if (p1 !== p2) { m.style.color = 'var(--danger)'; m.textContent = 'Passwords do not match.'; return; }
     const { error } = await sb.auth.updateUser({ password: p1 });
     if (error) { m.style.color = 'var(--danger)'; m.textContent = error.message; }
-    else { m.style.color = 'var(--success)'; m.textContent = 'Password updated.'; $('newPwd').value = ''; $('newPwd2').value = ''; toast('Password updated', 'success'); }
+    else { m.style.color = 'var(--success)'; m.textContent = 'Password updated.'; $('newPwd').value = ''; $('newPwd2').value = ''; toast('Password updated', 'success'); if (choosingPassword) { choosingPassword = false; go('home'); } }
   };
 }
 
@@ -869,19 +1102,21 @@ function viewAddresses() {
     : `<div class="empty" style="padding:24px"><p class="muted">No saved addresses yet.</p></div>`;
 
   return `
+    <p class="note" style="margin:0 0 14px">Saved addresses appear as one-tap choices when you book.</p>
     ${list}
-    <div class="card" style="margin-top:14px">
+    <form class="card" id="addrForm" style="margin-top:14px">
       <div class="mini" style="margin-bottom:12px">Add an Address</div>
       <label class="field"><span class="field-label">Label</span><input class="input" id="addrLabel" placeholder="e.g. Home"></label>
-      <label class="field"><span class="field-label">Address</span><input class="input" id="addrValue" placeholder="Full address"></label>
-      <button class="btn btn-gold btn-block" id="addAddrBtn">Add Address</button>
-      <p id="addrMsg" class="muted" style="min-height:16px;margin:10px 0 0"></p>
-    </div>
+      <label class="field"><span class="field-label">Address</span><input class="input" id="addrValue" placeholder="House number, street, town, postcode" autocomplete="street-address"></label>
+      <button type="submit" class="btn btn-gold btn-block" id="addAddrBtn">Add Address</button>
+      <p id="addrMsg" class="muted" role="status" style="min-height:16px;margin:10px 0 0"></p>
+    </form>
   `;
 }
 
 function wireAddresses() {
-  $('addAddrBtn').onclick = async () => {
+  $('addrForm').onsubmit = async ev => {
+    ev.preventDefault();
     const label = $('addrLabel').value.trim(), address = $('addrValue').value.trim(), m = $('addrMsg');
     m.style.color = '';
     if (!label || !address) { m.style.color = 'var(--danger)'; m.textContent = 'Enter a label and address.'; return; }
@@ -912,13 +1147,14 @@ async function loadInvoices() {
 function viewInvoices() {
   const all = invoicesList || [];
   if (!all.length) {
-    return `<div class="empty"><div class="empty-icon"><svg class="svg" width="32" height="32" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+    return `<h1 class="page-title">Invoices</h1><div class="empty"><div class="empty-icon"><svg class="svg" width="32" height="32" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
       <h2 style="margin:0 0 6px;font-size:18px">No invoices yet</h2>
       <p class="muted" style="margin:0;font-size:14px">Your invoices will appear here once a journey has been completed and invoiced.</p></div>`;
   }
   const q = invoiceQuery.trim().toLowerCase();
   const list = q ? all.filter(i => [i.number, i.route, i.bookingRef, fmtDate(i.issueDate), i.status].join(' ').toLowerCase().includes(q)) : all;
   return `
+    <h1 class="page-title">Invoices</h1>
     ${all.length > 5 ? `<div class="search-row"><input class="input" id="invoiceSearch" placeholder="Search by invoice, reference or route" value="${esc(invoiceQuery)}"></div>` : ''}
     ${list.length ? `<div class="row-group">${list.map(i => `
       <button class="row" data-invoice="${esc(i.id)}">
@@ -985,7 +1221,7 @@ function viewInvoice() {
     </div>
     <div class="inv-actions">
       <button class="btn btn-gold btn-block" id="invPdf">Download PDF</button>
-      <button class="btn btn-ghost btn-block" id="invBooking">View Booking</button>
+      <button class="btn btn-ghost btn-block" id="invBooking">View Trip</button>
     </div>
     <p class="muted" style="text-align:center;font-size:12px;margin:18px 0 0;line-height:1.6">${esc(biz.name || '')}${biz.addressLines && biz.addressLines.length ? ' · ' + esc(biz.addressLines.slice(1).join(', ')) : ''}<br>${esc([biz.phone, biz.email, biz.web].filter(Boolean).join(' · '))}</p>`;
 }
@@ -1006,46 +1242,60 @@ function wireInvoice() {
   const d = invoiceCache[id];
   if (!d || d.error) return;
   $('invPdf').onclick = () => downloadInvoicePdf(id, $('invPdf'));
-  $('invBooking').onclick = async () => {
-    const bid = d.invoice.booking.id;
-    go('trips');
-    if (!journeys.find(x => x.id === bid)) await loadAll();
-    openTripDetail(bid);
-  };
+  $('invBooking').onclick = () => go('trip/' + d.invoice.booking.id);
 }
 
 // ── render dispatch ──────────────────────────────────────────────────────
 const VIEWS = {
   home: { render: viewHome, wire: wireHome },
   trips: { render: viewTrips, wire: wireTrips },
+  trip: { render: viewTrip, wire: wireTrip },
   account: { render: viewAccount, wire: wireAccount },
   'account/profile': { render: viewProfile, wire: wireProfile },
   'account/payments': { render: viewPayments, wire: wirePayments, before: async () => { if (stripe) await loadPaymentMethods(); } },
   'account/rewards': { render: viewRewards },
-  'account/notifications': { render: viewNotifications, wire: wireNotifications, before: refreshPushState },
+  'account/notifications': { render: viewNotifications },
   'account/security': { render: viewSecurity, wire: wireSecurity },
   'account/addresses': { render: viewAddresses, wire: wireAddresses },
   'account/invoices': { render: viewInvoices, wire: wireInvoices, before: loadInvoices },
   'account/invoice': { render: viewInvoice, wire: wireInvoice, before: beforeInvoice },
 };
 
-function renderInto() {
-  const v = VIEWS[viewKey(route)] || VIEWS.home;
-  $('view').innerHTML = v.render();
+function wireLinks() {
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = goBack);
+  document.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => { $('view').innerHTML = skeletonRows(3); loadAll(); });
+}
+function renderInto() {
+  const v = VIEWS[viewKey(route)];
+  $('view').innerHTML = pageHead() + v.render();
+  wireLinks();
   if (v.wire) v.wire();
 }
 
 async function render() {
+  const at = route;
   renderHeader();
-  const v = VIEWS[viewKey(route)] || VIEWS.home;
-  $('view').innerHTML = skeletonRows(3);
-  if (v.before) await v.before();
+  const v = VIEWS[viewKey(at)];
+  if (v.before) {
+    $('view').innerHTML = skeletonRows(3);
+    await v.before();
+    if (route !== at) return; // moved on to another page while this one loaded
+  }
   renderInto();
-  document.querySelectorAll('.bn-btn').forEach(b => b.classList.toggle('active', route === b.dataset.nav || route.startsWith(b.dataset.nav + '/')));
 }
 
-document.querySelectorAll('.bn-btn').forEach(b => b.onclick = () => go(b.dataset.nav));
+// A Show / Hide button in every password box.
+function showButtons() {
+  document.querySelectorAll('input[type="password"]').forEach(i => {
+    if (i.parentElement.classList.contains('pwd')) return;
+    const w = document.createElement('span'), b = document.createElement('button');
+    w.className = 'pwd'; b.type = 'button'; b.textContent = 'Show';
+    i.replaceWith(w); w.append(i, b);
+    b.onclick = e => { e.preventDefault(); const on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; };
+  });
+}
+showButtons();
 
 // ── auth wiring ──────────────────────────────────────────────────────────
 document.querySelectorAll('#authTabs [data-tab]').forEach(b => b.onclick = () => {
@@ -1060,50 +1310,67 @@ $('backToSignin').onclick = () => { $('tabReset').classList.add('hidden'); $('ta
 
 function msg(el, text, ok = false) { el.style.color = ok ? 'var(--success)' : 'var(--danger)'; el.textContent = text; }
 
-$('siBtn').onclick = async () => {
+$('tabSignin').onsubmit = async ev => {
+  ev.preventDefault();
   const m = $('siMsg'); m.style.color = ''; m.textContent = 'Signing in…';
   const { error } = await sb.auth.signInWithPassword({ email: $('siEmail').value.trim(), password: $('siPassword').value });
-  if (error) msg(m, error.message);
+  error ? msg(m, /invalid login/i.test(error.message) ? 'That email and password do not match. Try again, or reset your password.' : error.message) : (m.textContent = '');
 };
-$('suBtn').onclick = async () => {
+$('tabSignup').onsubmit = async ev => {
+  ev.preventDefault();
   const m = $('suMsg'); m.style.color = '';
   const pw = $('suPassword').value;
+  if (!$('suName').value.trim() || !$('suEmail').value.trim()) return msg(m, 'Please enter your name and email address.');
   if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return msg(m, 'Password must be at least 8 characters, with a letter and a number.');
   m.textContent = 'Creating account…';
   const { error } = await sb.auth.signUp({ email: $('suEmail').value.trim(), password: $('suPassword').value, options: { data: { full_name: $('suName').value.trim(), phone: $('suPhone').value.trim(), tenant_id: cfg.tenantId || undefined } } });
-  error ? msg(m, error.message) : msg(m, 'Account created. Check your email if confirmation is required.', true);
+  error ? msg(m, error.message) : msg(m, 'Account created. If we have emailed you a link, open it to finish.', true);
 };
-$('rpBtn').onclick = async () => {
+$('tabReset').onsubmit = async ev => {
+  ev.preventDefault();
   const { error } = await sb.auth.resetPasswordForEmail($('rpEmail').value.trim(), { redirectTo: location.origin + '/account' });
-  error ? msg($('rpMsg'), error.message) : msg($('rpMsg'), 'Reset link sent.', true);
+  error ? msg($('rpMsg'), error.message) : msg($('rpMsg'), 'If that email has an account, a reset link is on its way. Check your junk folder too.', true);
 };
 
-sb.auth.onAuthStateChange(async (_, s) => {
-  session = s;
-  if (session) {
-    $('authGate').classList.add('hidden');
-    $('dashboard').classList.remove('hidden');
-    $('bottomNav').classList.remove('hidden');
-    route = (location.hash || '#home').slice(1);
-    if (!VIEWS[viewKey(route)]) route = 'home';
-    await loadAll();
-  } else {
-    $('authGate').classList.remove('hidden');
-    $('dashboard').classList.add('hidden');
-    $('bottomNav').classList.add('hidden');
-  }
-});
-
-const { data: { session: initial } } = await sb.auth.getSession();
-if (initial) {
-  session = initial;
+function showGate() {
+  $('authGate').classList.remove('hidden');
+  $('dashboard').classList.add('hidden');
+  $('bottomNav').classList.add('hidden');
+  document.body.classList.add('signed-out');
+}
+function showAccount() {
   $('authGate').classList.add('hidden');
   $('dashboard').classList.remove('hidden');
   $('bottomNav').classList.remove('hidden');
-  route = (location.hash || '#home').slice(1);
-  if (!VIEWS[viewKey(route)]) route = 'home';
-  await loadAll();
+  document.body.classList.remove('signed-out');
 }
+
+// Signed in, out, or the same person's sign-in renewed. The account is loaded
+// once per person: the library also reports a sign-in whenever the browser tab
+// is opened again, and redrawing then would wipe a half-filled form.
+let loadedFor = null;
+sb.auth.onAuthStateChange((event, s) => {
+  session = s;
+  if (event === 'PASSWORD_RECOVERY') choosingPassword = true;
+  // Outside this callback: the library holds its lock until it returns.
+  setTimeout(() => {
+    if (!s) {
+      if (loadedFor) { profile = null; journeys = []; addresses = []; pointsHistory = []; paymentMethods = []; invoicesList = null; tripFilter = null; tripQuery = ''; invoiceQuery = ''; $('view').innerHTML = ''; Object.keys(invoiceCache).forEach(k => delete invoiceCache[k]); history.replaceState(null, '', location.pathname); $('headInner').className = 'head-inner'; $('headInner').querySelector('.head-sub')?.remove(); }
+      loadedFor = null;
+      showGate();
+      if (/error_description|error_code/.test(arrivedFrom)) { $('forgotBtn').click(); msg($('rpMsg'), 'That link has expired or was already used. Enter your email for a new one.'); }
+      return;
+    }
+    if (loadedFor === s.user.id) { if (event === 'PASSWORD_RECOVERY') go('account/security'); return; }
+    loadedFor = s.user.id;
+    showAccount();
+    route = routeFromHash();
+    if (choosingPassword) { route = 'account/security'; history.replaceState(null, '', '#' + route); }
+    renderHeader();
+    $('view').innerHTML = skeletonRows(3);
+    loadAll();
+  }, 0);
+});
 })();
 </script>
 </body>

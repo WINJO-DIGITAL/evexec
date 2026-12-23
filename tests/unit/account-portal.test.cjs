@@ -1,0 +1,109 @@
+'use strict';
+// My Account: what each trip says the customer can do (pay, cancel, driver, return leg).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const H = require('./_siteHarness.cjs');
+
+const EV = '00000000-0000-0000-0000-000000000001';
+const USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'jo@example.test' };
+const DRIVER = 'dddddddd-0000-4000-8000-00000000d001', PARTNER = 'dddddddd-0000-4000-8000-00000000d002';
+H.install([{ id: EV, name: 'EV Exec', brand: {}, pricing: null }]);
+
+let bookings = [];
+let n = 0;
+const make = (over = {}) => ({
+  id: `cccccccc-0000-4000-8000-${String(++n).padStart(12, '0')}`, ref: `EVX-T${n}AAA`, tenant_id: EV, user_id: USER.id, customer_email: USER.email,
+  journey_type: 'To Airport', pickup_location: '1 Test Street, Blackpool', airport: 'Manchester Airport', dropoff_address: 'Manchester Airport',
+  travel_date: H.futureDate(), travel_time: '09:00', status: 'Unassigned', operator_response: 'accepted', payment_status: 'Unpaid',
+  quoted_price: 90, created_at: new Date().toISOString(), terms_version: '4', notes: null, source: null, ...over,
+});
+const base = global.fetch;
+const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
+global.fetch = async (url, opts = {}) => {
+  const u = String(url), method = (opts.method || 'GET').toUpperCase();
+  if (u.includes('/auth/v1/user')) return reply(USER);
+  if (u.includes('/rest/v1/bookings') && method === 'GET') return reply(bookings);
+  if (u.includes('/rest/v1/drivers')) return reply([
+    { id: DRIVER, full_name: 'Sam Driver', vehicle_model: 'Tesla Model Y', vehicle_registration: 'AB12 CDE', kind: 'driver', phone: 'PRIVATE' },
+    { id: PARTNER, full_name: 'Example Taxis', vehicle_model: null, vehicle_registration: null, kind: 'partner' }]);
+  return base(url, opts);
+};
+const account = require('../../api/account/index.js');
+const { verifyToken } = require('../../lib/token');
+
+async function call(path, method = 'GET', body) {
+  return new Promise((resolve, reject) => {
+    const { Readable } = require('node:stream');
+    const req = Readable.from([Buffer.from(JSON.stringify(body || {}))]);
+    Object.assign(req, { url: path, method, headers: { authorization: 'Bearer t', 'content-type': 'application/json' }, query: {} });
+    const res = { statusCode: 200, setHeader() {}, end(b) { resolve({ status: this.statusCode, body: JSON.parse(b) }); } };
+    Promise.resolve(account(req, res)).catch(reject);
+  });
+}
+async function trip(over) {
+  bookings = [make(over)];
+  const r = await call('/api/account/journeys');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return r.body.journeys[0];
+}
+
+test('a confirmed, unpaid trip can be paid', async () => {
+  assert.equal((await trip()).can_pay, true);
+  assert.equal((await trip({ operator_response: null, source: 'operator' })).can_pay, true, 'made by the office');
+});
+
+test('no payment is asked for a request, a paid or invoiced trip, cash, a return leg, or a finished one', async () => {
+  for (const over of [{ operator_response: null }, { payment_status: 'Paid' }, { payment_status: 'Invoiced' }, { payment_method: 'Cash' },
+    { quoted_price: 0, notes: 'Return leg created automatically from return booking. Outbound ref: EVX-AAA111' },
+    { status: 'Completed' }, { status: 'Cancelled' }, { status: 'No Show' }, { operator_response: 'rejected' }]) {
+    assert.equal((await trip(over)).can_pay, false, JSON.stringify(over));
+  }
+});
+
+test('a website trip gets its own working cancel link and free-cancellation deadline', async () => {
+  const j = await trip();
+  const q = new URL(j.cancel.url, 'https://site.test').searchParams;
+  assert.equal(q.get('id'), j.id);
+  assert.equal(verifyToken(j.id, 'cancel', q.get('token')), true);
+  assert.match(j.cancel.line, /^Free cancellation until \d{2}:\d{2} on \d{2}\/\d{2}\/\d{4}\.$/);
+  assert.equal((await trip({ operator_response: null })).cancel.line, 'Free to cancel until we confirm it.');
+});
+
+test('no cancel link for office bookings, return legs, trips on the road or finished trips', async () => {
+  for (const over of [{ source: 'operator' }, { notes: 'Return leg created automatically from return booking.' }, { status: 'En Route' },
+    { status: 'Arrived' }, { status: 'Completed' }, { status: 'Cancelled' }, { travel_date: '2020-01-01' }]) {
+    assert.equal((await trip(over)).cancel, null, JSON.stringify(over));
+  }
+});
+
+test('the driver is shown by first name and car, only while the trip is still to come, never with a phone number', async () => {
+  const j = await trip({ assigned_driver_id: DRIVER });
+  assert.deepEqual(j.driver, { name: 'Sam', vehicle: 'Tesla Model Y', registration: 'AB12 CDE' });
+  assert.equal((await trip({ assigned_driver_id: PARTNER })).driver.name, 'Example Taxis');
+  assert.equal((await trip({ assigned_driver_id: DRIVER, status: 'Completed' })).driver, null);
+  assert.equal((await trip()).driver, null);
+});
+
+test('return legs point to their outbound trip, stops are listed, and internal fields stay private', async () => {
+  const leg = await trip({ notes: 'Return leg created automatically from return booking. Outbound ref: EVX-AAA111', quoted_price: 0 });
+  assert.equal(leg.return_leg, true);
+  assert.equal(leg.outbound_ref, 'EVX-AAA111');
+  const j = await trip({ notes: 'Stop 1: 2 High Street\nOffice: VIP, private remark', driver_notes: 'private' });
+  assert.deepEqual(j.stops, ['2 High Street']);
+  for (const k of ['notes', 'driver_notes', 'tenant_id', 'terms_version']) assert.equal(k in j, false, k);
+  assert.doesNotMatch(JSON.stringify(j), /private|PRIVATE/);
+});
+
+test('someone else\'s booking never appears', async () => {
+  bookings = [make({ user_id: 'aaaaaaaa-0000-4000-8000-00000000ffff' })];
+  assert.deepEqual((await call('/api/account/journeys')).body.journeys, []);
+});
+
+test('adding a phone booking asks for the phone number, then says when it does not match', async () => {
+  bookings = [make({ user_id: null, customer_email: null, customer_phone: '07000000001' })];
+  const ask = await call('/api/account/claim-booking', 'POST', { ref: bookings[0].ref });
+  assert.equal(ask.status, 403);
+  assert.equal(ask.body.error, 'phone_required');
+  assert.match(ask.body.message, /phone number used when booking/);
+  assert.match((await call('/api/account/claim-booking', 'POST', { ref: bookings[0].ref, phone: '07000000009' })).body.message, /does not match/);
+});

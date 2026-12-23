@@ -527,7 +527,7 @@ User asked for a dedicated full-screen booking page instead of the chat inside t
 - Payment flow unchanged (checked 21/12/2026): after the operator accepts, the Booking Confirmed email (and the two-tap text) links to `/booking?id=`, where the customer picks card (Stripe) or cash.
 - Tests: `tests/e2e/02-booking-wizard-ui.spec.ts` (19, runs against `/book`).
 
-## Update — 2026-12-23: the booking is a four-screen form, not a chat (preview, awaiting approval)
+## Update — 2026-12-23: the booking is a four-screen form, not a chat (live)
 
 User asked for the 4-screen version after an audit of the chat (chat: 10–12 questions, 20 taps one way / 25 return; this: 14 / 17, same counting). Replaces the chat on `/book`; same `/api/booking/create` body, no API, database or email change.
 
@@ -542,3 +542,14 @@ User asked for the 4-screen version after an audit of the chat (chat: 10–12 qu
 - **Phone menu redesigned:** `mobileMenu()` in `scripts/site/chrome.js` (left-aligned large links with a fact from `PRICES` / `RATING`, photo rows for Services from `public/images/opt/ev-exec-menu-*-168.webp`, airport prices, towns, then My Booking / Sign In / Help, and Book, Quote, Call, WhatsApp at the bottom). One section open at a time, Esc closes, focus is kept inside. Desktop panels (`MEGA`) unchanged. Edit chrome.js and run `npm run build:pages`.
 - **Booking page (`booking.html`) redesigned:** headline per state (`setHead`), four-step progress line (Requested, Confirmed, Payment, Journey; hidden when cancelled or declined), one card with the outbound and return (big time, weekday + DD/MM/YYYY, pickup and drop-off), total, then what to do next, reference with Copy, and Call / WhatsApp. Payment rules, cancellation wording and element ids are unchanged; `/api/booking/get` also returns `return_flight`.
 - Confirmation is still by the office; instant confirmation was recommended only for standard jobs and is not built.
+
+## Update — 2026-12-23: My Account layout and functions (preview, awaiting approval)
+
+User asked for better layout and functions, colours and loading kept. All in `account.html` + `api/account/index.js`; no database change.
+
+- **Layout:** Home leads with the next trip (time, date, route, driver, what is owed, actions), then later trips, quick actions, points, Add a Booking. Trips are Upcoming (soonest first) / Past. Each trip has its own page (`#trip/<id>`; the old pop-up is gone). Phones: Home, Trips, Book, Invoices, Account along the bottom. 900px and wider: the menu is in the header and Home/Account use two columns.
+- **`GET /api/account/journeys`** adds `can_pay` (same rule as `readyForPayment`, minus cash already chosen), `cancel` (`{url, line}`: the existing self-cancel page; null for office-made bookings, return legs and trips on the road), `driver` (first name, car, registration; upcoming trips only; a partner firm by its full name; never a phone number), `return_leg`, `outbound_ref`, `stops`. `notes`, `tenant_id` and `terms_version` are never sent.
+- **Payment and cancelling stay on their own pages** (`/booking?id=`, `/api/booking/cancel`); the portal only links to them.
+- **Bugs fixed:** adding a phone booking showed "phone_required" and never opened the phone box; password-reset links had no new-password screen (`PASSWORD_RECOVERY`); every tap drew the page twice; the search box lost its cursor after each letter; returning to the tab reloaded the page and wiped half-filled forms; a failed load looked like "no trips".
+- **Notification switches removed:** nothing reads `profiles.notify_email` / `notify_sms`, and a customer's push sign-up cannot be stored (`push_subscriptions.driver_id` is NOT NULL in the baseline), though the page said "enabled". The page now lists what we send and when. Customer push would need a migration first.
+- Tests: `tests/unit/account-portal.test.cjs`, `tests/e2e/08-account-portal.spec.ts` (sign-in and every API call faked).

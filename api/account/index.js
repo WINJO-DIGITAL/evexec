@@ -5,6 +5,11 @@ const { parseBody }  = require('../../lib/parse');
 const { isValidUUID } = require('../../lib/supabase');
 const { normaliseUkPhone } = require('../../lib/notify');
 const { stripeRequest, getOrCreateStripeCustomer } = require('../../lib/stripeCustomer');
+const { getPrice, getStops, isReturnLeg } = require('../../lib/format');
+const { generateToken } = require('../../lib/token');
+const { refreshBrands } = require('../../lib/brand');
+const { refreshPricing } = require('../../lib/pricing');
+const policy = require('../../lib/cancellation');
 
 const SUPABASE_URL = () => process.env.SUPABASE_URL || 'https://yoltkmhtxwluqxxpewbl.supabase.co';
 const SERVICE_KEY  = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -157,7 +162,7 @@ async function handleProfile(req, res, user, token) {
 // has no account and its email is exactly their (confirmed) account email.
 // Every journey, receipt and invoice lookup goes through this rule.
 
-const BOOKING_FIELDS = 'id,ref,journey_type,pickup_location,airport,dropoff_address,travel_date,travel_time,passengers,luggage,return_journey,return_date,return_time,status,quoted_price,payment_status,payment_method,created_at,flight_number,assigned_driver_id,driver_id,customer_email,user_id,driver_notes,notes,operator_response,source';
+const BOOKING_FIELDS = 'id,ref,journey_type,pickup_location,airport,dropoff_address,travel_date,travel_time,passengers,luggage,return_journey,return_date,return_time,status,quoted_price,payment_status,payment_method,created_at,flight_number,assigned_driver_id,driver_id,customer_email,user_id,driver_notes,notes,operator_response,source,tenant_id,terms_version,return_flight';
 
 function ownsBooking(row, user) {
   const email = normaliseEmail(user.email);
@@ -271,6 +276,47 @@ function invoiceSummary(inv, booking) {
   };
 }
 
+// ── What the customer can do with a booking (My Account trip pages) ─────────
+
+const ON_THE_ROAD = ['En Route', 'Arrived', 'Passenger On Board'];
+const CONFIRMED = ['Trip Confirmed', 'Driver Confirmed', 'Driver En Route', 'Driver Arrived', 'On Board'];
+
+// Same rule as the payment page (api/payment readyForPayment): confirmed, not
+// paid or on account, and not a return leg. Cash already chosen needs nothing.
+function canPay(b) {
+  return CONFIRMED.includes(customerStatus(b)) && b.operator_response !== 'rejected' &&
+    !['Paid', 'Invoiced'].includes(b.payment_status) && !isReturnLeg(b) && Boolean(getPrice(b)) &&
+    String(b.payment_method || '').toLowerCase() !== 'cash';
+}
+
+// The self-cancel page (the link already in the Request Received email): it
+// shows the charge and asks before anything is cancelled. Only for website
+// bookings, never a return leg, and not once the driver has set off; anything
+// else goes through the office.
+function cancelOption(b, today) {
+  if (b.source === 'operator' || isReturnLeg(b) || !isUpcoming(b, today) || ON_THE_ROAD.includes(b.status)) return null;
+  try {
+    const url = `/api/booking/cancel?id=${encodeURIComponent(b.id)}&token=${generateToken(b.id, 'cancel')}`;
+    const line = policy.cancellationQuote(b).request ? 'Free to cancel until we confirm it.' : policy.freeCancellationLine(b);
+    return { url, line };
+  } catch (_) { return null; }
+}
+
+// First name and car of the driver on each upcoming booking: the same details
+// the reminder email gives. A partner firm is shown by its full name.
+async function driversFor(bookings) {
+  const ids = [...new Set(bookings.map(b => b.assigned_driver_id).filter(Boolean))];
+  if (!ids.length) return new Map();
+  try {
+    const r = await fetch(`${SUPABASE_URL()}/rest/v1/drivers?id=in.(${ids.join(',')})&select=id,full_name,vehicle_model,vehicle_registration,kind`, { headers: headers() });
+    if (!r.ok) return new Map();
+    return new Map((await r.json()).map(d => {
+      const full = String(d.full_name || '').trim();
+      return [d.id, { name: d.kind === 'partner' ? full : full.split(/\s+/)[0], vehicle: d.vehicle_model || null, registration: d.vehicle_registration || null }];
+    }));
+  } catch (_) { return new Map(); }
+}
+
 // ── GET /api/account/journeys ──────────────────────────────────────────────
 
 async function handleJourneys(req, res, user, token) {
@@ -283,10 +329,22 @@ async function handleJourneys(req, res, user, token) {
     await syncMyInvoices(token);
     const owned = await fetchOwnedBookings(user);
     const invoices = await invoicesForBookings(owned);
+    await Promise.all([refreshBrands(), refreshPricing()]).catch(() => {});
+    const today = ukToday();
+    const drivers = await driversFor(owned.filter(b => isUpcoming(b, today)));
+    const byId = new Map(owned.map(b => [b.id, b]));
     const journeys = attachCustomerStatus(owned).map(j => {
       const found = invoices.get(j.id);
-      const { notes, ...rest } = j;
-      return { ...rest, invoice: found ? { id: found.inv.id, number: found.inv.invoice_number, status: invoiceStatus(found.inv, found.booking), coversReturn: Boolean(found.viaReturnLeg) } : null };
+      const row = byId.get(j.id);
+      const { notes, tenant_id, terms_version, ...rest } = j;
+      return { ...rest,
+        return_leg: isReturnLeg(row),
+        outbound_ref: outboundRefOf(row),
+        stops: getStops({ notes }),
+        can_pay: canPay(row),
+        cancel: cancelOption(row, today),
+        driver: (j.upcoming && drivers.get(row.assigned_driver_id)) || null,
+        invoice: found ? { id: found.inv.id, number: found.inv.invoice_number, status: invoiceStatus(found.inv, found.booking), coversReturn: Boolean(found.viaReturnLeg) } : null };
     });
     res.statusCode = 200;
     res.end(JSON.stringify({ journeys }));
@@ -520,7 +578,7 @@ async function handleClaimBooking(req, res, user) {
       const bookingPhone = normaliseUkPhone(booking.customer_phone || '');
       if (!bookingPhone || !phone || bookingPhone !== phone) {
         res.statusCode = 403;
-        return res.end(JSON.stringify({ error: 'phone_required', message: 'This booking has no email on file. Enter the phone number used when booking to verify it\'s yours.' }));
+        return res.end(JSON.stringify({ error: 'phone_required', message: phone ? 'That phone number does not match this booking. Check it and try again.' : 'Enter the phone number used when booking, so we know it\'s yours.' }));
       }
     }
 
