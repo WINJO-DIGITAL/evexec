@@ -543,7 +543,7 @@ User asked for the 4-screen version after an audit of the chat (chat: 10–12 qu
 - **Booking page (`booking.html`) redesigned:** headline per state (`setHead`), four-step progress line (Requested, Confirmed, Payment, Journey; hidden when cancelled or declined), one card with the outbound and return (big time, weekday + DD/MM/YYYY, pickup and drop-off), total, then what to do next, reference with Copy, and Call / WhatsApp. Payment rules, cancellation wording and element ids are unchanged; `/api/booking/get` also returns `return_flight`.
 - Confirmation is still by the office; instant confirmation was recommended only for standard jobs and is not built.
 
-## Update — 2026-12-23: My Account layout and functions (preview, awaiting approval)
+## Update — 2026-12-23: My Account layout and functions (live)
 
 User asked for better layout and functions, colours and loading kept. All in `account.html` + `api/account/index.js`; no database change.
 
