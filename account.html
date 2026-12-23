@@ -852,9 +852,9 @@ function viewAccount() {
   const avatar = profile?.avatar_url
     ? `<img class="avatar-img av-sm" src="${esc(profile.avatar_url)}" alt="" style="width:56px;height:56px">`
     : `<span class="avatar-img av-sm" style="width:56px;height:56px">${esc(initials(name))}</span>`;
-  const row = (attr, title, sub, i) => `<${attr.tag} class="row" ${attr.at}>
+  const row = (attr, title, i) => `<${attr.tag} class="row" ${attr.at}>
       <div class="row-ico plain">${icon(i)}</div>
-      <div class="row-body"><div class="row-title">${title}</div><p class="row-sub">${esc(sub)}</p></div>${CHEV}
+      <div class="row-body"><div class="row-title">${title}</div></div>${CHEV}
     </${attr.tag}>`;
   const to = r => ({ tag: 'button', at: `data-go="${r}"` });
   const url = (h, blank) => ({ tag: 'a', at: `href="${esc(h)}"${blank ? ' target="_blank" rel="noopener"' : ''}` });
@@ -865,22 +865,22 @@ function viewAccount() {
         <div class="row-body"><div class="row-title" style="font-size:17px">${esc(name)}</div><p class="row-sub">${esc(session.user.email)}</p></div>${CHEV}</button>
       <div class="sec"><h2>Your Details</h2></div>
       <div class="row-group">
-        ${row(to('account/profile'), 'Profile', 'Name, phone and photo', 'user')}
-        ${row(to('account/addresses'), 'Saved Addresses', addresses.length ? `${addresses.length} saved for faster booking` : 'Add your home for faster booking', 'pin')}
-        ${row(to('account/security'), 'Password', 'Change your password', 'lock')}
-        ${row(to('account/notifications'), 'Messages From Us', 'When we email and text you', 'bell')}
+        ${row(to('account/profile'), 'Profile', 'user')}
+        ${row(to('account/addresses'), 'Saved Addresses', 'pin')}
+        ${row(to('account/security'), 'Password', 'lock')}
+        ${row(to('account/notifications'), 'Messages From Us', 'bell')}
       </div>
     </div><div>
       <div class="sec"><h2>Payments</h2></div>
       <div class="row-group">
-        ${row(to('account/invoices'), 'Invoices', 'View and download', 'doc')}
-        ${row(to('account/payments'), 'Saved Cards', 'Add or remove a card', 'card')}
+        ${row(to('account/invoices'), 'Invoices', 'doc')}
+        ${row(to('account/payments'), 'Saved Cards', 'card')}
       </div>
       <div class="sec"><h2>Help</h2></div>
       <div class="row-group">
-        ${row(url(waLink('Hi, I have a question about my account: '), true), 'WhatsApp Us', 'Changes, questions, lost property', 'chat')}
-        ${row(url('tel:' + HELP.tel), 'Call Us', HELP.shown, 'phone')}
-        ${row(url('/faq'), 'Common Questions', 'Delays, luggage, cancelling', 'doc')}
+        ${row(url(waLink('Hi, I have a question about my account: '), true), 'WhatsApp Us', 'chat')}
+        ${row(url('tel:' + HELP.tel), 'Call Us', 'phone')}
+        ${row(url('/faq'), 'Common Questions', 'doc')}
       </div>
       <button class="btn btn-danger-ghost btn-block" id="signOutBtn" style="margin-top:16px">Sign Out</button>
     </div></div>

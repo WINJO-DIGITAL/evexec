@@ -190,3 +190,9 @@ test('the points scheme is gone, and an old link to it opens Home', async ({ pag
   await expect(view(page)).toContainText('Saved Cards');
   await expect(view(page)).not.toContainText(/points|tier/i);
 });
+
+test('the account options are plain titles, with no line underneath', async ({ page }) => {
+  await open(page, '#account');
+  await expect(view(page).locator('.row-group .row')).toHaveText(['Profile', 'Saved Addresses', 'Password', 'Messages From Us', 'Invoices', 'Saved Cards', 'WhatsApp Us', 'Call Us', 'Common Questions']);
+  await expect(view(page)).toContainText('jo@example.test');
+});
