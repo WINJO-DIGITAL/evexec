@@ -562,3 +562,12 @@ The points could not be spent on anything, so the scheme is gone from the websit
 - **Database:** `supabase/pending/20261223120000_stop_privilege_points.sql` switches off the award trigger and `sync_my_points()`. **Not applied yet** (no database access from that session): run it in the Supabase SQL editor, move the file to `migrations/`, then rebuild the baseline. Until then points are still counted silently, and nothing shows them. Existing `points_transactions` rows are kept.
 - **Other businesses:** the optional "Loyalty Points Name" in the Operator app (Settings, Legal) stays. EV Exec should clear it if it says Privilege Points.
 - `npm run build:legal` stops until `brand.legal.responsibilities_confirmed` is in `scripts/legal/ev-exec-tenant.js`; only the owner can confirm that, so `privacy.html` was edited by hand to match the template.
+
+## Update — 2026-12-23: faster booking for returning customers (preview, awaiting approval)
+
+- **Regular trips** (`lib/regularTrips.js`): worked out from the customer's own bookings each time, nothing stored, no database change. Grouped by direction + one way/return + airport + address, most booked first, three at most, details from the latest booking. Never offered: return legs, cancelled, declined, no-show, non-airport trips, or trips with another business (`/book` is EV Exec's form).
+- **`GET /api/account/booking-prefill`** (signed in): `regular`, `address` (saved as Home, else the only saved one, else the most used), `addresses`, `name`, `phone`, and `trip` for `?trip=<own booking id>`. `/api/account/journeys` also returns `regular`.
+- **`/book`**: "Book again" list with today's prices at the top of the first screen; one tap fills in everything but the dates and goes straight from the dates to the last screen, stopping only for something missing (passengers unknown, no house number). A new trip has the usual address filled in; typed answers are never overwritten. After booking, an unsaved address can be saved. The policy tick box is still ticked for every booking.
+- **My Account Home**: "Book Again" replaces "Repeat Last Trip".
+- **Not built:** automatic repeat bookings (e.g. every Monday). Each trip is still its own request, price and acceptance.
+- Tests: `tests/unit/regular-trips.test.cjs`, `account-portal.test.cjs`, `tests/e2e/02-booking-wizard-ui.spec.ts`, `08-account-portal.spec.ts`.

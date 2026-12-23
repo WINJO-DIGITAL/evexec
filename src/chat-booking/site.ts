@@ -64,15 +64,47 @@ export async function getSession(): Promise<EvexecSession> {
   return null;
 }
 
-export async function loadSavedAddresses(): Promise<{ label: string; address: string }[]> {
+/** A trip the customer has booked before, ready to book again. */
+export type PastTrip = {
+  id: string; direction: 'to' | 'from'; trip: 'oneway' | 'return'; airport: string; address: string;
+  passengers: number | null; bags: number | null; stops: string[]; times?: number;
+};
+export type Customer = {
+  regular: PastTrip[]; trip: PastTrip | null; address: string | null;
+  addresses: { label: string; address: string }[]; name: string | null; phone: string | null; email: string | null;
+};
+
+/** What we already know about a signed-in customer, or null when nobody is signed in. */
+export async function loadCustomer(tripId?: string): Promise<Customer | null> {
   const s = await getSession();
-  if (!s) return [];
+  if (!s) return null;
+  const m = ((s.user && s.user.user_metadata) || {}) as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null);
+  let d: any = {};
   try {
-    const r = await fetch('/api/account/addresses', { headers: { Authorization: 'Bearer ' + s.access_token } });
-    if (!r.ok) return [];
-    const d = await r.json();
-    return Array.isArray(d.addresses) ? d.addresses.filter((a: any) => a && a.address) : [];
-  } catch { return []; }
+    const r = await fetch('/api/account/booking-prefill' + (tripId ? '?trip=' + encodeURIComponent(tripId) : ''), { headers: { Authorization: 'Bearer ' + s.access_token } });
+    if (r.ok) d = await r.json();
+  } catch { /* they can still type everything */ }
+  const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+  return {
+    regular: list(d.regular).filter((t) => t && t.airport && t.address),
+    trip: d.trip || null,
+    address: text(d.address),
+    addresses: list(d.addresses).filter((x) => x && x.address),
+    name: text(d.name) || text(m.full_name),
+    phone: text(d.phone) || text(m.phone),
+    email: (s.user && s.user.email) || null,
+  };
+}
+
+/** Saves an address to the customer's account, so it is filled in next time. */
+export async function saveAddress(label: string, address: string): Promise<boolean> {
+  const s = await getSession();
+  if (!s) return false;
+  try {
+    const r = await fetch('/api/account/addresses', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ label, address }) });
+    return r.ok;
+  } catch { return false; }
 }
 
 let placesPromise: Promise<any> | null = null;
@@ -135,7 +167,7 @@ export async function submitBooking(payload: Record<string, unknown>): Promise<S
   }
 }
 
-/** Prefill for "Book This Trip Again" (My Account): ?rebook=<booking id>. */
+/** "Book This Trip Again" (?rebook=<booking id>) when nobody is signed in on this browser. */
 export async function loadRebook(id: string, airports: Airport[]): Promise<Partial<Answers> | null> {
   try {
     const r = await fetch('/api/booking/get?id=' + encodeURIComponent(id));

@@ -6,8 +6,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Airport } from './config';
 import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_NUMBER } from './config';
 import type { Answers, Problems, Screen } from './logic';
-import { buildPayload, changeTrip, emptyAnswers, isComplete, missingFlightNumber, priceFor, problems, SCREENS } from './logic';
-import { getSession, loadPlaces, loadPricing, loadRebook, loadSavedAddresses, submitBooking } from './site';
+import { buildPayload, changeTrip, emptyAnswers, fromPast, fullAddress, isComplete, missingFlightNumber, priceFor, problems, sameAddress, SCREENS } from './logic';
+import type { Customer, PastTrip } from './site';
+import { loadCustomer, loadPlaces, loadPricing, loadRebook, saveAddress, submitBooking } from './site';
 import { gbp, recap, TripScreen, WhenScreen, WhereScreen } from './screens';
 import { IconBack } from './icons';
 
@@ -40,6 +41,11 @@ function track(name: string, params: Record<string, unknown>) {
   try { if (typeof (window as any).gtag === 'function') (window as any).gtag('event', name, params); } catch { /* ignore */ }
 }
 
+/** Contact details: what they typed, else what their account holds. */
+function contact(p: Answers, c: Customer | null) {
+  return { name: p.name || (c && c.name) || undefined, phone: p.phone || (c && c.phone) || undefined, email: p.email || (c && c.email) || undefined };
+}
+
 /** The first screen that still needs something, never past `limit`. */
 function firstOpen(a: Answers, limit: Screen): Screen {
   for (const s of SCREENS) if (s === limit || !isComplete(s, a)) return s;
@@ -57,7 +63,8 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
   const [errs, setErrs] = useState<Problems>({});
   const [airports, setAirports] = useState<Airport[]>(FALLBACK_AIRPORTS);
   const [extraStop, setExtraStop] = useState(FALLBACK_EXTRA_STOP);
-  const [saved, setSaved] = useState<{ label: string; address: string }[]>([]);
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [filled, setFilled] = useState(0);
   const [done, setDone] = useState<{ bookingId: string | null } | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -65,29 +72,42 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
   // Once every screen has been filled in, changing one goes straight back to "Check and book".
   const reviewed = useRef(start ? start.screen === 'confirm' : false);
   const doneRef = useRef(false);
+  const latest = useRef(a);
+  latest.current = a;
   doneRef.current = Boolean(done);
 
   useEffect(() => {
-    loadPricing().then(async (p) => {
-      setAirports(p.airports);
-      setExtraStop(p.extraStop);
+    const pricing = loadPricing();
+    pricing.then((p) => { setAirports(p.airports); setExtraStop(p.extraStop); });
+    // Fill in what we know about a signed-in customer. Anything they have
+    // already typed or chosen is left alone.
+    loadCustomer(rebookId).then(async (c) => {
+      if (c) setCustomer(c);
+      setA((p) => ({ ...p, ...contact(p, c) }));
       if (rebookId) {
-        const r = await loadRebook(rebookId, p.airports);
-        if (r) { setA({ ...emptyAnswers(), ...r }); setScreen(firstOpen({ ...emptyAnswers(), ...r }, 'when')); }
-      }
+        const past = c && c.trip;
+        const r = past ? null : await loadRebook(rebookId, (await pricing).airports);
+        if (past) again(past);
+        else if (r) { reviewed.current = true; setA((p) => ({ ...emptyAnswers(), ...contact(p, c), ...r })); setScreen('when'); }
+        else if (c && c.address) useAddress(c.address);
+      } else if (c && c.address) useAddress(c.address);
     });
-    loadSavedAddresses().then(setSaved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rebookId]);
 
-  // Fill in a signed-in customer's details (sign-in loads late, so look again on the last screen).
-  useEffect(() => {
-    getSession().then((s) => {
-      if (!s || !s.user) return;
-      const m = (s.user.user_metadata || {}) as Record<string, unknown>;
-      const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
-      setA((p) => ({ ...p, name: p.name || text(m.full_name), phone: p.phone || text(m.phone), email: p.email || s.user!.email }));
-    });
-  }, [screen === 'confirm']);
+  function useAddress(address: string) {
+    // Never while they have something in the box: it would interrupt their typing.
+    if ((latest.current.address || '').trim()) return;
+    setA((p) => ({ ...p, address }));
+    setFilled((n) => n + 1);
+  }
+  /** One tap on a trip they have made before: straight to the dates, then the last screen. */
+  function again(t: PastTrip) {
+    reviewed.current = true;
+    setA((p) => fromPast(p, t));
+    track('booking_again', { airport: t.airport, trip: t.trip });
+    go('when');
+  }
 
   useEffect(() => { if (!done) save({ a, screen }); }, [a, screen, done]);
   useEffect(() => { if (onChange) onChange(a, { airports, extraStop, done: Boolean(done) }); }, [a, airports, extraStop, done, onChange]);
@@ -142,15 +162,15 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
   }, [screen, done]);
   useEffect(() => { if (!done) track('booking_step', { step: screen, step_number: SCREENS.indexOf(screen) + 1 }); }, [screen, done]);
 
-  function restart() { clearSaved(); reviewed.current = false; setDone(null); setA({ ...emptyAnswers(), name: a.name, phone: a.phone, email: a.email }); go('trip'); }
+  function restart() { clearSaved(); reviewed.current = false; setDone(null); setA({ ...emptyAnswers(), name: a.name, phone: a.phone, email: a.email, address: (customer && customer.address) || undefined }); go('trip'); }
 
   const i = SCREENS.indexOf(screen);
   const price = priceFor(a, airports, extraStop);
-  const props = { a, set: change, errs, ctx: { airports, extraStop, saved }, next };
+  const props = { a, set: change, errs, ctx: { airports, extraStop, saved: customer ? customer.addresses : [], regular: customer ? customer.regular : [], onRegular: again, filled }, next };
 
   if (done) return (
     <div className="cb">
-      <div className="cb-body" ref={body}><Done a={a} bookingId={done.bookingId} headingRef={heading} onRestart={restart} /></div>
+      <div className="cb-body" ref={body}><Done a={a} bookingId={done.bookingId} customer={customer} headingRef={heading} onRestart={restart} /></div>
     </div>
   );
 
@@ -252,7 +272,7 @@ function Confirm({ a, set, errs, price, onEdit, onErrors, onBooked }: { a: Answe
   );
 }
 
-function Done({ a, bookingId, headingRef, onRestart }: { a: Answers; bookingId: string | null; headingRef: any; onRestart: () => void }) {
+function Done({ a, bookingId, customer, headingRef, onRestart }: { a: Answers; bookingId: string | null; customer: Customer | null; headingRef: any; onRestart: () => void }) {
   const first = (a.name || '').trim().split(' ')[0];
   const [ref, setRef] = useState<string | null>(null);
   useEffect(() => {
@@ -277,9 +297,33 @@ function Done({ a, bookingId, headingRef, onRestart }: { a: Answers; bookingId: 
           <a className="cb-opt cb-opt-link" href={wa(`Hi EV Exec, my flight number${about} is `)} target="_blank" rel="noopener">Send It on WhatsApp</a>
         </div>
       )}
+      {customer && !customer.addresses.some((s) => sameAddress(s.address, fullAddress(a))) && <SaveAddress address={fullAddress(a)} first={customer.addresses.length === 0} />}
       <a className="cb-btn cb-btn-wide cb-btn-big" href={bookingId ? `/booking?id=${encodeURIComponent(bookingId)}` : '/booking'}>View My Booking Status</a>
       <p className="cb-muted">Questions? <a href={wa(`Hi EV Exec, I have a question${about}.`)} target="_blank" rel="noopener">WhatsApp us</a> or call <a href={'tel:' + PHONE_TEL}>{PHONE_DISPLAY}</a>.</p>
       <button type="button" className="cb-link" onClick={onRestart}>Make another booking</button>
     </div>
+  );
+}
+
+/** Offered once, after booking, to a signed-in customer using an address we have not saved. */
+function SaveAddress({ address, first }: { address: string; first: boolean }) {
+  const [label, setLabel] = useState(first ? 'Home' : '');
+  const [state, setState] = useState<'ask' | 'busy' | 'saved' | 'failed'>('ask');
+  async function send(e: any) {
+    e.preventDefault();
+    if (state === 'busy' || !label.trim()) return;
+    setState('busy');
+    setState((await saveAddress(label.trim(), address)) ? 'saved' : 'failed');
+  }
+  if (state === 'saved') return <p className="cb-note" role="status">Saved. We'll offer it next time you book.</p>;
+  return (
+    <form className="cb-note cb-save" onSubmit={send}>
+      <p>Save <strong>{address}</strong> for next time?</p>
+      <div className="cb-save-row">
+        <input className="cb-input" aria-label="Name for this address" value={label} placeholder="e.g. Home" maxLength={30} autoComplete="off" onInput={(e: any) => setLabel(e.currentTarget.value)} />
+        <button type="submit" className="cb-opt" disabled={state === 'busy' || !label.trim()}>Save Address</button>
+      </div>
+      {state === 'failed' && <p className="cb-error" role="alert">That didn't save. You can add it in My Account.</p>}
+    </form>
   );
 }

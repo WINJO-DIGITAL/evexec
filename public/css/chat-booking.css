@@ -119,3 +119,16 @@ section.cb-group{display:flex;flex-direction:column;gap:14px}
 @media (prefers-reduced-motion:reduce){.cb-body{animation:none}.cb-spin{animation-duration:2s}}
 @media (min-width:960px){.cb-head{padding:22px 24px 0}.cb-title{font-size:28px}.cb-progress{padding:14px 24px 0}.cb-body{padding:22px 24px 24px}.cb-foot{padding:14px 24px}}
 @media (max-width:380px){.cb-opt-icon{display:none}.cb-opt{padding:10px 12px;font-size:15px}.cb-num{padding:8px 0}.cb-nums{gap:6px}}
+/* returning customers: their regular trips, and saving an address */
+.cb-regular{display:flex;flex-direction:column;gap:10px}
+.cb-regular .cb-label{margin:0}
+.cb-again{justify-content:space-between;gap:12px;min-height:62px;padding:10px 14px;text-align:left}
+.cb-again .cb-opt-text{min-width:0}
+.cb-again .cb-opt-label{overflow-wrap:anywhere}
+.cb-again strong{color:var(--cb-gold);font-size:18px;font-weight:700;flex-shrink:0}
+.cb-or{display:flex;align-items:center;gap:12px;margin:6px 0 0!important;font-size:14px;color:rgba(255,255,255,.6)}
+.cb-or::before,.cb-or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.cb-save strong{overflow-wrap:anywhere}
+.cb-save-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:12px}
+.cb-save-row .cb-opt{min-height:52px;justify-content:center}
+.cb .cb-chip.cb-selected{border-color:var(--cb-gold);background:rgba(213,165,56,.12)}

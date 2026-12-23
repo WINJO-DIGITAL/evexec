@@ -373,5 +373,92 @@ test('"Book This Trip Again" fills in the trip and starts at the dates', async (
   await field(page, 'Flight date').fill(day(20).iso);
   await field(page, 'Flight departs').fill('12:00');
   await tap(page, 'Continue');
-  await expect(field(page, 'Pickup address')).toHaveValue('1 High St, Blackpool');
+  // Everything else is known, so it goes straight to the last screen.
+  await expect(title(page)).toHaveText('Check and book');
+  await expect(form(page)).toContainText('1 High St, Blackpool');
+});
+
+// ── Signed-in, returning customers ───────────────────────────────────────────
+
+const PAST = { id: 'b1', direction: 'to', trip: 'return', airport: 'Manchester Airport', address: '1 Example Road, Blackpool FY1 1AA', passengers: 2, bags: 1, stops: [], times: 3 };
+const HOME = { label: 'Home', address: '1 Example Road, Blackpool FY1 1AA' };
+let savedBody: any = null;
+async function signedIn(page: Page, prefill: Record<string, unknown> = {}, path = '/book') {
+  savedBody = null;
+  await page.addInitScript(() => localStorage.setItem('sb-test-auth-token', '{}'));
+  await page.route('**/api/config*', (r) => r.fulfill({ json: { ...CONFIG, supabaseUrl: 'https://x.test', supabaseAnon: 'a' } }));
+  await page.route(/cdn\.jsdelivr\.net/, (r) => r.fulfill({ contentType: 'text/javascript', body: "window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'t',user:{email:'jo@example.test',user_metadata:{}}}}})}})}" }));
+  await page.route('**/api/account/booking-prefill*', (r) => r.fulfill({ json: { regular: [PAST], trip: null, address: HOME.address, addresses: [HOME], name: 'Jo Customer', phone: '07700 900123', ...prefill } }));
+  await page.route('**/api/account/addresses', (r) => { savedBody = JSON.parse(r.request().postData() || '{}'); return r.fulfill({ json: { address: {} } }); });
+  await page.goto(path);
+}
+
+test('a returning customer books a regular trip with one tap and the dates', async ({ page }) => {
+  await signedIn(page);
+  const again = form(page).getByRole('region', { name: 'Book again' }).getByRole('button');
+  await expect(again).toContainText('Home to Manchester');
+  await expect(again).toContainText('Return, 2 passengers');
+  await expect(again).toContainText('£170');
+  await again.click();
+  await expect(title(page)).toHaveText('When do you travel?');
+  await field(page, 'Flight date').first().fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  await field(page, 'Flight date').last().fill(day(27).iso);
+  await field(page, 'Landing time').fill('15:00');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Check and book');
+  await expect(field(page, 'Full name')).toHaveValue('Jo Customer');
+  await expect(field(page, 'Mobile number')).toHaveValue('07700 900123');
+  await expect(field(page, /Email/)).toHaveValue('jo@example.test');
+  await form(page).getByRole('checkbox').check();
+  await page.locator('#cbSubmit').click();
+  await expect(title(page)).toHaveText('Booking request received');
+  expect(lastBody).toMatchObject({ journey_type: 'To Airport', pickup_location: PAST.address, airport: 'Manchester Airport', return_journey: true, passengers: 2, luggage: '1 piece', customer_name: 'Jo Customer', travel_date: day(20).iso, travel_time: '03:30', return_date: day(27).iso });
+  await expect(form(page).getByRole('button', { name: 'Save Address' })).toHaveCount(0);
+});
+
+test('a new trip has the home address filled in, and it can be changed', async ({ page }) => {
+  await signedIn(page, { addresses: [HOME, { label: 'Work', address: '5 Office Park, Preston PR1 1AA' }] });
+  await tap(page, 'To the airport');
+  await tap(page, /^Liverpool/);
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('12:00');
+  await tap(page, 'Continue');
+  await expect(field(page, 'Pickup address')).toHaveValue(HOME.address);
+  await expect(form(page).getByRole('button', { name: 'Home', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await tap(page, 'Work');
+  await expect(field(page, 'Pickup address')).toHaveValue('5 Office Park, Preston PR1 1AA');
+});
+
+test('a new address can be saved after booking; what was typed is never overwritten', async ({ page }) => {
+  await signedIn(page, { regular: [], address: null, addresses: [] });
+  await expect(form(page).getByRole('region', { name: 'Book again' })).toHaveCount(0);
+  await toConfirm(page);
+  await form(page).getByRole('checkbox').check();
+  await page.locator('#cbSubmit').click();
+  await expect(field(page, 'Name for this address')).toHaveValue('Home');
+  await tap(page, 'Save Address');
+  await expect(form(page)).toContainText("Saved. We'll offer it next time you book.");
+  expect(savedBody).toEqual({ label: 'Home', address: '1 Promenade, Blackpool FY1 1AA' });
+});
+
+test('"Book Again" in My Account keeps the extra stops, and asks only for what is missing', async ({ page }) => {
+  await signedIn(page, { trip: { ...PAST, trip: 'oneway', passengers: null, stops: ['4 High St, Blackpool'] } }, '/book?rebook=b1');
+  await expect(title(page)).toHaveText('When do you travel?');
+  await field(page, 'Flight date').fill(day(20).iso);
+  await field(page, 'Flight departs').fill('07:00');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Where and who?');
+  await expect(field(page, 'Extra stop 1 address')).toHaveValue('4 High St, Blackpool');
+  await num(page, 'Passengers', '3');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Check and book');
+});
+
+test('if the account details cannot be loaded, booking works as normal', async ({ page }) => {
+  await signedIn(page);
+  await page.unroute('**/api/account/booking-prefill*');
+  await page.route('**/api/account/booking-prefill*', (r) => r.fulfill({ status: 500, json: {} }));
+  await page.reload();
+  await toConfirm(page);
 });

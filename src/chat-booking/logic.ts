@@ -119,6 +119,27 @@ export function changeTrip(a: Answers, patch: Partial<Pick<Answers, 'direction' 
   return r;
 }
 
+/** A trip booked before, ready to go again: everything but the dates. */
+export function fromPast(a: Answers, t: { direction: 'to' | 'from'; trip: 'oneway' | 'return'; airport: string; address: string; passengers?: number | null; bags?: number | null; stops?: string[] }): Answers {
+  return {
+    ...emptyAnswers(), name: a.name, phone: a.phone, email: a.email,
+    direction: t.direction, trip: t.trip, airport: t.airport, address: t.address,
+    passengers: t.passengers || undefined, bags: t.bags == null ? undefined : t.bags, stops: t.stops || [],
+  };
+}
+
+/** The same address written slightly differently (capitals, commas, "UK") counts as the same. */
+export const sameAddress = (x?: string, y?: string): boolean => {
+  const k = (s?: string) => (s || '').toLowerCase().replace(/,?\s*(united kingdom|uk|england)\s*$/, '').replace(/[^a-z0-9]/g, '');
+  return Boolean(k(x)) && k(x) === k(y);
+};
+
+/** First line of an address: "3 Knotts Wood Close, Blackpool" gives "3 Knotts Wood Close". */
+export function shortAddress(s: string): string {
+  const p = s.split(',').map((x) => x.trim());
+  return /^\d+[a-z]?$/i.test(p[0]) && p[1] ? `${p[0]} ${p[1]}` : p[0];
+}
+
 /** Fixed price for the journey, or null when the price is on request. */
 export function priceFor(a: Pick<Answers, 'airport' | 'trip'> & { stops?: string[] }, airports: Airport[], extraStop: number): number | null {
   const ap = airports.find((x) => x.name === a.airport);

@@ -35,7 +35,7 @@ async function open(page: Page, hash = '', o: Opts = {}) {
     const p = new URL(r.request().url()).pathname; calls.push(p);
     if (p === '/api/config') return r.fulfill({ json: { supabaseUrl: 'https://x.test', supabaseAnon: 'a' } });
     if (p.endsWith('/profile')) return r.fulfill({ json: { profile: { id: 'u1', full_name: 'Jo Customer', phone: '07000000001' } } });
-    if (p.endsWith('/journeys')) return o.fail ? r.fulfill({ status: 500, json: { error: 'x' } }) : r.fulfill({ json: { journeys: o.trips || TRIPS } });
+    if (p.endsWith('/journeys')) return o.fail ? r.fulfill({ status: 500, json: { error: 'x' } }) : r.fulfill({ json: { journeys: o.trips || TRIPS, regular: o.trips ? [] : [{ id: 't-old', direction: 'to', trip: 'oneway', airport: 'Liverpool Airport', address: '1 Example Road, Blackpool, FY1 1AA', passengers: 2, bags: 2, stops: [], times: 1 }] } });
     if (p.endsWith('/addresses')) return r.fulfill({ json: { addresses: [{ id: 'a1', label: 'Home', address: '1 Example Road, Blackpool FY1 1AA' }] } });
     if (p.endsWith('/invoices')) return r.fulfill({ json: { invoices: [{ id: 'inv-1', number: 'INV-0001', issueDate: '2026-06-01', status: 'Paid', total: 95, route: 'Blackpool → Liverpool Airport' }] } });
     if (p.endsWith('/claim-booking')) { const b = JSON.parse(r.request().postData() || '{}'); claims.push(b); return b.phone ? r.fulfill({ json: { ok: true } }) : r.fulfill({ status: 403, json: { error: 'phone_required', message: 'Enter the phone number used when booking, so we know it\'s yours.' } }); }
@@ -56,7 +56,9 @@ test('home leads with the soonest trip, what is owed, the driver and the actions
     await expect(card.locator('.fact').filter({ has: page.locator('small', { hasText: new RegExp(`^${label}$`) }) })).toContainText(value);
   await expect(card.locator('.pay')).toContainText(/To pay\s*Both trips, there and back\s*£170\.00/);
   await expect(card.getByRole('link', { name: 'Choose Card or Cash' })).toHaveAttribute('href', '/booking?id=t-next');
-  await expect(view(page).getByRole('link', { name: 'Repeat Last Trip' })).toHaveAttribute('href', '/book?rebook=t-old');
+  const again = view(page).getByRole('link', { name: /Home to Liverpool/ });
+  await expect(again).toHaveAttribute('href', '/book?rebook=t-old');
+  await expect(again).toContainText('One way · 2 passengers');
   expect(calls.filter((c) => c.endsWith('/journeys'))).toHaveLength(1);
 });
 

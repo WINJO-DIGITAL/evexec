@@ -6,7 +6,8 @@ import type { Airport } from './config';
 import { MAX_BAGS, MAX_PASSENGERS, MAX_STOPS, OTHER_AIRPORT, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL, SHORT_NOTICE_MINS } from './config';
 import { fmtWhen, ukNow, ukNowPlus } from './dates';
 import type { Answers, Leg, Problems, Screen } from './logic';
-import { changeTrip, fullAddress, isDirect, legKind, legWhen, leadFor, needsHouse, pickupWarning, priceFor, suggestion } from './logic';
+import { changeTrip, fullAddress, isDirect, legKind, legWhen, leadFor, needsHouse, pickupWarning, priceFor, sameAddress, shortAddress, suggestion } from './logic';
+import type { PastTrip } from './site';
 import { AddressInput } from './AddressInput';
 import { IconArrive, IconClose, IconDepart } from './icons';
 
@@ -14,6 +15,11 @@ export type Ctx = {
   airports: Airport[];
   extraStop: number;
   saved: { label: string; address: string }[];
+  /** A signed-in customer's own trips, most booked first. */
+  regular: PastTrip[];
+  onRegular: (t: PastTrip) => void;
+  /** Goes up when the address is filled in for the customer, so the box starts again from it. */
+  filled: number;
 };
 
 export type ScreenProps = {
@@ -63,6 +69,33 @@ function Pick({ label, sub, selected, onClick, icon, className = '' }: { label: 
 
 // ── 1. Trip ──────────────────────────────────────────────────────────────────
 
+/** "Home" when they saved it under a name, otherwise the first line of the address. */
+function placeName(address: string, saved: Ctx['saved']): string {
+  const s = saved.find((x) => sameAddress(x.address, address));
+  return s ? s.label : shortAddress(address);
+}
+
+function RegularTrips({ ctx }: { ctx: Ctx }) {
+  return (
+    <section className="cb-regular" aria-label="Book again">
+      <p className="cb-label">Book again <span>just add your dates</span></p>
+      {ctx.regular.map((t) => {
+        const place = placeName(t.address, ctx.saved);
+        const [from, to] = t.direction === 'to' ? [place, shortAirport(t.airport)] : [shortAirport(t.airport), place];
+        const price = priceFor(t, ctx.airports, ctx.extraStop);
+        const bits = [t.trip === 'return' ? 'Return' : 'One way', t.passengers ? `${t.passengers} passenger${t.passengers === 1 ? '' : 's'}` : '', t.stops.length ? `${t.stops.length} extra stop${t.stops.length === 1 ? '' : 's'}` : ''];
+        return (
+          <button type="button" className="cb-opt cb-again" key={t.id} onClick={() => ctx.onRegular(t)}>
+            <span className="cb-opt-text"><span className="cb-opt-label">{from} to {to}</span><span className="cb-opt-sub">{bits.filter(Boolean).join(', ')}</span></span>
+            {price != null && <strong>{gbp(price)}</strong>}
+          </button>
+        );
+      })}
+      <p className="cb-or"><span>or book a new trip</span></p>
+    </section>
+  );
+}
+
 export function TripScreen({ a, set, errs, ctx, next }: ScreenProps) {
   const listed = ctx.airports.filter((x) => x.name !== OTHER_AIRPORT);
   const isOther = Boolean(a.airport) && !listed.some((x) => x.name === a.airport);
@@ -77,6 +110,7 @@ export function TripScreen({ a, set, errs, ctx, next }: ScreenProps) {
 
   return (
     <>
+      {ctx.regular.length > 0 && <RegularTrips ctx={ctx} />}
       <div className="cb-group" role="group" aria-label="Direction">
         <div className="cb-grid cb-grid-2">
           <Pick icon={<IconDepart />} label="To the airport" selected={a.direction === 'to'} onClick={() => set(changeTrip(a, { direction: 'to' }))} />
@@ -259,10 +293,10 @@ export function WhereScreen({ a, set, errs, ctx }: ScreenProps) {
         <p className="cb-label" id="cb-address-label">{label}</p>
         {ctx.saved.length > 0 && (
           <div className="cb-chips" role="group" aria-label="Saved addresses">
-            {ctx.saved.map((s) => <button type="button" key={s.label + s.address} className="cb-chip" onClick={() => { set({ ...a, address: s.address, house: undefined }); setBoxKey(boxKey + 1); }}>{s.label}</button>)}
+            {ctx.saved.map((s) => <button type="button" key={s.label + s.address} className={'cb-chip' + (sameAddress(s.address, a.address) ? ' cb-selected' : '')} aria-pressed={sameAddress(s.address, a.address)} onClick={() => { set({ ...a, address: s.address, house: undefined }); setBoxKey(boxKey + 1); }}>{s.label}</button>)}
           </div>
         )}
-        <AddressInput key={boxKey} value={a.address || ''} label={label} placeholder="Start typing your address" onChange={(v) => set({ ...a, address: v })} />
+        <AddressInput key={boxKey + '/' + ctx.filled} value={a.address || ''} label={label} placeholder="Start typing your address" onChange={(v) => set({ ...a, address: v })} />
         <Err id="address" errs={errs} />
         {needsHouse(a.address) && (
           <div className="cb-mt">

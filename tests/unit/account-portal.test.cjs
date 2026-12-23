@@ -134,3 +134,26 @@ test('no page mentions the removed points scheme', () => {
     assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /privilege.?points?|loyalty points/i, f);
   }
 });
+
+test('the booking form gets this customer\'s regular trips, address and contact details, and only their own trip', async () => {
+  const before = global.fetch;
+  bookings = [make(), make({ travel_date: '2026-01-10', status: 'Completed' }), make({ tenant_id: '00000000-0000-0000-0000-000000000099', airport: 'Leeds Bradford Airport' }),
+    make({ user_id: 'aaaaaaaa-0000-4000-8000-00000000beef', customer_email: 'other@example.test', airport: 'Newcastle Airport' })];
+  global.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    if (u.includes('/rest/v1/saved_addresses')) return reply([{ id: 'x', label: 'Home', address: '9 Home Street, Blackpool' }]);
+    if (u.includes('/rest/v1/profiles')) return reply([{ full_name: 'Jo Customer', phone: '07000000001' }]);
+    return before(url, opts);
+  };
+  try {
+    const r = await call('/api/account/booking-prefill?trip=' + bookings[0].id);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.address, '9 Home Street, Blackpool');
+    assert.equal(r.body.name, 'Jo Customer');
+    assert.equal(r.body.phone, '07000000001');
+    assert.deepEqual(r.body.regular.map((t) => [t.airport, t.times]), [['Manchester Airport', 2]]);
+    assert.equal(r.body.trip.address, '1 Test Street, Blackpool');
+    assert.equal((await call('/api/account/booking-prefill?trip=' + bookings[3].id)).body.trip, null, 'not theirs');
+    assert.deepEqual((await call('/api/account/journeys')).body.regular.map((t) => t.airport), ['Manchester Airport']);
+  } finally { global.fetch = before; }
+});

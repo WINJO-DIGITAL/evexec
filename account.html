@@ -376,7 +376,7 @@ let stripe = null;
 if (cfg.stripePublishableKey && window.Stripe) stripe = Stripe(cfg.stripePublishableKey);
 
 // ── state ────────────────────────────────────────────────────────────────
-let session = null, profile = null, journeys = [], addresses = [], paymentMethods = [], defaultPmId = null;
+let session = null, profile = null, journeys = [], regular = [], addresses = [], paymentMethods = [], defaultPmId = null;
 let route = 'home'; // home | trips | account | account/profile | account/payments | account/notifications | account/security | account/addresses
 let tripFilter = null, tripQuery = '', loadFailed = false, choosingPassword = recovering;
 let invoicesList = null, invoiceQuery = '', invoiceBack = 'account/invoices';
@@ -524,7 +524,7 @@ async function loadAll() {
     api('/api/account/addresses')
   ]);
   if (pr.status === 'fulfilled') profile = pr.value.profile;
-  if (jr.status === 'fulfilled') journeys = jr.value.journeys || [];
+  if (jr.status === 'fulfilled') { journeys = jr.value.journeys || []; regular = jr.value.regular || []; }
   if (ar.status === 'fulfilled') addresses = ar.value.addresses || [];
   loadFailed = jr.status === 'rejected';
   if (pr.status === 'rejected' || ar.status === 'rejected') toast('Some of your account could not be loaded. Please refresh the page.', 'error');
@@ -640,13 +640,11 @@ const failedBox = `<div class="card empty"><h2 style="font-size:17px;margin:0 0 
 // ── VIEW: home ───────────────────────────────────────────────────────────
 function viewHome() {
   const up = upcomingTrips(), next = up[0], later = up.slice(1, 4);
-  const past = pastTrips();
   const name = profile?.full_name || session.user.user_metadata?.full_name || '';
   const first = name.trim().split(/\s+/)[0];
   const avatar = profile?.avatar_url
     ? `<img class="avatar-img av-sm" src="${esc(profile.avatar_url)}" alt="">`
     : `<span class="avatar-img av-sm">${esc(initials(name || session.user.email))}</span>`;
-  const last = past.find(j => !j.return_leg && j.customer_status === 'Trip Completed') || past.find(j => !j.return_leg);
 
   const nextCard = loadFailed ? failedBox : next ? `
     <div class="card">
@@ -673,12 +671,13 @@ function viewHome() {
     <div class="cols">
       <div>
         ${nextCard}
+        ${bookAgain()}
         ${later.length ? `<div class="sec"><h2>Coming Up</h2>${up.length > 4 ? '<button class="link" data-go="trips">See All</button>' : ''}</div><div class="row-group">${later.map(tripRow).join('')}</div>` : ''}
       </div>
       <div>
         <div class="sec"><h2>Quick Actions</h2></div>
         <div class="quick">
-          ${last ? `<a class="q" href="/book?rebook=${esc(last.id)}">${icon('again')}Repeat Last Trip</a>` : `<a class="q" href="/book">${icon('plus')}Book a Transfer</a>`}
+          <a class="q" href="/book">${icon('plus')}${regular.length ? 'Book a New Trip' : 'Book a Transfer'}</a>
           <button class="q" data-go="account/addresses">${icon('pin')}Saved Addresses</button>
           <a class="q" href="/faq">${icon('doc')}Common Questions</a>
           <a class="q" href="tel:${HELP.tel}">${icon('phone')}Call Us</a>
@@ -686,6 +685,20 @@ function viewHome() {
         <div style="margin-top:20px">${addBooking()}</div>
       </div>
     </div>`;
+}
+
+// The trips they book most, worked out by the server: one tap fills in
+// everything but the dates.
+function bookAgain() {
+  if (!regular.length) return '';
+  const key = a => String(a || '').toLowerCase().replace(/,?\s*(united kingdom|uk|england)\s*$/, '').replace(/[^a-z0-9]/g, '');
+  return `<div class="sec"><h2>Book Again</h2></div><div class="row-group">${regular.map(t => {
+    const known = addresses.find(a => key(a.address) === key(t.address));
+    const place = known ? known.label : shortPlace(t.address), airport = t.airport.replace(/ Airport$/, '');
+    const detail = [t.trip === 'return' ? 'Return' : 'One way', t.passengers ? `${t.passengers} passenger${t.passengers === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+    return `<a class="row" href="/book?rebook=${esc(t.id)}"><div class="row-ico plain">${icon('again')}</div>
+      <div class="row-body"><div class="row-title">${esc(t.direction === 'to' ? `${place} to ${airport}` : `${airport} to ${place}`)}</div><p class="row-sub">${esc(detail)}</p></div>${CHEV}</a>`;
+  }).join('')}</div>`;
 }
 
 // Bring in a booking made by phone or WhatsApp.
@@ -1090,7 +1103,7 @@ function viewAddresses() {
     : `<div class="empty" style="padding:24px"><p class="muted">No saved addresses yet.</p></div>`;
 
   return `
-    <p class="note" style="margin:0 0 14px">Saved addresses appear as one-tap choices when you book.</p>
+    <p class="note" style="margin:0 0 14px">The address you call Home is filled in for you when you book. The others are one tap away.</p>
     ${list}
     <form class="card" id="addrForm" style="margin-top:14px">
       <div class="mini" style="margin-bottom:12px">Add an Address</div>
@@ -1342,7 +1355,7 @@ sb.auth.onAuthStateChange((event, s) => {
   // Outside this callback: the library holds its lock until it returns.
   setTimeout(() => {
     if (!s) {
-      if (loadedFor) { profile = null; journeys = []; addresses = []; paymentMethods = []; invoicesList = null; tripFilter = null; tripQuery = ''; invoiceQuery = ''; $('view').innerHTML = ''; Object.keys(invoiceCache).forEach(k => delete invoiceCache[k]); history.replaceState(null, '', location.pathname); $('headInner').className = 'head-inner'; $('headInner').querySelector('.head-sub')?.remove(); }
+      if (loadedFor) { profile = null; journeys = []; regular = []; addresses = []; paymentMethods = []; invoicesList = null; tripFilter = null; tripQuery = ''; invoiceQuery = ''; $('view').innerHTML = ''; Object.keys(invoiceCache).forEach(k => delete invoiceCache[k]); history.replaceState(null, '', location.pathname); $('headInner').className = 'head-inner'; $('headInner').querySelector('.head-sub')?.remove(); }
       loadedFor = null;
       showGate();
       if (/error_description|error_code/.test(arrivedFrom)) { $('forgotBtn').click(); msg($('rpMsg'), 'That link has expired or was already used. Enter your email for a new one.'); }

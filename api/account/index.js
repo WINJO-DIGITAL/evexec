@@ -10,6 +10,7 @@ const { generateToken } = require('../../lib/token');
 const { refreshBrands } = require('../../lib/brand');
 const { refreshPricing } = require('../../lib/pricing');
 const policy = require('../../lib/cancellation');
+const { regularTrips, usualAddress, asTrip } = require('../../lib/regularTrips');
 
 const SUPABASE_URL = () => process.env.SUPABASE_URL || 'https://yoltkmhtxwluqxxpewbl.supabase.co';
 const SERVICE_KEY  = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -328,7 +329,7 @@ async function handleJourneys(req, res, user, token) {
         invoice: found ? { id: found.inv.id, number: found.inv.invoice_number, status: invoiceStatus(found.inv, found.booking), coversReturn: Boolean(found.viaReturnLeg) } : null };
     });
     res.statusCode = 200;
-    res.end(JSON.stringify({ journeys }));
+    res.end(JSON.stringify({ journeys, regular: regularTrips(onThisSite(owned)) }));
   } catch (err) {
     res.statusCode = 500;
     res.end(JSON.stringify({ error: err.message }));
@@ -777,6 +778,50 @@ async function handleReceipt(req, res, user) {
   }
 }
 
+// ── GET /api/account/booking-prefill ───────────────────────────────────────
+// What the booking form (/book) fills in for a signed-in customer: regular
+// trips, usual address, saved addresses and contact details. ?trip=<booking id>
+// also returns that trip of theirs ("Book This Trip Again").
+
+// /book is EV Exec's own form, so only trips booked with EV Exec are offered.
+const SITE_TENANT = process.env.TENANT_ID || '00000000-0000-0000-0000-000000000001';
+function onThisSite(bookings) { return bookings.filter(b => !b.tenant_id || b.tenant_id === SITE_TENANT); }
+
+async function handleBookingPrefill(req, res, user) {
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    return res.end(JSON.stringify({ error: 'Method not allowed' }));
+  }
+  const get = async (path) => {
+    try {
+      const r = await fetch(`${SUPABASE_URL()}/rest/v1/${path}`, { headers: headers() });
+      return r.ok ? await r.json() : [];
+    } catch (_) { return []; }
+  };
+  try {
+    const [owned, addresses, profiles] = await Promise.all([
+      fetchOwnedBookings(user),
+      get(`saved_addresses?user_id=eq.${user.id}&select=id,label,address&order=created_at.asc`),
+      get(`profiles?id=eq.${user.id}&select=full_name,phone&limit=1`)
+    ]);
+    const trips = onThisSite(owned);
+    const id = new URL(req.url, 'http://x').searchParams.get('trip');
+    const asked = id && trips.find(b => b.id === id && !isReturnLeg(b));
+    const p = profiles[0] || {};
+    return res.end(JSON.stringify({
+      regular: regularTrips(trips),
+      trip: asked ? asTrip(asked) : null,
+      address: usualAddress(addresses, trips),
+      addresses,
+      name: p.full_name || null,
+      phone: p.phone || null
+    }));
+  } catch (err) {
+    res.statusCode = 500;
+    return res.end(JSON.stringify({ error: 'Could not load your details' }));
+  }
+}
+
 // ── Router ─────────────────────────────────────────────────────────────────
 
 module.exports = async function handler(req, res) {
@@ -792,6 +837,7 @@ module.exports = async function handler(req, res) {
   if (path.endsWith('/profile'))                    return handleProfile(req, res, user);
   const token = (req.headers['authorization'] || '').replace(/^Bearer /, '');
   if (path.endsWith('/journeys'))                   return handleJourneys(req, res, user, token);
+  if (path.endsWith('/booking-prefill'))            return handleBookingPrefill(req, res, user);
   if (path.endsWith('/invoices'))                   return handleInvoices(req, res, user, token);
   if (path.endsWith('/invoice'))                    return handleInvoice(req, res, user);
   if (path.endsWith('/addresses'))                  return handleAddresses(req, res, user);
