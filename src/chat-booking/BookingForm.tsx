@@ -1,25 +1,28 @@
-// The booking form: four short screens (trip, when, where, confirm) with the
+// The booking form: four short screens (trip, when, where, confirm), or five
+// when there is a choice of vehicle, with the
 // fixed price in view from the first. This file moves between the screens,
 // keeps progress and sends the booking; the screens are in screens.tsx.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Airport } from './config';
+import type { VehicleClass } from './config';
 import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_NUMBER } from './config';
-import type { Answers, Problems, Screen } from './logic';
-import { buildPayload, changeTrip, emptyAnswers, fromPast, fullAddress, isComplete, missingFlightNumber, priceFor, problems, sameAddress, SCREENS } from './logic';
+import type { Answers, Offer, Problems, Screen } from './logic';
+import { buildPayload, changeTrip, emptyAnswers, fromPast, fullAddress, headline, isComplete, missingFlightNumber, problems, sameAddress, SCREENS, screensFor } from './logic';
 import type { Customer, PastTrip } from './site';
 import { loadCustomer, loadPlaces, loadPricing, loadRebook, saveAddress, submitBooking } from './site';
-import { gbp, recap, TripScreen, WhenScreen, WhereScreen } from './screens';
+import { gbp, recap, TripScreen, VehicleScreen, WhenScreen, WhereScreen } from './screens';
 import { IconBack } from './icons';
 
 type Props = {
   preselectAirport?: string;
   rebookId?: string;
+  /** From a Standard or EV Executive link: that vehicle starts chosen. */
+  preselectVehicle?: VehicleClass;
   /** Told about every change, for the "Your journey" card. */
-  onChange?: (a: Answers, info: { airports: Airport[]; extraStop: number; done: boolean }) => void;
+  onChange?: (a: Answers, info: Offer & { done: boolean }) => void;
 };
 
-const TITLES: Record<Screen, string> = { trip: 'Where are you going?', when: 'When do you travel?', where: 'Where and who?', confirm: 'Check and book' };
+const TITLES: Record<Screen, string> = { trip: 'Where are you going?', when: 'When do you travel?', where: 'Where and who?', vehicle: 'Choose your vehicle', confirm: 'Check and book' };
 
 // Progress is kept for this browser tab, so a refresh, the back button or a
 // phone call does not lose a half-finished booking. Cleared once it is sent.
@@ -47,22 +50,27 @@ function contact(p: Answers, c: Customer | null) {
 }
 
 /** The first screen that still needs something, never past `limit`. */
-function firstOpen(a: Answers, limit: Screen): Screen {
-  for (const s of SCREENS) if (s === limit || !isComplete(s, a)) return s;
+function firstOpen(a: Answers, limit: Screen, offer?: Offer): Screen {
+  for (const s of screensFor(offer ? offer.standard : null)) if (s === limit || !isComplete(s, a, undefined, offer)) return s;
   return limit;
 }
 
-export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
+export function BookingForm({ preselectAirport, rebookId, preselectVehicle, onChange }: Props) {
   const [start] = useState<Saved | null>(() => {
     const s = rebookId ? null : loadSaved();
     // Arriving from another airport's page: keep what they had typed, change the airport.
     return s && preselectAirport ? { a: changeTrip(s.a, { airport: preselectAirport }), screen: 'trip' } : s;
   });
-  const [a, setA] = useState<Answers>(() => (start ? start.a : { ...emptyAnswers(), airport: preselectAirport }));
-  const [screen, setScreen] = useState<Screen>(() => (start ? firstOpen(start.a, start.screen) : 'trip'));
+  const [a, setA] = useState<Answers>(() => {
+    const from = start ? start.a : { ...emptyAnswers(), airport: preselectAirport };
+    return preselectVehicle ? { ...from, vehicle: preselectVehicle } : from;
+  });
+  const [at, setScreen] = useState<Screen>(() => (start ? firstOpen(start.a, start.screen) : 'trip'));
   const [errs, setErrs] = useState<Problems>({});
-  const [airports, setAirports] = useState<Airport[]>(FALLBACK_AIRPORTS);
-  const [extraStop, setExtraStop] = useState(FALLBACK_EXTRA_STOP);
+  const [offer, setOffer] = useState<Offer>({ airports: FALLBACK_AIRPORTS, extraStop: FALLBACK_EXTRA_STOP, standard: null });
+  const screens = screensFor(offer.standard);
+  // Coming back to the vehicle screen before the prices have loaded (or once there is no choice any more).
+  const screen: Screen = screens.includes(at) ? at : 'where';
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [filled, setFilled] = useState(0);
   const [done, setDone] = useState<{ bookingId: string | null } | null>(null);
@@ -78,7 +86,7 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
 
   useEffect(() => {
     const pricing = loadPricing();
-    pricing.then((p) => { setAirports(p.airports); setExtraStop(p.extraStop); });
+    pricing.then(setOffer);
     // Fill in what we know about a signed-in customer. Anything they have
     // already typed or chosen is left alone.
     loadCustomer(rebookId).then(async (c) => {
@@ -110,7 +118,7 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
   }
 
   useEffect(() => { if (!done) save({ a, screen }); }, [a, screen, done]);
-  useEffect(() => { if (onChange) onChange(a, { airports, extraStop, done: Boolean(done) }); }, [a, airports, extraStop, done, onChange]);
+  useEffect(() => { if (onChange) onChange(a, { ...offer, done: Boolean(done) }); }, [a, offer, done, onChange]);
 
   // The phone's own back button goes back a screen, not off the page.
   useEffect(() => {
@@ -136,13 +144,13 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
     if (history.state && history.state.depth > 0) { history.back(); return; }
     moved.current = true;
     setErrs({});
-    setScreen(SCREENS[Math.max(0, SCREENS.indexOf(screen) - 1)]);
+    setScreen(screens[Math.max(0, screens.indexOf(screen) - 1)]);
   }
   function next(from: Answers = a) {
-    const p = problems(screen, from);
+    const p = problems(screen, from, undefined, offer);
     if (Object.keys(p).length) { showErrors(p); return; }
     if (screen === 'when') loadPlaces();
-    go(reviewed.current ? firstOpen(from, 'confirm') : SCREENS[SCREENS.indexOf(screen) + 1]);
+    go(reviewed.current ? firstOpen(from, 'confirm', offer) : screens[screens.indexOf(screen) + 1]);
   }
   function showErrors(p: Problems) {
     setErrs(p);
@@ -151,7 +159,7 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
   function change(n: Answers) {
     setA(n);
     // Clear messages for what has just been put right; never add new ones while typing.
-    if (Object.keys(errs).length) { const now = problems(screen, n); setErrs(Object.fromEntries(Object.entries(errs).filter(([k]) => now[k]))); }
+    if (Object.keys(errs).length) { const now = problems(screen, n, undefined, offer); setErrs(Object.fromEntries(Object.entries(errs).filter(([k]) => now[k]))); }
   }
 
   // A new screen starts at the top, with the heading announced to screen readers.
@@ -160,13 +168,13 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
     if (body.current) body.current.scrollTop = 0;
     if (heading.current) heading.current.focus({ preventScroll: true });
   }, [screen, done]);
-  useEffect(() => { if (!done) track('booking_step', { step: screen, step_number: SCREENS.indexOf(screen) + 1 }); }, [screen, done]);
+  useEffect(() => { if (!done) track('booking_step', { step: screen, step_number: screens.indexOf(screen) + 1 }); }, [screen, done]);
 
   function restart() { clearSaved(); reviewed.current = false; setDone(null); setA({ ...emptyAnswers(), name: a.name, phone: a.phone, email: a.email, address: (customer && customer.address) || undefined }); go('trip'); }
 
-  const i = SCREENS.indexOf(screen);
-  const price = priceFor(a, airports, extraStop);
-  const props = { a, set: change, errs, ctx: { airports, extraStop, saved: customer ? customer.addresses : [], regular: customer ? customer.regular : [], onRegular: again, filled }, next };
+  const i = screens.indexOf(screen);
+  const { price, from } = headline(a, offer);
+  const props = { a, set: change, errs, ctx: { ...offer, saved: customer ? customer.addresses : [], regular: customer ? customer.regular : [], onRegular: again, filled }, next };
 
   if (done) return (
     <div className="cb">
@@ -179,25 +187,26 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
       <div className="cb-head">
         {i > 0 ? <button type="button" className="cb-back" onClick={back} aria-label="Back"><IconBack /></button> : null}
         <h1 className="cb-title" ref={heading} tabIndex={-1}>{TITLES[screen]}</h1>
-        <span className="cb-count">{i + 1} of {SCREENS.length}</span>
+        <span className="cb-count">{i + 1} of {screens.length}</span>
       </div>
-      <div className="cb-progress" role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={SCREENS.length} aria-valuenow={i + 1}>
-        {SCREENS.map((s, n) => <span key={s} className={n <= i ? 'cb-on' : ''} />)}
+      <div className="cb-progress" style={{ gridTemplateColumns: `repeat(${screens.length}, 1fr)` }} role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={screens.length} aria-valuenow={i + 1}>
+        {screens.map((s, n) => <span key={s} className={n <= i ? 'cb-on' : ''} />)}
       </div>
       <div className="cb-body" ref={body} key={screen}>
         {screen === 'trip' && <TripScreen {...props} />}
         {screen === 'when' && <WhenScreen {...props} />}
         {screen === 'where' && <WhereScreen {...props} />}
+        {screen === 'vehicle' && <VehicleScreen {...props} />}
         {screen === 'confirm' && (
-          <Confirm a={a} set={change} errs={errs} price={price} onEdit={go} onErrors={showErrors}
-            onBooked={(bookingId) => { clearSaved(); track('booking_submitted', { airport: a.airport, trip: a.trip }); moved.current = true; setDone({ bookingId }); }} />
+          <Confirm a={a} set={change} errs={errs} price={from ? null : price} offer={offer} onEdit={go} onErrors={showErrors}
+            onBooked={(bookingId) => { clearSaved(); track('booking_submitted', { airport: a.airport, trip: a.trip, ...(offer.standard && a.vehicle ? { vehicle: a.vehicle } : {}) }); moved.current = true; setDone({ bookingId }); }} />
         )}
       </div>
       {screen !== 'confirm' && (
         <div className="cb-foot">
           <div className="cb-foot-price" aria-live="polite">
             {price != null
-              ? <><strong>{gbp(price)}</strong><span>{a.trip === 'return' ? 'Fixed, both ways' : 'Fixed, one way'}</span></>
+              ? <><strong>{from && <small>from </small>}{gbp(price)}</strong><span>{a.trip === 'return' ? 'Fixed, both ways' : 'Fixed, one way'}</span></>
               : <span>{a.airport ? 'We confirm the price before you pay' : 'Fixed prices, no surge'}</span>}
           </div>
           <button type="button" className="cb-btn" onClick={() => next()}>Continue</button>
@@ -207,7 +216,7 @@ export function BookingForm({ preselectAirport, rebookId, onChange }: Props) {
   );
 }
 
-function Confirm({ a, set, errs, price, onEdit, onErrors, onBooked }: { a: Answers; set: (n: Answers) => void; errs: Problems; price: number | null; onEdit: (s: Screen) => void; onErrors: (p: Problems) => void; onBooked: (id: string | null) => void }) {
+function Confirm({ a, set, errs, price, offer, onEdit, onErrors, onBooked }: { a: Answers; set: (n: Answers) => void; errs: Problems; price: number | null; offer: Offer; onEdit: (s: Screen) => void; onErrors: (p: Problems) => void; onBooked: (id: string | null) => void }) {
   const [terms, setTerms] = useState(false);
   const [honey, setHoney] = useState('');
   const [busy, setBusy] = useState(false);
@@ -217,13 +226,13 @@ function Confirm({ a, set, errs, price, onEdit, onErrors, onBooked }: { a: Answe
   async function send() {
     if (busy) return;
     // The outward time may have passed while the page was open.
-    for (const s of ['trip', 'when', 'where'] as Screen[]) if (!isComplete(s, a)) { onEdit(s); return; }
+    for (const s of screensFor(offer.standard)) if (s !== 'confirm' && !isComplete(s, a, undefined, offer)) { onEdit(s); return; }
     const p = problems('confirm', a);
     if (!terms) p.terms = 'Please tick the box to accept the cancellation policy.';
     if (Object.keys(p).length) { onErrors(p); return; }
     setBusy(true);
     setError(null);
-    const r = await submitBooking(buildPayload(a, honey));
+    const r = await submitBooking(buildPayload(a, honey, Boolean(offer.standard)));
     setBusy(false);
     if (r.ok) onBooked(r.bookingId); else setError(r.error);
   }
@@ -239,7 +248,7 @@ function Confirm({ a, set, errs, price, onEdit, onErrors, onBooked }: { a: Answe
   return (
     <form className="cb-confirm" noValidate onSubmit={(e: any) => { e.preventDefault(); send(); }}>
       <dl className="cb-rows">
-        {recap(a).map((r) => (
+        {recap(a, offer.standard).map((r) => (
           <div key={r.k}><dt>{r.k}</dt><dd>{r.v}</dd><button type="button" className="cb-link" onClick={() => onEdit(r.screen)} aria-label={`Change ${r.k.toLowerCase()}`}>Change</button></div>
         ))}
       </dl>

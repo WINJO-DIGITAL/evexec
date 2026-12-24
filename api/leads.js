@@ -112,7 +112,10 @@ async function handleQuoteRequest(req, res) {
   const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
   try {
     const tid = tenantIdFor(req);
-    const payload = { customer_name: name, phone, email: clip(body.email, 200), pickup_location: clip(body.pickup_location, 300), destination: clip(body.destination, 300), pickup_date: isDate(body.pickup_date) ? body.pickup_date : null, pickup_time: clip(body.pickup_time, 10), passengers: Math.min(Math.max(parseInt(body.passengers || 1, 10) || 1, 1), 16), luggage: clip(body.luggage, 200), return_required: Boolean(body.return_required), return_date: isDate(body.return_date) ? body.return_date : null, return_time: clip(body.return_time, 10), notes: clip(body.notes, 2000), status: 'new' };
+    const { refreshPricing, vehicleClassesReady, vehicleClass } = require('../lib/pricing');
+    await refreshPricing();
+    const cls = vehicleClassesReady() ? vehicleClass(body.vehicle_class) : null;
+    const payload = { ...(cls ? { vehicle_class: cls } : {}), customer_name: name, phone, email: clip(body.email, 200), pickup_location: clip(body.pickup_location, 300), destination: clip(body.destination, 300), pickup_date: isDate(body.pickup_date) ? body.pickup_date : null, pickup_time: clip(body.pickup_time, 10), passengers: Math.min(Math.max(parseInt(body.passengers || 1, 10) || 1, 1), 16), luggage: clip(body.luggage, 200), return_required: Boolean(body.return_required), return_date: isDate(body.return_date) ? body.return_date : null, return_time: clip(body.return_time, 10), notes: clip(body.notes, 2000), status: 'new' };
     const r = await fetch(`${SUPABASE_URL()}/rest/v1/quote_requests`, { method: 'POST', headers: dbHeaders({ Prefer: 'return=representation' }), body: JSON.stringify({ ...payload, tenant_id: tid }) });
     if (!r.ok) throw new Error(await r.text());
     const lead = await r.json();

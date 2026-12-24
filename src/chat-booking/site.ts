@@ -1,9 +1,9 @@
 // Talking to the rest of the site: shared config, the signed-in customer,
 // Google Places and the booking API.
 
-import type { Airport } from './config';
+import type { Airport, Size, Standard, VehicleClass } from './config';
 import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP, MAX_BAGS, OTHER_AIRPORT } from './config';
-import type { Answers } from './logic';
+import type { Answers, Offer } from './logic';
 
 export function getConfig(): Promise<Record<string, any>> {
   if (!window.evexecConfig) {
@@ -13,18 +13,29 @@ export function getConfig(): Promise<Record<string, any>> {
   return window.evexecConfig().catch(() => ({}));
 }
 
+function readStandard(s: any): Standard | null {
+  const size = (v: any): Size | null => (v && v.passengers >= 1 && v.bags >= 0 ? { passengers: Number(v.passengers), bags: Number(v.bags) } : null);
+  const fare = (v: any): number | null => (typeof v === 'number' && v > 0 ? v : null);
+  const car = s && size(s.car);
+  if (!car || !Array.isArray(s.airports)) return null;
+  return {
+    car, large: size(s.large),
+    airports: s.airports.filter((a: any) => a && a.name).map((a: any) => ({ name: String(a.name), oneWay: fare(a.oneWay), ret: fare(a.ret), largeOneWay: fare(a.largeOneWay), largeRet: fare(a.largeRet) })),
+  };
+}
+
 /** The operator's own airports and prices (Operator app, Settings → Prices). */
-export async function loadPricing(): Promise<{ airports: Airport[]; extraStop: number }> {
+export async function loadPricing(): Promise<Offer> {
   const cfg = await getConfig();
   const pr = cfg && cfg.pricing;
   const list: Airport[] = pr && Array.isArray(pr.airports)
     ? pr.airports.filter((a: any) => a && a.name && a.oneWay > 0 && a.ret > 0)
       .map((a: any) => ({ name: String(a.name), oneWay: Number(a.oneWay), ret: Number(a.ret) }))
     : [];
-  if (!list.length) return { airports: FALLBACK_AIRPORTS, extraStop: FALLBACK_EXTRA_STOP };
+  if (!list.length) return { airports: FALLBACK_AIRPORTS, extraStop: FALLBACK_EXTRA_STOP, standard: null };
   list.push({ name: OTHER_AIRPORT, oneWay: null, ret: null });
   const extraStop = pr && typeof pr.extraStop === 'number' && pr.extraStop >= 0 ? pr.extraStop : FALLBACK_EXTRA_STOP;
-  return { airports: list, extraStop };
+  return { airports: list, extraStop, standard: readStandard(pr.standard) };
 }
 
 // On /book there is no sign-in script of the page's own. If this browser has a
@@ -67,7 +78,7 @@ export async function getSession(): Promise<EvexecSession> {
 /** A trip the customer has booked before, ready to book again. */
 export type PastTrip = {
   id: string; direction: 'to' | 'from'; trip: 'oneway' | 'return'; airport: string; address: string;
-  passengers: number | null; bags: number | null; stops: string[]; times?: number;
+  passengers: number | null; bags: number | null; stops: string[]; times?: number; vehicle?: VehicleClass | null;
 };
 export type Customer = {
   regular: PastTrip[]; trip: PastTrip | null; address: string | null;
@@ -175,13 +186,15 @@ export async function loadRebook(id: string, airports: Airport[]): Promise<Parti
     const d = await r.json();
     const from = d.journey_type === 'From Airport';
     const bags = d.luggage && String(d.luggage).match(/\d+/);
+    const vehicle: VehicleClass = d.vehicle_class === 'standard' ? 'standard' : 'executive';
     return {
       direction: from ? 'from' : 'to',
       trip: d.return_journey ? 'return' : 'oneway',
       airport: airports.some((a) => a.name === d.airport) ? d.airport : (d.airport || OTHER_AIRPORT),
       address: (from ? d.dropoff_address : d.pickup_location) || undefined,
-      passengers: d.passengers >= 1 && d.passengers <= 4 ? d.passengers : undefined,
-      bags: bags ? Math.min(MAX_BAGS, parseInt(bags[0], 10)) : 0,
+      passengers: d.passengers >= 1 && (d.passengers <= 4 || vehicle === 'standard') ? d.passengers : undefined,
+      vehicle,
+      bags: bags ? (vehicle === 'standard' ? parseInt(bags[0], 10) : Math.min(MAX_BAGS, parseInt(bags[0], 10))) : 0,
     };
   } catch { return null; }
 }

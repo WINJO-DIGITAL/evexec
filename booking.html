@@ -490,6 +490,7 @@ body{
     addLeg(ret ? 'Outbound' : b.return_leg ? 'Return journey' : '', b.travel_date, b.travel_time, from, to, b.flight_number);
     if (ret) addLeg('Return', b.return_date, b.return_time, to, from, b.return_flight);
     addFact('Passengers', b.passengers);
+    addFact('Vehicle', { executive: 'EV Executive', standard: 'Standard' }[b.vehicle_class]);
     addFact('Luggage', b.luggage);
 
     if (b.quoted_price && !b.return_leg) {

@@ -256,7 +256,8 @@ test('no hardcoded EV Exec name, number or licence in the website code', () => {
     if (ALLOWED.has(rel)) continue;
     fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
       if (/^\s*(\/\/|\*)/.test(line)) return;
-      if (/07721|070370|EV Exec|EV EXEC|PHO0079|evexec\.co\.uk/.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim().slice(0, 90)}`);
+      // "EV Executive" is the name of a vehicle class, not of the business.
+      if (/07721|070370|EV Exec|EV EXEC|PHO0079|evexec\.co\.uk/.test(line.replace(/EV Executive/g, ''))) bad.push(`${rel}:${i + 1}: ${line.trim().slice(0, 90)}`);
     });
   }
   assert.deepEqual(bad, [], 'hardcoded EV Exec details:\n' + bad.join('\n'));

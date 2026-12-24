@@ -1,19 +1,21 @@
-// The four screens of the booking form. Each draws its fields from the
+// The screens of the booking form. Each draws its fields from the
 // answers and reports changes; the rules live in logic.ts.
 
 import { useState } from 'react';
-import type { Airport } from './config';
-import { MAX_BAGS, MAX_PASSENGERS, MAX_STOPS, OTHER_AIRPORT, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL, SHORT_NOTICE_MINS } from './config';
+import type { Airport, Standard, VehicleClass } from './config';
+import { CLASS_NAME, MAX_BAGS, MAX_PASSENGERS, MAX_STOPS, OTHER_AIRPORT, PHONE_DISPLAY, PHONE_TEL, QUOTE_URL, SHORT_NOTICE_MINS } from './config';
 import { fmtWhen, ukNow, ukNowPlus } from './dates';
 import type { Answers, Leg, Problems, Screen } from './logic';
-import { changeTrip, fullAddress, isDirect, legKind, legWhen, leadFor, needsHouse, pickupWarning, priceFor, sameAddress, shortAddress, suggestion } from './logic';
+import { changeTrip, fareFor, fullAddress, headline, isDirect, largestParty, legKind, legWhen, leadFor, needsHouse, pickupWarning, sameAddress, shortAddress, suggestion } from './logic';
 import type { PastTrip } from './site';
 import { AddressInput } from './AddressInput';
-import { IconArrive, IconClose, IconDepart } from './icons';
+import { CarLarge, CarStandard, IconArrive, IconBag, IconClose, IconDepart, IconPeople } from './icons';
 
 export type Ctx = {
   airports: Airport[];
   extraStop: number;
+  /** Standard cars' sizes and prices, or null when only EV Executive is on offer. */
+  standard: Standard | null;
   saved: { label: string; address: string }[];
   /** A signed-in customer's own trips, most booked first. */
   regular: PastTrip[];
@@ -82,8 +84,9 @@ function RegularTrips({ ctx }: { ctx: Ctx }) {
       {ctx.regular.map((t) => {
         const place = placeName(t.address, ctx.saved);
         const [from, to] = t.direction === 'to' ? [place, shortAirport(t.airport)] : [shortAirport(t.airport), place];
-        const price = priceFor(t, ctx.airports, ctx.extraStop);
-        const bits = [t.trip === 'return' ? 'Return' : 'One way', t.passengers ? `${t.passengers} passenger${t.passengers === 1 ? '' : 's'}` : '', t.stops.length ? `${t.stops.length} extra stop${t.stops.length === 1 ? '' : 's'}` : ''];
+        const cls: VehicleClass = ctx.standard && t.vehicle === 'standard' ? 'standard' : 'executive';
+        const price = fareFor({ airport: t.airport, trip: t.trip, stops: t.stops, passengers: t.passengers || undefined, bags: t.bags || undefined }, cls, ctx).price;
+        const bits = [t.trip === 'return' ? 'Return' : 'One way', t.passengers ? `${t.passengers} passenger${t.passengers === 1 ? '' : 's'}` : '', t.stops.length ? `${t.stops.length} extra stop${t.stops.length === 1 ? '' : 's'}` : '', ctx.standard ? CLASS_NAME[cls] : ''];
         return (
           <button type="button" className="cb-opt cb-again" key={t.id} onClick={() => ctx.onRegular(t)}>
             <span className="cb-opt-text"><span className="cb-opt-label">{from} to {to}</span><span className="cb-opt-sub">{bits.filter(Boolean).join(', ')}</span></span>
@@ -126,8 +129,9 @@ export function TripScreen({ a, set, errs, ctx, next }: ScreenProps) {
         <p className="cb-label">Which airport? <span>Fixed price per car, {ret ? 'both ways' : 'one way'}</span></p>
         <div className="cb-grid cb-grid-2">
           {listed.map((ap) => {
-            const p = ret ? ap.ret : ap.oneWay;
-            return <Pick key={ap.name} className="cb-airport" label={shortAirport(ap.name)} sub={p != null ? gbp(p) : 'Price on request'} selected={a.airport === ap.name} onClick={() => choose(ap.name)} />;
+            // Before the party and the vehicle are known: the lowest price on offer.
+            const p = headline({ ...a, airport: ap.name, vehicle: undefined, passengers: undefined, bags: undefined, stops: [] }, ctx);
+            return <Pick key={ap.name} className="cb-airport" label={shortAirport(ap.name)} sub={p.price != null ? (p.from ? 'from ' : '') + gbp(p.price) : 'Price on request'} selected={a.airport === ap.name} onClick={() => choose(ap.name)} />;
           })}
           <Pick className="cb-airport" label="Another airport" sub="Price on request" selected={isOther} onClick={() => { if (!isOther) set(changeTrip(a, { airport: OTHER_AIRPORT })); }} />
         </div>
@@ -229,9 +233,9 @@ function LegFields({ which, a, set, errs }: ScreenProps & { which: 'out' | 'back
 export function WhenScreen(props: ScreenProps) {
   const { a, set, ctx } = props;
   const ret = a.trip === 'return';
-  const one = priceFor({ ...a, trip: 'oneway', stops: [] }, ctx.airports, 0);
-  const both = priceFor({ ...a, trip: 'return', stops: [] }, ctx.airports, 0);
-  const saving = one != null && both != null ? one * 2 - both : 0;
+  const { price: one, from } = headline({ ...a, trip: 'oneway', stops: [] }, ctx);
+  const { price: both } = headline({ ...a, trip: 'return', stops: [] }, ctx);
+  const saving = !from && one != null && both != null ? one * 2 - both : 0;
   return (
     <>
       <section className={ret ? 'cb-leg' : 'cb-group'} aria-label="Outward journey">
@@ -247,7 +251,7 @@ export function WhenScreen(props: ScreenProps) {
       ) : (
         <button type="button" className="cb-add" onClick={() => set(changeTrip(a, { trip: 'return' }))}>
           <strong>+ Add a return journey</strong>
-          {both != null && <span>{gbp(both)} for both ways{saving > 0 ? `, saves ${gbp(saving)}` : ''}</span>}
+          {both != null && <span>{from ? 'From ' : ''}{gbp(both)} for both ways{saving > 0 ? `, saves ${gbp(saving)}` : ''}</span>}
         </button>
       )}
     </>
@@ -261,7 +265,7 @@ function Numbers({ id, label, from, to, value, more, moreText, errs, onPick }: {
   return (
     <div className="cb-group" role="group" aria-label={label}>
       <p className="cb-label">{label}</p>
-      <div className="cb-nums">
+      <div className={'cb-nums' + (to - from > 5 ? ' cb-nums-wrap' : '')}>
         {Array.from({ length: to - from + 1 }, (_, i) => i + from).map((n) => (
           <button type="button" key={n} className={'cb-opt cb-num' + (value === n && !open ? ' cb-selected' : '')} aria-pressed={value === n && !open} onClick={() => { setOpen(false); onPick(n); }}>{n}</button>
         ))}
@@ -283,6 +287,7 @@ function Numbers({ id, label, from, to, value, more, moreText, errs, onPick }: {
 
 export function WhereScreen({ a, set, errs, ctx }: ScreenProps) {
   const to = a.direction === 'to';
+  const most = largestParty(ctx.standard);
   const label = to ? 'Pickup address' : 'Drop-off address';
   // A saved address replaces what is in the box: a new key makes the box start again from it.
   const [boxKey, setBoxKey] = useState(0);
@@ -318,11 +323,83 @@ export function WhereScreen({ a, set, errs, ctx }: ScreenProps) {
           <button type="button" className="cb-link cb-quiet" onClick={() => set({ ...a, stops: [...a.stops, ''] })}>+ Add {a.stops.length ? 'another' : 'an extra'} stop ({gbp(ctx.extraStop)})</button>
         )}
       </div>
-      <Numbers id="passengers" label="Passengers" from={1} to={MAX_PASSENGERS} value={a.passengers} more={`${MAX_PASSENGERS + 1}+`} errs={errs} onPick={(n) => set({ ...a, passengers: n })}
-        moreText={`Each car seats up to ${MAX_PASSENGERS}. For more, ask for a quote and we'll arrange a second car.`} />
-      <Numbers id="bags" label="Suitcases" from={0} to={MAX_BAGS} value={a.bags} more={`${MAX_BAGS + 1}+`} errs={errs} onPick={(n) => set({ ...a, bags: n })}
-        moreText={`Our largest car takes ${MAX_BAGS} suitcases. For more, ask for a quote and we'll find the right car.`} />
+      <Numbers id="passengers" label="Passengers" from={1} to={most.passengers} value={a.passengers} more={`${most.passengers + 1}+`} errs={errs} onPick={(n) => set({ ...a, passengers: n })}
+        moreText={`${ctx.standard ? 'Our largest vehicle seats' : 'Each car seats up to'} ${most.passengers}. For more, ask for a quote and we'll arrange a second car.`} />
+      <Numbers id="bags" label="Suitcases" from={0} to={most.bags} value={a.bags} more={`${most.bags + 1}+`} errs={errs} onPick={(n) => set({ ...a, bags: n })}
+        moreText={`Our largest ${ctx.standard ? 'vehicle' : 'car'} takes ${most.bags} suitcases. For more, ask for a quote and we'll find the right car.`} />
     </>
+  );
+}
+
+// ── 4. Vehicle, when there is a choice ───────────────────────────────────────
+
+const size = (s: { passengers: number; bags: number }) => (
+  <span className="cb-car-size">
+    <span><IconPeople />Up to {s.passengers} passengers</span>
+    <span><IconBag />Up to {s.bags} suitcase{s.bags === 1 ? '' : 's'}</span>
+  </span>
+);
+
+export function VehicleScreen({ a, set, errs, ctx }: ScreenProps) {
+  const std = ctx.standard;
+  if (!std) return null;
+  const exec = fareFor(a, 'executive', ctx);
+  const cheap = fareFor(a, 'standard', ctx);
+  const where = a.airport ? `${a.trip === 'return' ? 'a return' : 'one way'} ${a.direction === 'from' ? 'from' : 'to'} ${a.airport}` : 'this journey';
+  const saving = !exec.no && !cheap.no && exec.price != null && cheap.price != null ? exec.price - cheap.price : 0;
+  // Which car the party needs. With no fit at all, show the biggest we have.
+  const need = cheap.large && std.large ? std.large : std.car;
+
+  const card = (v: VehicleClass, f: typeof exec, body: any, why: string | null) => {
+    const on = a.vehicle === v && !f.no;
+    return (
+      <button type="button" key={v} className={`cb-car cb-car-${v}${on ? ' cb-selected' : ''}`} aria-pressed={on} disabled={Boolean(f.no)} onClick={() => set({ ...a, vehicle: v })}>
+        {body}
+        <span className="cb-car-price">
+          {f.no ? <span className="cb-car-no">{why}</span>
+            : f.price != null ? <><strong>{gbp(f.price)}</strong><span>Fixed price, {a.trip === 'return' ? 'both ways' : 'one way'}</span></>
+              : <><strong className="cb-car-ask">Price on request</strong><span>We confirm it before you pay</span></>}
+          {v === 'standard' && saving > 0 && <em>Save {gbp(saving)}</em>}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <div className="cb-group" role="group" aria-label="Vehicle">
+      <p className="cb-label">Two ways to travel <span>price per vehicle</span></p>
+      <div className="cb-cars">
+        {card('executive', exec, <>
+          <img src="/public/images/opt/ev-exec-tesla-model-y-navy-1000.webp" width={1000} height={787} alt="Navy Tesla Model Y" />
+          <span className="cb-car-text">
+            <span className="cb-car-name">{CLASS_NAME.executive}</span>
+            <span className="cb-car-tag">Premium electric travel</span>
+            <span className="cb-car-sub">Tesla Model Y, Tesla Model Y Juniper or Škoda Enyaq. Quiet, premium and always electric.</span>
+          </span>
+          {size({ passengers: MAX_PASSENGERS, bags: MAX_BAGS })}
+        </>, `Our electric cars take up to ${MAX_PASSENGERS} passengers and ${MAX_BAGS} suitcases.${cheap.no ? '' : ' Choose Standard for a larger vehicle.'}`)}
+        {card('standard', cheap, <>
+          <span className="cb-car-art">{cheap.large && std.large ? <CarLarge /> : <CarStandard />}</span>
+          <span className="cb-car-text">
+            <span className="cb-car-name">{CLASS_NAME.standard}</span>
+            <span className="cb-car-tag">Comfortable travel at a lower price</span>
+            <span className="cb-car-sub">{cheap.large && std.large ? 'An MPV or larger vehicle' : 'A saloon or estate car'}, which may be petrol, diesel or hybrid. Comfortable, reliable and straightforward.</span>
+          </span>
+          {size(need)}
+        </>, cheap.no === 'size' ? 'This is more than our Standard vehicles take.' : `Standard is not available for ${where} at the moment.${exec.no ? '' : ' You can still travel in EV Executive.'}`)}
+      </div>
+      <Err id="vehicle" errs={errs} />
+      <p className="cb-hint">Both come with a licensed driver, flight monitoring on airport pickups and the same free cancellation. We'll tell you which car is coming before you travel.</p>
+      {exec.no && cheap.no && (
+        <div className="cb-note">
+          <p>We can't price this journey online for your group. Ask us and we'll find the right vehicle.</p>
+          <div className="cb-grid cb-grid-2">
+            <a className="cb-opt cb-opt-link" href={QUOTE_URL}>Get a Quote</a>
+            <a className="cb-opt cb-opt-link" href={'tel:' + PHONE_TEL}>Call Us</a>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -330,7 +407,7 @@ export function WhereScreen({ a, set, errs, ctx }: ScreenProps) {
 
 export type RecapRow = { k: string; v: string; screen: Screen };
 
-export function recap(a: Answers): RecapRow[] {
+export function recap(a: Answers, standard: Standard | null = null): RecapRow[] {
   const to = a.direction !== 'from';
   const out = legWhen(a, 'out');
   const back = legWhen(a, 'back');
@@ -344,6 +421,7 @@ export function recap(a: Answers): RecapRow[] {
   rows.push({ k: to ? 'From' : 'To', v: fullAddress(a), screen: 'where' });
   if (stops.length) rows.push({ k: stops.length > 1 ? 'Extra stops' : 'Extra stop', v: stops.join('; '), screen: 'where' });
   rows.push({ k: 'Travelling', v: a.passengers ? `${a.passengers} passenger${a.passengers === 1 ? '' : 's'}${a.bags != null ? `, ${a.bags || 'no'} suitcase${a.bags === 1 ? '' : 's'}` : ''}` : '', screen: 'where' });
+  if (standard) rows.push({ k: 'Vehicle', v: a.vehicle ? CLASS_NAME[a.vehicle] : '', screen: 'vehicle' });
   return rows;
 }
 

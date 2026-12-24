@@ -242,3 +242,52 @@ test('validateWhen', () => {
   assert.equal(L.validateWhen('2026-12-27', '09:00', now, { date: '2026-12-20', time: '10:00' }), null);
   assert.ok(L.validateWhen('2026-12-20', '09:00', now, { date: '2026-12-20', time: '10:00' })); // return before outbound
 });
+
+// ── EV Executive or Standard ────────────────────────────────────────────────
+
+const OFFER = {
+  airports: [{ name: 'Manchester Airport', oneWay: 90, ret: 170 }, { name: 'Leeds Bradford Airport', oneWay: 135, ret: 270 }, { name: 'Other UK Airport', oneWay: null, ret: null }],
+  extraStop: 5,
+  standard: { car: { passengers: 4, bags: 3 }, large: { passengers: 7, bags: 7 }, airports: [{ name: 'Manchester Airport', oneWay: 61, ret: 111, largeOneWay: 101, largeRet: null }] },
+};
+const NO_CHOICE = { ...OFFER, standard: null };
+const trip = (o) => base({ direction: 'to', airport: 'Manchester Airport', passengers: 2, bags: 1, ...o });
+
+test('vehicle: asked only when there is a choice', () => {
+  assert.deepEqual(L.screensFor(null), ['trip', 'when', 'where', 'confirm']);
+  assert.deepEqual(L.screensFor(OFFER.standard), ['trip', 'when', 'where', 'vehicle', 'confirm']);
+  assert.deepEqual(L.problems('vehicle', trip(), undefined, NO_CHOICE), {});
+  assert.ok(L.problems('vehicle', trip(), undefined, OFFER).vehicle);
+  assert.deepEqual(L.problems('vehicle', trip({ vehicle: 'standard' }), undefined, OFFER), {});
+  assert.ok(L.problems('vehicle', trip({ vehicle: 'executive', passengers: 5 }), undefined, OFFER).vehicle, 'a chosen car that no longer fits has to be chosen again');
+});
+
+test('vehicle: each class has its own price, by size of party', () => {
+  const f = (v, o) => L.fareFor(trip(o), v, OFFER);
+  assert.deepEqual(f('executive', { stops: ['1 High St'] }), { price: 95 });
+  assert.deepEqual(f('standard', { stops: ['1 High St'] }), { price: 66, large: false });
+  assert.deepEqual(f('standard', { trip: 'return' }), { price: 111, large: false });
+  assert.deepEqual(f('standard', { passengers: 6 }), { price: 101, large: true });
+  assert.equal(f('standard', { passengers: 6, trip: 'return' }).no, 'airport');
+  assert.equal(f('standard', { passengers: 8 }).no, 'size');
+  assert.equal(f('executive', { passengers: 5 }).no, 'size');
+  assert.equal(f('executive', { bags: 6 }).no, 'size');
+  assert.equal(f('standard', { airport: 'Leeds Bradford Airport' }).no, 'airport');
+  assert.deepEqual(f('standard', { airport: 'Glasgow Airport' }), { price: null, large: false }, 'quoted, like EV Executive');
+  assert.deepEqual(L.largestParty(OFFER.standard), { passengers: 7, bags: 7 });
+  assert.deepEqual(L.largestParty(null), { passengers: 4, bags: 5 });
+});
+
+test('vehicle: the running price says "from" until one is chosen', () => {
+  assert.deepEqual(L.headline(trip(), NO_CHOICE), { price: 90, from: false });
+  assert.deepEqual(L.headline(trip(), OFFER), { price: 61, from: true });
+  assert.deepEqual(L.headline(trip({ vehicle: 'executive' }), OFFER), { price: 90, from: false });
+  assert.deepEqual(L.headline(trip({ airport: 'Leeds Bradford Airport' }), OFFER), { price: 135, from: false });
+});
+
+test('vehicle: sent with the booking only when there was a choice, and kept when booking again', () => {
+  const a = trip({ vehicle: 'standard', address: '1 High St', out: { date: '2027-01-10', flightTime: '07:00' } });
+  assert.equal(L.buildPayload(a, '', true).vehicle_class, 'standard');
+  assert.equal('vehicle_class' in L.buildPayload(a, ''), false);
+  assert.equal(L.fromPast(base({}), { direction: 'to', trip: 'oneway', airport: 'Manchester Airport', address: 'x', vehicle: 'standard' }).vehicle, 'standard');
+});

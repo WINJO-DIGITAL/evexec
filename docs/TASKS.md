@@ -2,6 +2,10 @@
 
 Kept up to date by the engineering loop (assess, plan, build, test, fix, review, repeat). Read this first to pick up the work.
 
+## Built 24/12/2026, waiting on the owner: Standard vehicle option
+
+A lower-priced Standard class beside EV Executive, in the website, Operator app and Driver App. Off everywhere; not merged, not deployed, database change not applied. Design, launch steps and what the owner must do: `docs/superpowers/specs/2026-12-24-standard-vehicle-design.md`.
+
 ## Built 14/11/2026 (merged to main; deploy waits for the owner's go-ahead)
 
 - **Quote pricing:** in the Operator app Inbox, tap a quote, type the price, and Confirm. The price is saved and a two-tap text (with yes and no links) goes to Texts to send. Website evexec #85, Operator app evexecoperator #51. The migration `20261114120000_quote_pricing_and_texts.sql` is applied to the live database (columns checked).

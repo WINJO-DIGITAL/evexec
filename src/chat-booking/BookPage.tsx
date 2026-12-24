@@ -3,21 +3,21 @@
 // the fixed price, why to trust us and the cancellation rules in plain words.
 
 import { useCallback, useState } from 'react';
-import type { Airport } from './config';
+import type { VehicleClass } from './config';
 import { FALLBACK_AIRPORTS, FALLBACK_EXTRA_STOP } from './config';
 import { BookingForm } from './BookingForm';
 import { IconCheck, IconShield, IconStar } from './icons';
-import type { Answers } from './logic';
-import { emptyAnswers, priceFor } from './logic';
+import type { Answers, Offer } from './logic';
+import { emptyAnswers, headline } from './logic';
 import { gbp, recap } from './screens';
 
-type Info = { airports: Airport[]; extraStop: number; done: boolean };
+type Info = Offer & { done: boolean };
 
-export function BookPage({ preselectAirport, rebookId }: { preselectAirport?: string; rebookId?: string }) {
+export function BookPage({ preselectAirport, rebookId, preselectVehicle }: { preselectAirport?: string; rebookId?: string; preselectVehicle?: VehicleClass }) {
   const [a, setA] = useState<Answers>(emptyAnswers);
-  const [info, setInfo] = useState<Info>({ airports: FALLBACK_AIRPORTS, extraStop: FALLBACK_EXTRA_STOP, done: false });
+  const [info, setInfo] = useState<Info>({ airports: FALLBACK_AIRPORTS, extraStop: FALLBACK_EXTRA_STOP, standard: null, done: false });
   const onChange = useCallback((next: Answers, i: Info) => { setA(next); setInfo(i); }, []);
-  const price = priceFor(a, info.airports, info.extraStop);
+  const { price, from } = headline(a, info);
   const quoted = Boolean(a.airport) && price == null;
 
   return (
@@ -28,19 +28,19 @@ export function BookPage({ preselectAirport, rebookId }: { preselectAirport?: st
           <li><IconCheck />Fixed price</li>
           <li><IconCheck />Free cancellation 48h+</li>
         </ul>
-        <BookingForm preselectAirport={preselectAirport} rebookId={rebookId} onChange={onChange} />
+        <BookingForm preselectAirport={preselectAirport} rebookId={rebookId} preselectVehicle={preselectVehicle} onChange={onChange} />
       </div>
       <aside className="bk-side" aria-label="Your journey">
         <div className="bk-card">
           <p className="bk-eyebrow">Your journey</p>
           <dl className="bk-rows">
-            {recap(a).map((r) => (
+            {recap(a, info.standard).map((r) => (
               <div key={r.k} className={r.v ? '' : 'bk-empty'}><dt>{r.k}</dt><dd>{r.v || '\u2014'}</dd></div>
             ))}
           </dl>
           <div className="bk-total">
             <span>{a.trip === 'return' ? 'Fixed price, both ways' : 'Fixed price'}</span>
-            <strong className={price != null ? '' : 'bk-total-wait'}>{price != null ? gbp(price) : quoted ? 'We\u2019ll confirm' : 'Choose an airport'}</strong>
+            <strong className={price != null ? '' : 'bk-total-wait'}>{price != null ? (from ? 'from ' : '') + gbp(price) : quoted ? 'We\u2019ll confirm' : 'Choose an airport'}</strong>
           </div>
           <p className="bk-note">You pay once we confirm your booking: by card online or cash on the day.</p>
         </div>

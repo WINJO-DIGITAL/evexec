@@ -30,9 +30,10 @@ function install(tenantRows) {
   };
 }
 
+let caller = 0; // a different visitor each time, so the hourly limit on public forms is not what is tested
 function request(path, body, method = 'POST') {
   const req = Readable.from([Buffer.from(JSON.stringify(body || {}))]);
-  req.url = path; req.method = method; req.headers = { 'content-type': 'application/json' }; req.query = {};
+  req.url = path; req.method = method; req.headers = { 'content-type': 'application/json', 'x-forwarded-for': `10.0.${caller >> 8}.${caller++ & 255}` }; req.query = {};
   return req;
 }
 function response() {

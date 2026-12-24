@@ -13,7 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { SITE, BUSINESS, RATING, REVIEWS, PRICES, FLEET, AREAS, SERVICES } = require('./data');
+const { SITE, BUSINESS, RATING, REVIEWS, PRICES, FLEET, AREAS, SERVICES, STANDARD } = require('./data');
 const chrome = require('./chrome');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -101,6 +101,27 @@ function heroBlock(page) {
 </section>`;
 }
 
+// EV Executive beside Standard. Same markup on the homepage (between the
+// <!-- evx:classes --> markers), /fleet and /standard. Styles in chrome.css.
+const CAR_ART = '<svg viewBox="0 0 120 50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 38H11c-3 0-5-2-5-5v-3c0-4 3-6 7-7l17-3 13-9c3-2 6-3 10-3h18c5 0 9 1 13 4l12 9 11 2c4 1 6 4 6 8v2c0 3-2 5-5 5h-8M38 38h42"/><path d="M34 20l11-7c2-1 4-2 7-2h6v10H33M63 11h9c4 0 7 1 10 3l8 7H63z"/><circle cx="29" cy="38" r="8"/><circle cx="89" cy="38" r="8"/><circle cx="29" cy="38" r="2.5"/><circle cx="89" cy="38" r="2.5"/></svg>';
+const from = (list) => { const n = list.filter((p) => p > 0); return n.length ? `from ${gbp(Math.min(...n))} one way` : ''; };
+function classCards() {
+  const size = (s) => (s ? `<p class="evx-class-size">Up to ${s.pax} passengers and ${s.cases} suitcases</p>` : '');
+  const card = (c) => `<article class="evx-class evx-class-${c.key}"><div class="evx-class-pic">${c.pic}</div><div class="evx-class-body"><h3>${c.name}</h3><p class="evx-class-tag">${c.tag}</p><p>${c.text}</p>${size(c.size)}${c.price ? `<p class="evx-class-price">${c.price}</p>` : ''}<a class="evx-btn ${c.btn}" href="/book?vehicle=${c.key}">Book ${c.name}</a></div></article>`;
+  return `<div class="evx-classes">${card({
+    key: 'executive', name: 'EV Executive', tag: 'Premium electric travel', btn: 'evx-btn-gold',
+    pic: picture(FLEET[0].img, FLEET[0].alt, { w: 1000, h: 787 }),
+    text: 'Our Tesla Model Y, Model Y Juniper and Škoda Enyaq. Quiet, premium and fully electric, for business, special occasions or simply a better journey.',
+    size: { pax: Math.max(...FLEET.map((v) => v.pax)), cases: Math.max(...FLEET.map((v) => v.cases)) },
+    price: from(Object.values(PRICES).map((p) => p.oneWay)),
+  })}${card({
+    key: 'standard', name: 'Standard', tag: 'Comfortable travel at a lower price', btn: 'evx-btn-std',
+    pic: CAR_ART,
+    text: 'A comfortable, well-kept car for everyday journeys: airport runs, hotels, cruises and trips around town. It may be petrol, diesel or hybrid.',
+    size: STANDARD.car, price: from(Object.values(STANDARD.prices).map((p) => p.oneWay)),
+  })}</div>`;
+}
+
 function sectionHead(s) {
   const inner = `${s.eyebrow && s.eyebrow.trim() ? `<span class="eyebrow">${esc(s.eyebrow)}</span>` : ''}${s.title ? `<h2>${s.title}</h2>` : ''}${s.intro ? `<p class="intro">${s.intro}</p>` : ''}`;
   return inner ? `<div class="section-head">${inner}</div>` : '';
@@ -114,6 +135,8 @@ function ctaSecondary(s, page) {
 }
 
 const SECTIONS = {
+  classes: (s) => `${sectionHead(s)}${classCards()}${s.after ? `<p class="note">${s.after}</p>` : ''}`,
+
   prose: (s) => `${sectionHead(s)}<div class="prose">${s.html}</div>`,
 
   cards: (s) => `${sectionHead(s)}<div class="grid cols-${s.cols || 3}">${s.items.map((it) => {
@@ -205,10 +228,21 @@ const SECTIONS = {
         <option value="1" selected>1 passenger</option>
         <option value="2">2 passengers</option>
         <option value="3">3 passengers</option>
-        <option value="4">4 passengers</option>
+        <option value="4">4 passengers</option>${STANDARD.live ? `
+        <option value="5">5 passengers</option>
+        <option value="6">6 passengers</option>
+        <option value="7">7 passengers</option>
+        <option value="8">8 passengers</option>` : ''}
       </select>
     </label>
-  </div>
+  </div>${STANDARD.live ? `
+  <label>Which vehicle?
+    <select name="vehicle_class" id="qVehicle">
+      <option value="" selected>Not sure, please advise</option>
+      <option value="executive">EV Executive: premium electric travel</option>
+      <option value="standard">Standard: comfortable travel at a lower price</option>
+    </select>
+  </label>` : ''}
   <div class="row two">
     <label>Pickup address or postcode *<input name="pickup_location" required autocomplete="street-address" placeholder="e.g. FY8 1AA or a full address"></label>
     <label>Destination *<input name="destination" required placeholder="Where are you going?"></label>
@@ -370,7 +404,8 @@ const SCRIPT = `<script>
   if(cr&&cn)cr.addEventListener('change',function(){var v=co2[cr.value];if(v===undefined)return;cn.style.opacity='0';cn.style.transform='translateY(6px)';setTimeout(function(){cn.textContent=v;cn.style.opacity='1';cn.style.transform='translateY(0)';},190);});
   var f=document.getElementById('quoteForm');if(!f)return;
   var p=new URLSearchParams(location.search),s=p.get('service'),sel=document.getElementById('qService');
-  if(s&&sel&&sel.querySelector('option[value="'+s+'"]'))sel.value=s;
+  if(s&&sel&&sel.querySelector('option[value="'+s+'"]'))sel.value=s;${STANDARD.live ? `
+  var qv=p.get('vehicle');if(qv==='standard'||qv==='executive')document.getElementById('qVehicle').value=qv;` : ''}
   var r=document.getElementById('qReturn'),rr=document.getElementById('qReturnRow');
   r.addEventListener('change',function(){rr.classList.toggle('hidden',!r.checked);});
   var today=new Date().toISOString().slice(0,10);f.querySelectorAll('input[type=date]').forEach(function(i){i.min=today;});
@@ -476,7 +511,7 @@ const REDIRECTS = {
 function syncVercel(pages) {
   const file = path.join(ROOT, 'vercel.json');
   const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const routes = cfg.routes.filter((r) => !REDIRECTS[r.src]);
+  const routes = cfg.routes.filter((r) => !REDIRECTS[r.src] && (STANDARD.live || r.src !== '/standard'));
   const anchor = routes.findIndex((r) => r.src === '/public/(.*)');
   const have = new Set(routes.map((r) => r.src));
   const add = [];
@@ -530,6 +565,19 @@ function normalizeHead(file, html) {
   return stripped.replace(/(<meta charset="utf-8"\s*\/?>\s*\n?)/i, (m) => `${m}${block}\n`);
 }
 
+// The homepage's own wording about the cars, with and without Standard.
+const HOME_WORDING = [
+  ['Fixed prices, flight monitoring and a fully electric fleet.', 'Fixed prices, flight monitoring, and a choice of electric or lower-priced Standard cars.'],
+  ['Fixed prices, live flight monitoring and a fully electric fleet.', 'Fixed prices, live flight monitoring, and a choice of electric or lower-priced Standard cars.'],
+];
+function injectClasses(html) {
+  if (!/<!-- evx:classes -->[\s\S]*?<!-- \/evx:classes -->/.test(html)) throw new Error('index.html: missing evx:classes markers');
+  const block = STANDARD.live ? `\n<section class="px-6 py-8 lg:py-12 reveal" id="vehicles"><div class="max-w-7xl mx-auto"><div class="text-center max-w-3xl mx-auto"><h2 class="serif text-4xl md:text-5xl">Two Ways to <span class="gold">Travel</span></h2></div>${classCards()}</div></section>\n` : '';
+  let out = html.replace(/<!-- evx:classes -->[\s\S]*?<!-- \/evx:classes -->/, () => `<!-- evx:classes -->${block}<!-- /evx:classes -->`);
+  for (const [electric, both] of HOME_WORDING) out = STANDARD.live ? out.replaceAll(electric, both) : out.replaceAll(both, electric);
+  return out;
+}
+
 function injectChrome() {
   for (const file of HEAD_PAGES) {
     const f = path.join(ROOT, file);
@@ -538,6 +586,7 @@ function injectChrome() {
     if (file === 'index.html') {
       if (!/<!-- evx:ld -->[\s\S]*?<!-- \/evx:ld -->/.test(out)) throw new Error('index.html: missing evx:ld markers');
       out = out.replace(/<!-- evx:ld -->[\s\S]*?<!-- \/evx:ld -->/, () => `<!-- evx:ld --><script type="application/ld+json">${homeJsonLd()}</script><!-- /evx:ld -->`);
+      out = injectClasses(out);
     }
     if (out !== html) fs.writeFileSync(f, out);
   }
@@ -557,7 +606,7 @@ function injectChrome() {
 
 // ── main ─────────────────────────────────────────────────────────────────
 function main() {
-  const helpers = { esc, bookHref, quoteHref, PRICES, BUSINESS, RATING, AREAS, SERVICES, FLEET, REVIEWS, gbp };
+  const helpers = { esc, bookHref, quoteHref, PRICES, BUSINESS, RATING, AREAS, SERVICES, FLEET, REVIEWS, STANDARD, gbp };
   const pages = fs.readdirSync(PAGES_DIR).filter((f) => f.endsWith('.js')).sort()
     .flatMap((f) => {
       const mod = require(path.join(PAGES_DIR, f));
@@ -573,6 +622,8 @@ function main() {
     if (p.description.length > 165) console.warn(`! ${p.slug}: description ${p.description.length} chars`);
     fs.writeFileSync(path.join(ROOT, `${p.slug}.html`), render(p));
   }
+  // Built once with Standard on, then switched off: no page left behind.
+  if (!STANDARD.live) fs.rmSync(path.join(ROOT, 'standard.html'), { force: true });
   for (const old of Object.keys(REDIRECTS)) {
     const f = path.join(ROOT, `${old.slice(1)}.html`);
     if (fs.existsSync(f)) fs.unlinkSync(f);

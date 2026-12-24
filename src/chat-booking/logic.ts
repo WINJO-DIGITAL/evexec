@@ -1,8 +1,9 @@
 // The booking form's rules, kept free of any UI so they can be tested.
-// Four screens: trip → when → where → confirm.
+// Four screens: trip → when → where → confirm. When the operator also offers
+// Standard cars there is a fifth, vehicle, before confirm.
 
-import type { Airport } from './config';
-import { LONG_HAUL_EXTRA, OTHER_AIRPORT, PICKUP_LEAD } from './config';
+import type { Airport, Standard, VehicleClass } from './config';
+import { LONG_HAUL_EXTRA, MAX_BAGS, MAX_PASSENGERS, OTHER_AIRPORT, PICKUP_LEAD } from './config';
 import { addDays, validateWhen } from './dates';
 
 /** One journey as the customer enters it. */
@@ -30,14 +31,20 @@ export type Answers = {
   house?: string;
   passengers?: number;
   bags?: number;
+  /** Asked only when there is a choice. */
+  vehicle?: VehicleClass;
   stops: string[];
   name?: string;
   phone?: string;
   email?: string;
 };
 
-export type Screen = 'trip' | 'when' | 'where' | 'confirm';
-export const SCREENS: Screen[] = ['trip', 'when', 'where', 'confirm'];
+export type Screen = 'trip' | 'when' | 'where' | 'vehicle' | 'confirm';
+export const SCREENS: Screen[] = ['trip', 'when', 'where', 'vehicle', 'confirm'];
+/** What can be booked, and for how much (the operator's own prices). */
+export type Offer = { airports: Airport[]; extraStop: number; standard: Standard | null };
+/** The screens this customer sees: the vehicle one only when there is a choice. */
+export const screensFor = (standard: Standard | null): Screen[] => (standard ? SCREENS : SCREENS.filter((s) => s !== 'vehicle'));
 export type Problems = Record<string, string>;
 
 export const emptyAnswers = (): Answers => ({ trip: 'oneway', out: {}, back: {}, stops: [] });
@@ -120,11 +127,11 @@ export function changeTrip(a: Answers, patch: Partial<Pick<Answers, 'direction' 
 }
 
 /** A trip booked before, ready to go again: everything but the dates. */
-export function fromPast(a: Answers, t: { direction: 'to' | 'from'; trip: 'oneway' | 'return'; airport: string; address: string; passengers?: number | null; bags?: number | null; stops?: string[] }): Answers {
+export function fromPast(a: Answers, t: { direction: 'to' | 'from'; trip: 'oneway' | 'return'; airport: string; address: string; passengers?: number | null; bags?: number | null; stops?: string[]; vehicle?: VehicleClass | null }): Answers {
   return {
     ...emptyAnswers(), name: a.name, phone: a.phone, email: a.email,
     direction: t.direction, trip: t.trip, airport: t.airport, address: t.address,
-    passengers: t.passengers || undefined, bags: t.bags == null ? undefined : t.bags, stops: t.stops || [],
+    passengers: t.passengers || undefined, bags: t.bags == null ? undefined : t.bags, stops: t.stops || [], vehicle: t.vehicle || undefined,
   };
 }
 
@@ -147,6 +154,47 @@ export function priceFor(a: Pick<Answers, 'airport' | 'trip'> & { stops?: string
   const base = a.trip === 'return' ? ap.ret : ap.oneWay;
   if (!base) return null;
   return base + (a.stops || []).filter((s) => s.trim()).length * extraStop;
+}
+
+/** Why a vehicle cannot be booked for this journey: too many people or cases, or no price for it. */
+export type Unavailable = 'size' | 'airport';
+export type Fare = { price: number | null; large?: boolean; no?: Unavailable };
+
+/** The price of a journey in one vehicle class. `price` null with no `no` means the office quotes it. */
+export function fareFor(a: Pick<Answers, 'airport' | 'trip' | 'passengers' | 'bags'> & { stops?: string[] }, v: VehicleClass, o: Offer): Fare {
+  const pax = a.passengers || 1;
+  const bags = a.bags || 0;
+  if (v === 'executive') {
+    if (pax > MAX_PASSENGERS || bags > MAX_BAGS) return { price: null, no: 'size' };
+    return { price: priceFor(a, o.airports, o.extraStop) };
+  }
+  if (!o.standard) return { price: null, no: 'airport' };
+  const fits = (s: { passengers: number; bags: number } | null) => Boolean(s) && pax <= s!.passengers && bags <= s!.bags;
+  const large = !fits(o.standard.car);
+  if (large && !fits(o.standard.large)) return { price: null, no: 'size' };
+  const row = o.standard.airports.find((x) => x.name === a.airport);
+  const base = row ? (large ? (a.trip === 'return' ? row.largeRet : row.largeOneWay) : (a.trip === 'return' ? row.ret : row.oneWay)) : null;
+  if (base) return { price: base + (a.stops || []).filter((s) => s.trim()).length * o.extraStop, large };
+  // An airport on nobody's price list is quoted, whichever car they want.
+  const listed = Boolean(row) || o.airports.some((x) => x.name === a.airport && x.name !== OTHER_AIRPORT);
+  return listed ? { price: null, large, no: 'airport' } : { price: null, large };
+}
+
+/** The price to show as they go: the chosen vehicle's, or the lowest on offer until they choose. */
+export function headline(a: Answers, o: Offer): { price: number | null; from: boolean } {
+  if (!o.standard) return { price: priceFor(a, o.airports, o.extraStop), from: false };
+  if (a.vehicle) {
+    const f = fareFor(a, a.vehicle, o);
+    if (!f.no) return { price: f.price, from: false };
+  }
+  const prices = (['executive', 'standard'] as VehicleClass[]).map((v) => fareFor(a, v, o).price).filter((p): p is number => p != null);
+  return prices.length ? { price: Math.min(...prices), from: prices.length > 1 } : { price: null, from: false };
+}
+
+/** The biggest party that can be booked online. */
+export function largestParty(standard: Standard | null): { passengers: number; bags: number } {
+  const all = [{ passengers: MAX_PASSENGERS, bags: MAX_BAGS }, ...(standard ? [standard.car, standard.large] : [])].filter((s): s is { passengers: number; bags: number } => Boolean(s));
+  return { passengers: Math.max(...all.map((s) => s.passengers)), bags: Math.max(...all.map((s) => s.bags)) };
 }
 
 const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*(\d[A-Z]{2})?\b/gi;
@@ -210,7 +258,7 @@ export function fullAddress(a: Answers): string {
 }
 
 /** What still needs fixing on a screen: field id → message. Empty when it is complete. */
-export function problems(screen: Screen, a: Answers, now: Date = new Date()): Problems {
+export function problems(screen: Screen, a: Answers, now: Date = new Date(), offer?: Offer): Problems {
   const p: Problems = {};
   if (screen === 'trip') {
     if (!a.direction) p.direction = 'Please choose to or from the airport.';
@@ -245,6 +293,9 @@ export function problems(screen: Screen, a: Answers, now: Date = new Date()): Pr
     if (a.bags == null) p.bags = 'Please choose how many suitcases.';
     if (a.stops.some((s) => !s.trim())) p.stops = 'Please fill in or remove the empty stop.';
   }
+  if (screen === 'vehicle' && offer && offer.standard) {
+    if (!a.vehicle || fareFor(a, a.vehicle, offer).no) p.vehicle = 'Please choose a vehicle.';
+  }
   if (screen === 'confirm') {
     if ((a.name || '').trim().length < 2) p.name = 'Please enter your full name.';
     const ph = validatePhone(a.phone || ''); if (ph) p.phone = ph;
@@ -253,7 +304,7 @@ export function problems(screen: Screen, a: Answers, now: Date = new Date()): Pr
   return p;
 }
 
-export const isComplete = (s: Screen, a: Answers, now?: Date) => Object.keys(problems(s, a, now)).length === 0;
+export const isComplete = (s: Screen, a: Answers, now?: Date, offer?: Offer) => Object.keys(problems(s, a, now, offer)).length === 0;
 
 /** Arrival pickups with no flight number yet: we ask the customer to send it later. */
 export function missingFlightNumber(a: Answers): boolean {
@@ -266,8 +317,8 @@ function cleanFlight(s?: string): string | null {
   return v || null;
 }
 
-/** The request body for /api/booking/create. */
-export function buildPayload(a: Answers, honeypot: string): Record<string, unknown> {
+/** The request body for /api/booking/create. The vehicle goes with it only when there was a choice. */
+export function buildPayload(a: Answers, honeypot: string, choice = false): Record<string, unknown> {
   const isFrom = a.direction === 'from';
   const isRet = a.trip === 'return';
   const address = fullAddress(a);
@@ -296,6 +347,7 @@ export function buildPayload(a: Answers, honeypot: string): Record<string, unkno
     customer_phone: (a.phone || '').trim(),
     customer_email: (a.email || '').trim() || null,
     additional_stops: a.stops.map((s) => s.trim()).filter(Boolean),
+    ...(choice && a.vehicle ? { vehicle_class: a.vehicle } : {}),
     company_website: honeypot || '',
     terms_accepted: true,
   };

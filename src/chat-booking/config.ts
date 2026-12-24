@@ -4,6 +4,17 @@
 
 export type Airport = { name: string; oneWay: number | null; ret: number | null };
 
+/** Standard, the lower-priced vehicle: its sizes and its own prices. Null when it is not on offer. */
+export type Size = { passengers: number; bags: number };
+export type Standard = {
+  car: Size;
+  /** An MPV or larger, for bigger parties. */
+  large: Size | null;
+  airports: { name: string; oneWay: number | null; ret: number | null; largeOneWay: number | null; largeRet: number | null }[];
+};
+export type VehicleClass = 'executive' | 'standard';
+export const CLASS_NAME: Record<VehicleClass, string> = { executive: 'EV Executive', standard: 'Standard' };
+
 export const OTHER_AIRPORT = 'Other UK Airport';
 
 export const FALLBACK_AIRPORTS: Airport[] = [
@@ -17,9 +28,9 @@ export const FALLBACK_AIRPORTS: Airport[] = [
 
 export const FALLBACK_EXTRA_STOP = 5;
 
-/** Seats in one car. More passengers than this go to Get a Quote. */
+/** Seats in one EV Executive car. More passengers than any car on offer takes go to Get a Quote. */
 export const MAX_PASSENGERS = 4;
-/** The most suitcases one car takes (Škoda Enyaq). More go to Get a Quote. */
+/** The most suitcases one EV Executive car takes (Škoda Enyaq). */
 export const MAX_BAGS = 5;
 export const MAX_STOPS = 5;
 
