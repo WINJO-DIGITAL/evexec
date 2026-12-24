@@ -44,6 +44,29 @@ async function where(page: Page, address = '1 Promenade, Blackpool FY1 1AA') {
   await num(page, 'Suitcases', '1');
 }
 
+/** The same prices with Standard on offer. Made-up figures. */
+const WITH_STANDARD = { pricing: { ...CONFIG.pricing, standard: {
+  car: { passengers: 4, bags: 3 }, large: { passengers: 7, bags: 7 },
+  airports: [{ name: 'Manchester Airport', oneWay: 61, ret: 111, largeOneWay: 101, largeRet: null }],
+} } };
+async function offerStandard(page: Page, path = '/book') {
+  await page.route('**/api/config*', (r) => r.fulfill({ json: WITH_STANDARD }));
+  await page.goto(path);
+}
+/** To the vehicle screen, with this many people and cases. */
+async function toVehicle(page: Page, airport: RegExp, people: string, bags: string) {
+  await tap(page, 'To the airport');
+  await tap(page, airport);
+  await field(page, /^(Flight|Pickup) date/).fill(day(20).iso); // Newcastle asks for the pickup itself
+  await field(page, /^(Flight departs|Pickup time)/).fill('07:00');
+  await tap(page, 'Continue');
+  await field(page, /^Pickup address/).fill('1 Promenade, Blackpool FY1 1AA');
+  await num(page, 'Passengers', people);
+  await num(page, 'Suitcases', bags);
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Choose your vehicle');
+}
+
 /** To Manchester, one way, 07:00 flight: up to the last screen, with contact details filled in. */
 async function toConfirm(page: Page) {
   await tap(page, 'To the airport');
@@ -461,4 +484,80 @@ test('if the account details cannot be loaded, booking works as normal', async (
   await page.route('**/api/account/booking-prefill*', (r) => r.fulfill({ status: 500, json: {} }));
   await page.reload();
   await toConfirm(page);
+});
+
+// ── EV Executive or Standard ─────────────────────────────────────────────────
+
+test('vehicle: the customer compares, chooses Standard and books it at its own price', async ({ page }) => {
+  await offerStandard(page);
+  await expect(form(page)).toContainText('1 of 5');
+  await expect(form(page).getByRole('button', { name: /^Manchester/ })).toContainText('from £61');
+  await expect(form(page).getByRole('button', { name: /^Newcastle/ })).toHaveText(/Newcastle£250/); // Standard has no price there
+  await toVehicle(page, /^Manchester/, '2', '1');
+  const exec = form(page).getByRole('button', { name: /EV Executive.*Premium/ }), std = form(page).getByRole('button', { name: /Standard.*lower price/ });
+  await expect(exec).toContainText('£90');
+  await expect(std).toContainText('£61');
+  await expect(std).toContainText('Save £29');
+  await tap(page, 'Continue');
+  await expect(form(page).getByText('Please choose a vehicle.')).toBeVisible(); // never chosen for them
+  await exec.click();
+  await expect(form(page).locator('.cb-foot-price')).toContainText('£90');
+  await std.click();
+  await expect(form(page).locator('.cb-foot-price')).toHaveText(/^£61/);
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Check and book');
+  await expect(form(page).locator('.cb-rows')).toContainText('Standard');
+  await expect(form(page).locator('#cbOrderLine')).toContainText('£61');
+  await field(page, 'Full name').fill('Sam Smith');
+  await field(page, 'Mobile number').fill('07700 900123');
+  await form(page).getByRole('checkbox').check();
+  await form(page).locator('#cbSubmit').click();
+  await expect(title(page)).toHaveText('Booking request received');
+  expect(lastBody.vehicle_class).toBe('standard');
+});
+
+test('vehicle: a bigger party is offered the larger Standard vehicle and told why not EV Executive', async ({ page }) => {
+  await offerStandard(page);
+  await toVehicle(page, /^Manchester/, '6', '2');
+  const exec = form(page).getByRole('button', { name: /EV Executive.*Premium/ });
+  await expect(exec).toBeDisabled();
+  await expect(exec).toContainText('up to 4 passengers');
+  await expect(form(page).getByRole('button', { name: /Standard.*lower price/ })).toContainText('£101');
+});
+
+test('vehicle: where Standard has no price it says so and offers EV Executive', async ({ page }) => {
+  await offerStandard(page);
+  await toVehicle(page, /^Newcastle/, '2', '1');
+  const std = form(page).getByRole('button', { name: /Standard.*lower price/ });
+  await expect(std).toBeDisabled();
+  await expect(std).toContainText('not available for one way to Newcastle Airport');
+  await form(page).getByRole('button', { name: /EV Executive.*Premium/ }).click();
+  await tap(page, 'Continue');
+  await expect(form(page).locator('#cbOrderLine')).toContainText('£250');
+});
+
+test('vehicle: changing the party later asks again if the car no longer fits', async ({ page }) => {
+  await offerStandard(page);
+  await toVehicle(page, /^Manchester/, '2', '1');
+  await form(page).getByRole('button', { name: /EV Executive.*Premium/ }).click();
+  await tap(page, 'Continue');
+  await tap(page, 'Change travelling');
+  await num(page, 'Passengers', '6');
+  await tap(page, 'Continue');
+  await expect(title(page)).toHaveText('Choose your vehicle');
+});
+
+test('vehicle: a Standard link starts with Standard chosen; with no Standard it changes nothing', async ({ page }) => {
+  await offerStandard(page, '/book?vehicle=standard');
+  await toVehicle(page, /^Manchester/, '2', '1');
+  await expect(form(page).getByRole('button', { name: /Standard.*lower price/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => sessionStorage.clear());
+  await page.route('**/api/config*', (r) => r.fulfill({ json: CONFIG }));
+  await page.goto('/book?vehicle=standard');
+  await expect(form(page)).toContainText('1 of 4');
+  await toConfirm(page);
+  await form(page).getByRole('checkbox').check();
+  await form(page).locator('#cbSubmit').click();
+  await expect(title(page)).toHaveText('Booking request received');
+  expect('vehicle_class' in lastBody).toBe(false);
 });

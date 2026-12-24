@@ -103,3 +103,60 @@ test('a business other than EV Exec never falls back to EV Exec\'s prices', () =
     require('../../lib/pricing');
   }
 });
+
+// ── Standard, the lower-priced vehicle (tenants.standard_pricing) ───────────
+
+const STANDARD = {
+  enabled: true, car: { passengers: 4, bags: 3 }, large: { passengers: 7, bags: 7 },
+  airports: [{ name: 'Manchester Airport', one_way: 61, return_fare: 111, large_one_way: 101 }, { name: 'Leeds Bradford Airport' }],
+};
+const fare = (over = {}) => pricing.standardFare({ airport: 'Manchester Airport', isReturn: false, passengers: 2, luggage: '2 pieces', ...over });
+
+test('Standard: priced by destination, one way or return, and the size the party needs', () => {
+  pricing._setStandard(STANDARD);
+  assert.deepEqual(fare(), { price: 61, size: 'car' });
+  assert.deepEqual(fare({ isReturn: true }), { price: 111, size: 'car' });
+  assert.deepEqual(fare({ passengers: 5 }), { price: 101, size: 'large' });
+  assert.deepEqual(fare({ luggage: '4 pieces' }), { price: 101, size: 'large' }, 'too many cases for the car also needs the larger one');
+  assert.equal(fare({ passengers: 5, isReturn: true }).reason, 'airport', 'no larger return price entered: never the smaller car\'s');
+  assert.equal(fare({ passengers: 8 }).reason, 'size');
+  assert.equal(fare({ airport: 'Leeds Bradford Airport' }).reason, 'airport');
+  assert.equal(fare({ airport: 'Liverpool Airport' }).reason, 'airport', 'on the EV Executive list only');
+  assert.equal(fare({ airport: 'Glasgow Airport' }).reason, 'unlisted', 'on no list: the office quotes it');
+});
+
+test('Standard: off, half filled in or missing means not offered', () => {
+  assert.equal(pricing.currentStandard(), null);
+  assert.equal(fare().reason, 'off');
+  pricing._setStandard({ ...STANDARD, enabled: false });
+  assert.equal(pricing.currentStandard(), null);
+  pricing._setStandard({ ...STANDARD, car: null });
+  assert.equal(pricing.currentStandard(), null);
+});
+
+test('a Standard booking never falls back to the EV Executive price', () => {
+  const b = { airport: 'Manchester Airport', vehicle_class: 'standard', passengers: 2, luggage: '1 piece' };
+  assert.equal(getPrice(b), null, 'nothing entered');
+  pricing._setStandard(STANDARD);
+  assert.equal(getPrice(b), 61);
+  pricing._setStandard({ ...STANDARD, enabled: false });
+  assert.equal(getPrice(b), 61, 'switching Standard off does not change bookings already made');
+  assert.equal(getPrice({ ...b, vehicle_class: 'executive' }), 90);
+  assert.equal(getPrice({ ...b, vehicle_class: null }), 90, 'bookings from before the choice');
+});
+
+test('works before the database has the new fields', async () => {
+  const calls = fakeFetch((url) => (url.includes('standard_pricing') ? { ok: false, status: 400, json: async () => ({}), text: async () => '' } : ok([{ id: EV, pricing: ROW }])));
+  await pricing.refreshPricing({ force: true });
+  assert.equal(calls.length, 2);
+  assert.equal(lookupPrice('Manchester Airport', false), 99);
+  assert.equal(pricing.vehicleClassesReady(), false);
+  assert.equal(pricing.currentStandard(), null);
+});
+
+test('loads Standard with the other prices', async () => {
+  fakeFetch(() => ok([{ id: EV, pricing: ROW, standard_pricing: STANDARD }]));
+  await pricing.refreshPricing({ force: true });
+  assert.equal(pricing.vehicleClassesReady(), true);
+  assert.equal(fare().price, 61);
+});

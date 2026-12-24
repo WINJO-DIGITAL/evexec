@@ -90,6 +90,20 @@ const AREAS = [
   { name: 'Preston', slug: 'airport-transfer-preston' },
 ];
 
+// Standard: the lower-priced vehicle choice beside EV Executive. The booking form
+// follows the Operator app (Settings → Prices) by itself; this switch is for the
+// marketing pages, so nothing is advertised before there are prices and cars.
+// To launch: copy the sizes and prices from the Operator app, set live to true and
+// run `npm run build:pages`. Prices left out here are simply not shown.
+// STANDARD_PREVIEW=1 builds the pages with it on, to look at them only.
+const STANDARD = {
+  live: process.env.STANDARD_PREVIEW === '1' || false,
+  car: null, // e.g. { pax, cases }
+  large: null, // an MPV or larger, if there is one
+  prices: {}, // e.g. { manchester: { oneWay, ret } }, keys as in PRICES
+};
+if (STANDARD.live) BUSINESS.description = 'Airport transfers and private hire from Blackpool and the Fylde Coast: EV Executive electric cars (Tesla Model Y and Škoda Enyaq) or lower-priced Standard cars. Fixed prices and live flight monitoring.';
+
 const SERVICES = [
   { name: 'Airport Transfers', slug: 'airport-transfers', blurb: 'Fixed-price transfers to Manchester, Liverpool, Leeds Bradford and every other UK airport, with flight monitoring on your return.' },
   { name: 'Corporate & Executive Travel', slug: 'corporate-travel', blurb: 'Reliable, presentable travel for staff, clients and visiting executives, with invoices for your accounts team.' },
@@ -98,4 +112,4 @@ const SERVICES = [
   { name: 'Event & Concert Transfers', slug: 'event-transfers', blurb: 'Gigs, matches, weddings and nights out, with a booked return so you are not queueing for a taxi at the end.' },
 ];
 
-module.exports = { SITE, BUSINESS, RATING, REVIEWS, PRICES, FLEET, AREAS, SERVICES };
+module.exports = { SITE, BUSINESS, RATING, REVIEWS, PRICES, FLEET, AREAS, SERVICES, STANDARD };

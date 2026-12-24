@@ -611,7 +611,8 @@ function flightFact(j) {
 function partyFact(j) {
   const n = Number(j.passengers) || 0, bags = String(j.luggage || '').trim();
   const text = [n ? `${n} passenger${n === 1 ? '' : 's'}` : '', /^\d+$/.test(bags) ? `${bags} suitcase${bags === '1' ? '' : 's'}` : bags].filter(Boolean).map(esc).join('<br>');
-  return text ? fact('Travelling', text) : '';
+  const car = { executive: 'EV Executive', standard: 'Standard' }[j.vehicle_class];
+  return (text ? fact('Travelling', text) : '') + (car ? fact('Vehicle', car) : '');
 }
 // Home shows the few facts needed on the day, in full rows of two.
 function homeFacts(j) {

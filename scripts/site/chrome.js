@@ -10,7 +10,7 @@
 // pages (homepage, terms, privacy, blog, articles, my booking). Styles live in
 // public/css/chrome.css, behaviour in public/js/site.js.
 
-const { BUSINESS, RATING, AREAS, PRICES, FLEET, REVIEWS } = require('./data');
+const { BUSINESS, RATING, AREAS, PRICES, FLEET, REVIEWS, STANDARD } = require('./data');
 
 const chevron = '<svg class="evx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const userIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.6-4 4.2-6 8-6s6.4 2 8 6"/></svg>';
@@ -78,7 +78,7 @@ const MEGA = {
     ['Cancellations', '/prices#cancellations'],
     ['Get a Quote', '/quote'],
   ])) + megaCol('Fixed prices, one way', megaList(airportRows)) + megaNext(book),
-  fleet: (book) => megaCol('Fleet', megaBig([['Explore the Fleet', '/fleet'], ['Prices', '/prices']])) +
+  fleet: (book) => megaCol('Fleet', megaBig([['Explore the Fleet', '/fleet'], ['Prices', '/prices'], ...(STANDARD.live ? [['Standard Cars', '/standard']] : [])])) +
     megaCol('The cars', megaList(FLEET.map((v) => [v.name, '/fleet', `${v.pax} passengers &middot; ${v.cases} cases`]))) + megaNext(book),
   areas: (book) => megaCol('Areas', megaBig([['All Areas', '/areas'], ['Blackpool', '/areas#blackpool']])) +
     megaCol('Towns', megaList(AREAS.filter((a) => a.slug).map((a) => [a.name, `/${a.slug}`]))) + megaNext(book),
@@ -105,7 +105,7 @@ const M_BODY = {
 };
 const M_FACT = {
   prices: `from £${Math.min(...Object.values(PRICES).map((p) => p.oneWay))}`,
-  fleet: 'All electric',
+  fleet: STANDARD.live ? 'Electric or Standard' : 'All electric',
   reviews: `<i aria-hidden="true">★</i> ${RATING.value} on Google`,
 };
 function mobileMenu(book) {
@@ -156,7 +156,7 @@ function footer() {
 <div class="evx-foot-grid">
 <div class="evx-foot-brand">
 <a class="evx-brand" href="/"><img src="/public/images/opt/ev-exec-logo-160.jpg" alt="EV Exec logo" width="56" height="56" loading="lazy"><span class="evx-brand-name evx-gold">EV EXEC</span></a>
-<p>Premium airport transfers and private hire from Blackpool &amp; the Fylde Coast, in a fully electric fleet.</p>
+<p>Premium airport transfers and private hire from Blackpool &amp; the Fylde Coast, ${STANDARD.live ? 'in premium electric or lower-priced Standard cars' : 'in a fully electric fleet'}.</p>
 <p class="evx-foot-rating"><a href="${BUSINESS.googleProfile}" target="_blank" rel="noopener">${googleG('evx-g')}<span class="evx-stars" aria-hidden="true">★★★★★</span> ${RATING.value} on Google &middot; ${RATING.count} reviews</a></p>
 <address class="evx-nap"><strong>EV Exec</strong><span>${BUSINESS.address.street}, ${BUSINESS.address.locality} ${BUSINESS.address.postcode}</span><span>Serving Blackpool, Fylde &amp; Wyre</span><a href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><a href="${BUSINESS.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a><a href="${BUSINESS.messenger}" target="_blank" rel="noopener">Message us on Facebook</a><span class="evx-social"><a href="${BUSINESS.facebook}" target="_blank" rel="noopener me" aria-label="EV Exec on Facebook">Facebook</a><a href="${BUSINESS.instagram}" target="_blank" rel="noopener me" aria-label="EV Exec on Instagram">Instagram</a></span></address>
 </div>

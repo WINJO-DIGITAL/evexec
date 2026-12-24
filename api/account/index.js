@@ -8,7 +8,7 @@ const { stripeRequest, getOrCreateStripeCustomer } = require('../../lib/stripeCu
 const { getPrice, getStops, isReturnLeg } = require('../../lib/format');
 const { generateToken } = require('../../lib/token');
 const { refreshBrands } = require('../../lib/brand');
-const { refreshPricing } = require('../../lib/pricing');
+const { refreshPricing, vehicleClassesReady } = require('../../lib/pricing');
 const policy = require('../../lib/cancellation');
 const { regularTrips, usualAddress, asTrip } = require('../../lib/regularTrips');
 
@@ -145,6 +145,8 @@ async function handleProfile(req, res, user) {
 // Every journey, receipt and invoice lookup goes through this rule.
 
 const BOOKING_FIELDS = 'id,ref,journey_type,pickup_location,airport,dropoff_address,travel_date,travel_time,passengers,luggage,return_journey,return_date,return_time,status,quoted_price,payment_status,payment_method,created_at,flight_number,assigned_driver_id,driver_id,customer_email,user_id,driver_notes,notes,operator_response,source,tenant_id,terms_version,return_flight';
+// vehicle_class is asked for only once the database has it (lib/pricing.js).
+const bookingFields = () => BOOKING_FIELDS + (vehicleClassesReady() ? ',vehicle_class' : '');
 
 function ownsBooking(row, user) {
   const email = normaliseEmail(user.email);
@@ -154,13 +156,13 @@ function ownsBooking(row, user) {
 async function fetchOwnedBookings(user) {
   const email = normaliseEmail(user.email);
   const requests = [
-    fetch(`${SUPABASE_URL()}/rest/v1/bookings?user_id=eq.${user.id}&select=${BOOKING_FIELDS}&order=created_at.desc&limit=100`, { headers: headers() })
+    fetch(`${SUPABASE_URL()}/rest/v1/bookings?user_id=eq.${user.id}&select=${bookingFields()}&order=created_at.desc&limit=100`, { headers: headers() })
   ];
   if (email) {
     requests.push(fetch(
       // ilike only to ignore capital letters: % and _ are escaped so they
       // match literally, and rows are re-checked for an exact match below.
-      `${SUPABASE_URL()}/rest/v1/bookings?customer_email=ilike.${encodeURIComponent(email.replace(/[\\%_]/g, c => '\\' + c))}&select=${BOOKING_FIELDS}&order=created_at.desc&limit=100`,
+      `${SUPABASE_URL()}/rest/v1/bookings?customer_email=ilike.${encodeURIComponent(email.replace(/[\\%_]/g, c => '\\' + c))}&select=${bookingFields()}&order=created_at.desc&limit=100`,
       { headers: headers() }
     ));
   }
@@ -383,7 +385,7 @@ async function handleInvoice(req, res, user) {
     const inv = (await r.json())[0];
     if (!inv || !inv.booking_id) return notFound();
 
-    const br = await fetch(`${SUPABASE_URL()}/rest/v1/bookings?id=eq.${inv.booking_id}&select=${BOOKING_FIELDS}&limit=1`, { headers: headers() });
+    const br = await fetch(`${SUPABASE_URL()}/rest/v1/bookings?id=eq.${inv.booking_id}&select=${bookingFields()}&limit=1`, { headers: headers() });
     if (!br.ok) throw new Error(await br.text());
     const booking = (await br.json())[0];
     if (!ownsBooking(booking, user) || !invoiceVisible(inv, booking)) return notFound();
@@ -833,6 +835,7 @@ module.exports = async function handler(req, res) {
     return res.end(JSON.stringify({ error: 'Unauthorised' }));
   }
 
+  await refreshPricing(); // prices, and whether bookings carry a vehicle class yet
   const path = (req.url || '').split('?')[0];
   if (path.endsWith('/profile'))                    return handleProfile(req, res, user);
   const token = (req.headers['authorization'] || '').replace(/^Bearer /, '');

@@ -6,7 +6,8 @@
 
 const { googleG } = require('../chrome');
 
-module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
+module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, STANDARD, gbp }) => {
+  const std = STANDARD.live;
   const fare = (n) => (Number.isInteger(n) ? gbp(n) : `£${n.toFixed(2)}`);
   const groups = [
     {
@@ -23,7 +24,7 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
     {
       title: 'Prices and payment',
       faqs: [
-        { q: 'How much are your airport transfers?', a: `From anywhere on the Fylde Coast, one way: Manchester ${gbp(PRICES.manchester.oneWay)}, Liverpool ${gbp(PRICES.liverpool.oneWay)}, Leeds Bradford ${gbp(PRICES.leeds.oneWay)}, Birmingham ${gbp(PRICES.birmingham.oneWay)}, Newcastle ${gbp(PRICES.newcastle.oneWay)}. Prices cover up to four passengers and include airport drop-off and pickup charges.` },
+        { q: 'How much are your airport transfers?', a: `From anywhere on the Fylde Coast, one way: Manchester ${gbp(PRICES.manchester.oneWay)}, Liverpool ${gbp(PRICES.liverpool.oneWay)}, Leeds Bradford ${gbp(PRICES.leeds.oneWay)}, Birmingham ${gbp(PRICES.birmingham.oneWay)}, Newcastle ${gbp(PRICES.newcastle.oneWay)}. ${std ? 'These are EV Executive prices; Standard costs less where it is available. ' : ''}Prices cover up to four passengers and include airport drop-off and pickup charges.` },
         { q: 'Can I pay online?', a: 'Yes. Once your booking is confirmed you can pay securely online by card. You can also pay by bank transfer or in cash on the day.' },
         { q: 'Are there any extra charges?', a: 'Not for standard bookings. Extra charges only apply to things agreed with you in advance, such as pickups outside our area, excess luggage or long waiting beyond a reasonable flight delay.' },
         { q: 'What is your cancellation policy?', a: 'Cancelling is free more than 48 hours before pickup. From 48 hours before, the charge is 25% of the fare, from 24 hours 50%, and from 2 hours before (or once the driver has set off), or for a no-show, the full fare. If someone you booked for cancels, it counts as your cancellation. Changing flight details or the passenger name is free, and if we cancel you get a full refund. See the <a href="/prices#cancellations">cancellation table</a> and our <a href="/terms#cancellation">terms</a>.' },
@@ -42,10 +43,10 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
     {
       title: 'Cars and luggage',
       faqs: [
-        { q: 'What vehicles do you have?', a: 'A Tesla Model Y, a Tesla Model Y Juniper and a Škoda Enyaq. All are fully electric and take up to four passengers. See <a href="/fleet">our fleet</a>.' },
+        { q: 'What vehicles do you have?', a: std ? 'Two kinds. EV Executive is a Tesla Model Y, a Tesla Model Y Juniper or a Škoda Enyaq, all fully electric. Standard is a comfortable car at a lower price, which may be petrol, diesel or hybrid. You choose when you book. See <a href="/fleet">our fleet</a> and <a href="/standard">Standard cars</a>.' : 'A Tesla Model Y, a Tesla Model Y Juniper and a Škoda Enyaq. All are fully electric and take up to four passengers. See <a href="/fleet">our fleet</a>.' },
         { q: 'How much luggage can I bring?', a: 'Up to four medium to large suitcases plus cabin bags in the Teslas, and up to five in the Škoda Enyaq. For golf clubs, pushchairs or anything bulky, tell us when you book.' },
         { q: 'Do you provide child seats?', a: 'Tell us when you book if you are travelling with a child who needs a car or booster seat, and we will make arrangements where we can.' },
-        { q: 'How many passengers can travel?', a: 'Up to four per car. For larger groups, ask about booking two cars.' },
+        { q: 'How many passengers can travel?', a: std ? 'Up to four in an EV Executive car. The booking form shows what is available for a larger group, or ask us for a quote.' : 'Up to four per car. For larger groups, ask about booking two cars.' },
       ],
     },
     {
@@ -69,7 +70,7 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
       title: 'Our Electric Fleet | Tesla Model Y & Škoda Enyaq | EV Exec',
       description: 'EV Exec’s fully electric fleet: Tesla Model Y, Tesla Model Y Juniper and Škoda Enyaq. Up to four passengers and five suitcases, cleaned before every journey.',
       eyebrow: 'Our fleet',
-      h1: 'A fully electric fleet, <span>kept immaculate</span>',
+      h1: std ? 'Our EV Executive fleet, <span>kept immaculate</span>' : 'A fully electric fleet, <span>kept immaculate</span>',
       crumb: 'Fleet',
       lead: 'Three premium electric cars, chosen for quiet, comfort and boot space rather than for the badge. Every journey is in a car that has been cleaned and checked since its last passenger.',
       hero: { media: { img: 'ev-exec-tesla-model-y-navy-1000', alt: 'EV Exec navy Tesla Model Y at night with an airport control tower behind', w: 1000, h: 787 } },
@@ -88,7 +89,8 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
 <li><strong>Cleaned before every journey,</strong> inside and out.</li>
 </ul>`,
         },
-        { type: 'co2', eyebrow: 'Zero emissions travel', title: 'Your CO\u2082 saving', intro: 'Every EV Exec journey is fully electric. See roughly how much CO\u2082 you avoid compared with a typical petrol taxi.' },
+        { type: 'co2', eyebrow: 'Zero emissions travel', title: 'Your CO\u2082 saving', intro: `Every ${std ? 'EV Executive' : 'EV Exec'} journey is fully electric. See roughly how much CO\u2082 you avoid compared with a typical petrol taxi.` },
+        ...(std ? [{ type: 'classes', id: 'compare', eyebrow: 'Also from EV Exec', title: 'Prefer to pay less?', intro: 'Choose Standard for the same journey at a lower price. You pick when you book.' }] : []),
         { type: 'cta', title: 'Book your transfer', text: 'Up to four passengers, fixed prices, flight monitoring included.' },
       ],
     },
@@ -175,7 +177,8 @@ module.exports = ({ bookHref, quoteHref, BUSINESS, PRICES, RATING, gbp }) => {
         offers: Object.values(PRICES).map((p) => ({ name: `${p.name}, one way`, price: p.oneWay })),
       },
       sections: [
-        { type: 'prices', eyebrow: 'Airport transfers', title: 'Airport price list', intro: 'One way and return, per car, from any address on the Fylde Coast.', note: `For up to four passengers with standard luggage. Airport drop-off and pickup charges are included. Extra stops on the way are £5 each, added in the booking form. Other airports, extra luggage and pickups outside our area are <a class="gold" href="${quoteHref('airport')}">quoted on request</a>.` },
+        { type: 'prices', eyebrow: 'Airport transfers', title: std ? 'EV Executive price list' : 'Airport price list', intro: 'One way and return, per car, from any address on the Fylde Coast.', note: `For up to four passengers with standard luggage. Airport drop-off and pickup charges are included. Extra stops on the way are £5 each, added in the booking form. Other airports, extra luggage and pickups outside our area are <a class="gold" href="${quoteHref('airport')}">quoted on request</a>.` },
+        ...(std ? [{ type: 'prose', id: 'standard', eyebrow: 'Standard', title: 'Standard costs less', html: '<p>Standard is a comfortable car at a lower price, with the same fixed-price promise, flight monitoring and cancellation terms. The booking form shows both prices for your journey before you book. <a href="/standard">See Standard cars and prices</a>.</p>' }] : []),
         {
           type: 'cards', id: 'how-pricing-works', cols: 3, eyebrow: 'How pricing works', title: 'What the price includes',
           items: [
