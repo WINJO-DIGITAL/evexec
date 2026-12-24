@@ -27,13 +27,22 @@ Live in all three apps and the database since 24/12/2026, but **switched off**: 
 
 To stop taking Standard bookings, switch it off in Settings, Prices.
 
-## Terms wording to approve (not published)
+## Terms wording to approve (version 5, not published)
 
-Section 17 today says EV Exec operates "a fleet of electric vehicles". Once Standard is on sale that is untrue. Suggested:
+Checked against the law on 24/12/2026; sources and reasons in `docs/legal/audit-2026-11-12.md`. Cancellation charges and times do not change.
 
-> We offer two vehicle classes. EV Executive is a fully electric car (currently a Tesla Model Y, a Tesla Model Y Juniper or a Škoda Enyaq). Standard is a comfortable licensed car, which may be petrol, diesel or hybrid. The class you chose is shown on your booking. If we cannot provide it, we will tell you before the journey. If we offer EV Executive in place of Standard, you pay no more. If we offer Standard in place of EV Executive, you can accept it at the Standard price for that journey, and we refund any difference, or cancel for a full refund.
+- **Section 1:** "providing premium airport transfers and private hire" becomes "providing airport transfers and private hire".
+- **Section 3 (what the price includes):** "Up to 4 passengers" becomes "The number of passengers and suitcases shown for the vehicle you booked". "All charging and running costs" becomes "All fuel, charging and running costs".
+- **Section 6 (changes), added:** "You can ask to change to the other vehicle class. We will tell you the new price first, and the change applies only if you agree to it."
+- **Section 9 (if we cannot provide the journey):** "offer another of our cars" becomes "offer another of our cars of the class you booked", and this is added:
 
-Section 12 ("up to 4 passengers") should say "up to the number shown for the vehicle you booked". This wording has **not** been checked against the CMA guidance or consumer law yet; do that, and record it in `docs/legal/audit-2026-11-12.md`, before publishing.
+> **Your vehicle class.** If we cannot provide the class you booked, we will tell you as soon as we can and before the journey. If you booked Standard and we send an EV Executive car, you pay no more. If you booked EV Executive and we can only offer Standard, it is your choice: travel in Standard at our Standard price for that journey, or a lower price we agree with you if there is none, and we refund the difference; or cancel and we refund everything you paid for that journey. We will not send Standard in place of EV Executive unless you agree. We make refunds within 14 days, to the payment method you used, with no fee. This does not affect your rights under the Consumer Rights Act 2015.
+
+- **Section 12:** "Each of our vehicles can accommodate up to 4 passengers per journey" becomes "Each vehicle carries up to the number of passengers shown for it when you book".
+- **Section 13 (luggage):** the allowance becomes "the number of suitcases shown for the vehicle you booked, alongside cabin bags".
+- **Section 17:** the first sentence becomes "We offer two vehicle classes. **EV Executive** is a fully electric car (currently a Tesla Model Y, a Tesla Model Y Juniper or a Škoda Enyaq). **Standard** is a comfortable car, which may be petrol, diesel or hybrid. The class you chose is shown in your booking confirmation. Every vehicle is licensed for private hire, insured, and kept clean and well maintained." This must be true of every car before it is published.
+
+To publish once approved: the steps under "Changing the terms in future" in the audit document, in the website and the Operator app's copy.
 
 ## Known limits
 
