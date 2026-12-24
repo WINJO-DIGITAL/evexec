@@ -559,7 +559,7 @@ User asked for better layout and functions, colours and loading kept. All in `ac
 
 The points could not be spent on anything, so the scheme is gone from the website: portal (points panel, tier, history, the "Client Benefits" page and the flat 12 kg per trip CO2 figure), booking page, homepage chat answers, header menu and privacy policy. `/account#account/rewards` opens Home. `GET /api/account/profile` no longer returns points.
 
-- **Database:** `supabase/pending/20261223120000_stop_privilege_points.sql` switches off the award trigger and `sync_my_points()`. **Not applied yet** (no database access from that session): run it in the Supabase SQL editor, move the file to `migrations/`, then rebuild the baseline. Until then points are still counted silently, and nothing shows them. Existing `points_transactions` rows are kept.
+- **Database:** `supabase/migrations/20261223120000_stop_privilege_points.sql` switches off the award trigger and `sync_my_points()`. **Applied to live** by the owner in the Supabase SQL editor (confirmed 24/12/2026, "Success"). The baseline has not been rebuilt yet (needs database access; steps in `supabase/baseline/README.md`). Existing `points_transactions` rows are kept.
 - **Other businesses:** the optional "Loyalty Points Name" in the Operator app (Settings, Legal) stays. EV Exec should clear it if it says Privilege Points.
 - `npm run build:legal` stops until `brand.legal.responsibilities_confirmed` is in `scripts/legal/ev-exec-tenant.js`; only the owner can confirm that, so `privacy.html` was edited by hand to match the template.
 
