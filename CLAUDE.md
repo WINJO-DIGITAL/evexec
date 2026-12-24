@@ -572,10 +572,10 @@ The points could not be spent on anything, so the scheme is gone from the websit
 - **Not built:** automatic repeat bookings (e.g. every Monday). Each trip is still its own request, price and acceptance.
 - Tests: `tests/unit/regular-trips.test.cjs`, `account-portal.test.cjs`, `tests/e2e/02-booking-wizard-ui.spec.ts`, `08-account-portal.spec.ts`.
 
-## Update — 2026-12-24: Standard vehicle option (built, off, not deployed)
+## Update — 2026-12-24: Standard vehicle option (live, switched off)
 
 Two vehicle classes: **EV Executive** (the electric cars) and **Standard** (a comfortable car at a lower price; may be petrol, diesel or hybrid). Design, launch order and limits: `evexec/docs/superpowers/specs/2026-12-24-standard-vehicle-design.md`.
 
-- **Data:** `bookings.vehicle_class` (`executive` / `standard` / null for jobs from before the choice), `drivers.vehicle_class/vehicle_seats/vehicle_bags`, `tenants.standard_pricing` saved only by `update_tenant_standard_pricing`. Migration `evexec/supabase/pending/20261224150000_vehicle_classes.sql`, **not applied**; all three apps work without it. Never use `bookings.vehicle_type` for this: it says "Standard" on every old row.
+- **Data:** `bookings.vehicle_class` (`executive` / `standard` / null for jobs from before the choice), `drivers.vehicle_class/vehicle_seats/vehicle_bags`, `tenants.standard_pricing` saved only by `update_tenant_standard_pricing`. Migration `evexec/supabase/migrations/20261224150000_vehicle_classes.sql`, applied 24/12/2026. Never use `bookings.vehicle_type` for this: it says "Standard" on every old row.
 - **Rules:** never invent or derive a Standard price (blank = not available); a Standard job must never fall back to the EV Executive price; Standard is good value, reliable and comfortable, never "executive" or "chauffeur", never second best; vehicle matching compares class, seats and suitcases only and only advises. It must never claim to check licences or insurance.
 - **Website:** `lib/pricing.js` (`standardFare`), `api/booking` (server sets the price, refuses what cannot be booked), the fifth booking screen in `src/chat-booking` (only when Standard is on offer), and `STANDARD` in `scripts/site/data.js`, the switch for the marketing pages. Tests: `tests/unit/vehicle-class.test.cjs`, `pricing.test.cjs`, `chat-booking.test.cjs`, `tests/e2e/02-booking-wizard-ui.spec.ts`, `supabase/tests/database/vehicle_classes.test.sql`.

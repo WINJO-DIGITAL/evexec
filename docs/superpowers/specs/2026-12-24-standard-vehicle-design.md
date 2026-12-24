@@ -4,7 +4,7 @@ Owner request, 24/12/2026: keep EV Exec's premium electric service and add a low
 
 ## State
 
-Built and tested, **off everywhere**. Not merged, not deployed, and the database change is not applied. With Standard off the booking form, emails and marketing pages are the same as before.
+Live in all three apps and the database since 24/12/2026, but **switched off**: customers cannot see or book Standard until its prices are entered and it is switched on in the Operator app. With Standard off the booking form, emails and marketing pages are the same as before.
 
 ## How it works
 
@@ -19,8 +19,8 @@ Built and tested, **off everywhere**. Not merged, not deployed, and the database
 ## Launch, in this order
 
 1. Owner: confirm with the council and the insurer that every Standard vehicle and driver is licensed and insured for private hire under licence PHO0079.
-2. Owner approves; apply `supabase/pending/20261224150000_vehicle_classes.sql` to the live database, move it to `supabase/migrations/`, rebuild the baseline (`supabase/baseline/README.md`).
-3. Merge and deploy the three apps (each works before or after step 2; Standard only appears after it).
+2. Done 24/12/2026: `20261224150000_vehicle_classes.sql` applied by the owner in the SQL editor.
+3. Done 24/12/2026: the three apps merged and deployed (website #97, Operator app #63, Driver App #28).
 4. Publish new terms (below) as version 5, archiving the current page.
 5. Operator app: enter each driver's vehicle details, then Standard's sizes and prices, and switch it on. Customers can book it from that moment.
 6. Copy the sizes and prices into `STANDARD` in `scripts/site/data.js`, set `live: true`, add photos if there are any, run `npm run build:pages`, deploy.

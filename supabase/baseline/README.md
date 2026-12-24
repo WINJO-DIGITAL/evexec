@@ -11,6 +11,9 @@ the live project.
   `20261112120000_provision_tenant` and `20261112150000_booking_ref_prefix` and `20261112170000_profile_tenant_at_signup` (12/11/2026) (the
   structure change it makes, generated locally on a throwaway database; access-rights lines for the
   `private` helper functions follow the existing pattern).
+- `20261224150000_vehicle_classes` (24/12/2026, applied by the owner in the SQL editor) is added at the
+  end of `schema.sql` as the migration itself. A full rebuild from live is still due; it will also pick up
+  `20261223120000_stop_privilege_points`.
 - It holds no customer data, no secrets and no scheduled jobs. The only row it
   adds is the first business (`ev-exec`, name only) and the four storage buckets.
 - It is **not a migration**. It is never applied to the live project, and it
