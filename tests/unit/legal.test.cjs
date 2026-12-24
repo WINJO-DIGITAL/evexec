@@ -243,3 +243,27 @@ test('the operator responsibilities confirmation is listed until given, and a na
   assert.match(t.text, /Example Software Ltd is not a party to your booking/);
   assert.match(t.text, /not responsible for your journey, our drivers or vehicles, our licences or our insurance/);
 });
+
+// ── Two vehicle classes (terms version 5, approved 24/12/2026, not published) ──
+test('two vehicle classes: the customer chooses, is refunded, and keeps their legal rights', () => {
+  const doc = termsDocument(require('../../scripts/legal/ev-exec-v5'));
+  const t = doc.text;
+  assert.match(t, /We will not send Standard in place of EV Executive unless you agree/);
+  assert.match(t, /If you booked Standard and we send an EV Executive car, you pay no more/);
+  assert.match(t, /refund everything you paid for that journey/);
+  assert.match(t, /refunds within 14 days, to the payment method you used, with no fee/);
+  assert.match(t, /does not affect your rights under the Consumer Rights Act 2015/);
+  assert.match(t, /may be petrol, diesel or hybrid/);
+  assert.doesNotMatch(t, /fleet of electric|up to 4 passengers|premium airport|undefined/i);
+  assert.deepEqual(doc.gaps.map((g) => g.key), ['responsibilities'], 'cannot be published until the owner confirms this');
+  // The cancellation charges are word for word those of version 4.
+  const charges = (tenant) => termsDocument(tenant).sections[4];
+  assert.deepEqual(charges(require('../../scripts/legal/ev-exec-v5')), charges(EV));
+});
+
+test('a business with one kind of vehicle gets none of the class wording', () => {
+  for (const v of [undefined, true, [{ name: 'A', is: 'a car' }], [{ name: 'A', is: 'a car' }, { name: 'B' }]]) {
+    const t = termsDocument({ ...COASTAL, brand: { ...COASTAL.brand, legal: { ...COASTAL.brand.legal, vehicle_classes: v } } }).text;
+    assert.doesNotMatch(t, /vehicle class|unless you agree/i);
+  }
+});

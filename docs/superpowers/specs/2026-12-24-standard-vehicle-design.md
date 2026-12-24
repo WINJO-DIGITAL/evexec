@@ -21,13 +21,15 @@ Live in all three apps and the database since 24/12/2026, but **switched off**: 
 1. Owner: confirm with the council and the insurer that every Standard vehicle and driver is licensed and insured for private hire under licence PHO0079.
 2. Done 24/12/2026: `20261224150000_vehicle_classes.sql` applied by the owner in the SQL editor.
 3. Done 24/12/2026: the three apps merged and deployed (website #97, Operator app #63, Driver App #28).
-4. Publish new terms (below) as version 5, archiving the current page.
+4. Owner confirms the operator responsibilities statement; publish terms version 5 (approved, below), archiving the current page.
 5. Operator app: enter each driver's vehicle details, then Standard's sizes and prices, and switch it on. Customers can book it from that moment.
 6. Copy the sizes and prices into `STANDARD` in `scripts/site/data.js`, set `live: true`, add photos if there are any, run `npm run build:pages`, deploy.
 
 To stop taking Standard bookings, switch it off in Settings, Prices.
 
-## Terms wording to approve (version 5, not published)
+## Terms wording (version 5): approved by the owner 24/12/2026, not published
+
+Built into the template (`lib/legal/terms.js`, `vehicle_classes`) with EV Exec's version 5 details in `scripts/legal/ev-exec-v5.js`; tested in `tests/unit/legal.test.cjs`. The live page is still version 4. Publishing is blocked until the owner confirms the operator responsibilities statement (`docs/legal/operator-responsibilities.md`): that is theirs to give, so never set it for them. At launch: record the confirmation, follow "Changing the terms in future" in the audit document (archive version 4 as `/terms-v4`, bump both apps to version 5 with the same charges, set the effective date), and build.
 
 Checked against the law on 24/12/2026; sources and reasons in `docs/legal/audit-2026-11-12.md`. Cancellation charges and times do not change.
 
