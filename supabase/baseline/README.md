@@ -12,8 +12,11 @@ the live project.
   structure change it makes, generated locally on a throwaway database; access-rights lines for the
   `private` helper functions follow the existing pattern).
 - `20261224150000_vehicle_classes` (24/12/2026, applied by the owner in the SQL editor) is added at the
-  end of `schema.sql` as the migration itself. A full rebuild from live is still due; it will also pick up
-  `20261223120000_stop_privilege_points`.
+  end of `schema.sql` as the migration itself. On 27/12/2026 the migrations live had and this file did not
+  (14/11 to 02/12/2026, `20261223120000`, `20261227120000`, `20261227130000`) were added the same way, and the
+  result compared with live: columns, constraints, indexes, policies, triggers, row-level security, function
+  rights and realtime tables are identical, and 83 of 84 functions (`update_tenant_legal` differs only in
+  comments and blank lines). Table, sequence, schema and default rights were not compared.
 - It holds no customer data, no secrets and no scheduled jobs. The only row it
   adds is the first business (`ev-exec`, name only) and the four storage buckets.
 - It is **not a migration**. It is never applied to the live project, and it

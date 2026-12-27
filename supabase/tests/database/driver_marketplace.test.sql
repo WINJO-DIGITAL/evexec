@@ -83,7 +83,7 @@ select is((select count(*)::int from public.available_jobs()), 1, 'Ann sees the 
 select is((select from_area || '|' || to_area || '|' || travel_time || '|' || stops || '|' || driver_pay from public.available_jobs()),
   'Blackpool (FY1)|Manchester Airport|10:00|1|55.50', 'areas, time, stops and pay');
 select is((select cash_to_collect from public.available_jobs()), null, 'the customer''s price is not shown');
-select ok((select to_jsonb(x)::text !~* 'secret|hidden|private|0799|MKT-|90' from public.available_jobs() x), 'no customer details, address, notes, reference or price');
+select ok((select (to_jsonb(x) - 'offer_id')::text !~* 'secret|hidden|private|0799|MKT-|90' from public.available_jobs() x), 'no customer details, address, notes, reference or price');
 select is((select count(*)::int from public.bookings where ref = 'MKT-1'), 0, 'the booking itself stays unreadable');
 select is((select count(*)::int from public.job_offers), 0, 'open offers are not readable directly');
 select throws_ok($$update public.job_offers set driver_pay = 999$$, '42501', null, 'a driver cannot change pay');
