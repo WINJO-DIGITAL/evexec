@@ -4,7 +4,7 @@ Owner request, 24/12/2026: keep EV Exec's premium electric service and add a low
 
 ## State
 
-Built and tested, **off everywhere**. Not merged, not deployed, and the database change is not applied. With Standard off the booking form, emails and marketing pages are the same as before.
+Live in all three apps and the database since 24/12/2026, but **switched off**: customers cannot see or book Standard until its prices are entered and it is switched on in the Operator app. With Standard off the booking form, emails and marketing pages are the same as before.
 
 ## How it works
 
@@ -19,21 +19,32 @@ Built and tested, **off everywhere**. Not merged, not deployed, and the database
 ## Launch, in this order
 
 1. Owner: confirm with the council and the insurer that every Standard vehicle and driver is licensed and insured for private hire under licence PHO0079.
-2. Owner approves; apply `supabase/pending/20261224150000_vehicle_classes.sql` to the live database, move it to `supabase/migrations/`, rebuild the baseline (`supabase/baseline/README.md`).
-3. Merge and deploy the three apps (each works before or after step 2; Standard only appears after it).
-4. Publish new terms (below) as version 5, archiving the current page.
+2. Done 24/12/2026: `20261224150000_vehicle_classes.sql` applied by the owner in the SQL editor.
+3. Done 24/12/2026: the three apps merged and deployed (website #97, Operator app #63, Driver App #28).
+4. Owner confirms the operator responsibilities statement; publish terms version 5 (approved, below), archiving the current page.
 5. Operator app: enter each driver's vehicle details, then Standard's sizes and prices, and switch it on. Customers can book it from that moment.
 6. Copy the sizes and prices into `STANDARD` in `scripts/site/data.js`, set `live: true`, add photos if there are any, run `npm run build:pages`, deploy.
 
 To stop taking Standard bookings, switch it off in Settings, Prices.
 
-## Terms wording to approve (not published)
+## Terms wording (version 5): approved by the owner 24/12/2026, not published
 
-Section 17 today says EV Exec operates "a fleet of electric vehicles". Once Standard is on sale that is untrue. Suggested:
+Built into the template (`lib/legal/terms.js`, `vehicle_classes`) with EV Exec's version 5 details in `scripts/legal/ev-exec-v5.js`; tested in `tests/unit/legal.test.cjs`. The live page is still version 4. Publishing is blocked until the owner confirms the operator responsibilities statement (`docs/legal/operator-responsibilities.md`): that is theirs to give, so never set it for them. At launch: record the confirmation, follow "Changing the terms in future" in the audit document (archive version 4 as `/terms-v4`, bump both apps to version 5 with the same charges, set the effective date), and build.
 
-> We offer two vehicle classes. EV Executive is a fully electric car (currently a Tesla Model Y, a Tesla Model Y Juniper or a Škoda Enyaq). Standard is a comfortable licensed car, which may be petrol, diesel or hybrid. The class you chose is shown on your booking. If we cannot provide it, we will tell you before the journey. If we offer EV Executive in place of Standard, you pay no more. If we offer Standard in place of EV Executive, you can accept it at the Standard price for that journey, and we refund any difference, or cancel for a full refund.
+Checked against the law on 24/12/2026; sources and reasons in `docs/legal/audit-2026-11-12.md`. Cancellation charges and times do not change.
 
-Section 12 ("up to 4 passengers") should say "up to the number shown for the vehicle you booked". This wording has **not** been checked against the CMA guidance or consumer law yet; do that, and record it in `docs/legal/audit-2026-11-12.md`, before publishing.
+- **Section 1:** "providing premium airport transfers and private hire" becomes "providing airport transfers and private hire".
+- **Section 3 (what the price includes):** "Up to 4 passengers" becomes "The number of passengers and suitcases shown for the vehicle you booked". "All charging and running costs" becomes "All fuel, charging and running costs".
+- **Section 6 (changes), added:** "You can ask to change to the other vehicle class. We will tell you the new price first, and the change applies only if you agree to it."
+- **Section 9 (if we cannot provide the journey):** "offer another of our cars" becomes "offer another of our cars of the class you booked", and this is added:
+
+> **Your vehicle class.** If we cannot provide the class you booked, we will tell you as soon as we can and before the journey. If you booked Standard and we send an EV Executive car, you pay no more. If you booked EV Executive and we can only offer Standard, it is your choice: travel in Standard at our Standard price for that journey, or a lower price we agree with you if there is none, and we refund the difference; or cancel and we refund everything you paid for that journey. We will not send Standard in place of EV Executive unless you agree. We make refunds within 14 days, to the payment method you used, with no fee. This does not affect your rights under the Consumer Rights Act 2015.
+
+- **Section 12:** "Each of our vehicles can accommodate up to 4 passengers per journey" becomes "Each vehicle carries up to the number of passengers shown for it when you book".
+- **Section 13 (luggage):** the allowance becomes "the number of suitcases shown for the vehicle you booked, alongside cabin bags".
+- **Section 17:** the first sentence becomes "We offer two vehicle classes. **EV Executive** is a fully electric car (currently a Tesla Model Y, a Tesla Model Y Juniper or a Škoda Enyaq). **Standard** is a comfortable car, which may be petrol, diesel or hybrid. The class you chose is shown in your booking confirmation. Every vehicle is licensed for private hire, insured, and kept clean and well maintained." This must be true of every car before it is published.
+
+To publish once approved: the steps under "Changing the terms in future" in the audit document, in the website and the Operator app's copy.
 
 ## Known limits
 

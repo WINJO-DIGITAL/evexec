@@ -2,9 +2,9 @@
 
 Kept up to date by the engineering loop (assess, plan, build, test, fix, review, repeat). Read this first to pick up the work.
 
-## Built 24/12/2026, waiting on the owner: Standard vehicle option
+## Live 24/12/2026, switched off: Standard vehicle option
 
-A lower-priced Standard class beside EV Executive, in the website, Operator app and Driver App. Off everywhere; not merged, not deployed, database change not applied. Design, launch steps and what the owner must do: `docs/superpowers/specs/2026-12-24-standard-vehicle-design.md`.
+A lower-priced Standard class beside EV Executive, in the website, Operator app and Driver App. Deployed, database change applied, not on sale until the owner enters prices, new terms are published and it is switched on. Design, launch steps and what the owner must do: `docs/superpowers/specs/2026-12-24-standard-vehicle-design.md`.
 
 ## Built 14/11/2026 (merged to main; deploy waits for the owner's go-ahead)
 
@@ -98,7 +98,15 @@ A multi-tenant booking, dispatch and payments platform. Winjo Digital owns the p
 
 ## Known bugs
 
-None open that affect the live business.
+- [x] Operator app: assigning a driver showed "updated is not defined" and the old driver. Fixed and live 27/12/2026 (owner confirmed).
+- [ ] Assigning by hand can double-book a driver on website bookings: `prevent_driver_double_booking` skips bookings with no `pickup_time` (found 27/12/2026). Needs the owner's yes before changing.
+
+## Driver marketplace (27/12/2026): live
+
+- [x] Both database files (marketplace, return journey in confirmation texts) applied by the owner, moved to `supabase/migrations/` and added to the baseline.
+- [x] `job-offer-push` edge function deployed with JWT verification off (27/12/2026).
+- [x] The three repos merged.
+- [ ] Try one test job with one driver (send, notification, accept).
 
 ## Test results (13/11/2026)
 

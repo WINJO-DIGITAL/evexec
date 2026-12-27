@@ -101,6 +101,21 @@ test('queued database and driver-app emails are re-rendered in the new design', 
   assert.match(msg.text, /Hi Tom, reminder text\./);
 });
 
+test('a job taken from the marketplace shows the driver their pay, not the customer price', async () => {
+  const unpaid = { ...B, id: 'b-mkt', payment_method: null };
+  db.bookings.push(unpaid);
+  const send = (type) => renderQueued({ channel: 'email', booking_id: 'b-mkt', type, meta: {} });
+  assert.match((await send('driver_allocated')).text, /£90\.00/, 'assigned by the office: as before');
+  db.job_offers = [{ booking_id: 'b-mkt', driver_pay: 55 }];
+  for (const type of ['driver_allocated', 'driver_reminder_24h', 'driver_reminder_1h', 'job_updated']) {
+    const e = await send(type);
+    assert.match(e.text, /Your pay[\s\S]*£55\.00/, type); assert.doesNotMatch(e.html + e.text + e.subject, /£90/, type);
+  }
+  unpaid.payment_method = 'Cash';
+  assert.match((await send('driver_allocated')).text, /Collect £90\.00 in cash\./, 'cash to collect is still said');
+  assert.doesNotMatch((await renderQueued({ channel: 'email', booking_id: 'b-mkt', type: 'reminder_24h', meta: {} })).text, /£55/, 'never in a customer email');
+});
+
 test('queued rows that must keep their stored email are left alone', async () => {
   assert.equal(await renderQueued({ channel: 'email', booking_id: 'b-1', type: 'received', meta: { label: 'customer_email' } }), null, 'site retry');
   assert.equal(await renderQueued({ channel: 'email', booking_id: 'b-1', type: 'received', meta: {} }), null, 'received for a website booking');
