@@ -98,12 +98,12 @@ A multi-tenant booking, dispatch and payments platform. Winjo Digital owns the p
 
 ## Known bugs
 
-- [ ] Operator app, live since 13/11/2026: assigning a driver saves, but the screen says "updated is not defined" and puts the old driver back. Fixed on `claude/sharp-ride-0eodfx`; needs merging.
+- [x] Operator app: assigning a driver showed "updated is not defined" and the old driver. Fixed and live 27/12/2026 (owner confirmed).
 - [ ] Assigning by hand can double-book a driver on website bookings: `prevent_driver_double_booking` skips bookings with no `pickup_time` (found 27/12/2026). Needs the owner's yes before changing.
 
 ## Driver marketplace (27/12/2026): built, waiting to go live
 
-- [ ] Owner: run `supabase/pending/20261227120000_driver_marketplace.sql`, then move it to `supabase/migrations/` and add it to the baseline.
+- [ ] Owner: run both files in `supabase/pending/` (marketplace, return journey in confirmation texts), then move them to `supabase/migrations/` and add them to the baseline.
 - [ ] Owner: deploy the `job-offer-push` edge function with JWT verification off.
 - [ ] Merge the three repos (needs the owner's "merge"), then try one real job with one driver.
 

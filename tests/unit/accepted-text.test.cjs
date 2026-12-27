@@ -113,6 +113,13 @@ test('accepting with a phone but no email queues only the text', async () => {
     pickup_location: 'Blackpool', airport: 'Manchester Airport', travel_date: '2027-01-05', travel_time: '10:30', quoted_price: 90 });
   assert.equal(rows.length, 1);
   assert.ok(!seen.some((u) => u.includes('api.resend.com')), 'no email');
+  assert.match(rows[0].message, /\n05\/01\/2027 at 10:30\n/, 'one way: just the date');
+
+  // A return: both journeys, each date labelled.
+  rows.length = 0;
+  await sendBookingConfirmed({ id: 'b0000000-0000-4000-8000-000000000004', ref: 'EVX-TEST3', customer_name: 'Sam', customer_email: '', customer_phone: '07123456789',
+    pickup_location: 'Blackpool', airport: 'Manchester Airport', travel_date: '2027-01-14', travel_time: '06:05', return_journey: true, return_date: '2027-01-28', return_time: '23:30', quoted_price: 140 });
+  assert.match(rows[0].message, /Return date: 28\/01\/2027 at 23:30\nOutbound date: 14\/01\/2027 at 06:05/);
 });
 
 // A failed write must be reported, not silently dropped (the cause of the missing confirmation text).
