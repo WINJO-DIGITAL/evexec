@@ -99,7 +99,7 @@ A multi-tenant booking, dispatch and payments platform. Winjo Digital owns the p
 ## Known bugs
 
 - [x] Operator app: assigning a driver showed "updated is not defined" and the old driver. Fixed and live 27/12/2026 (owner confirmed).
-- [ ] Double-booking by hand on website bookings: fixed and tested in `supabase/pending/20261227170000_driver_double_booking.sql`; apply to live once the owner says yes.
+- [x] Double-booking by hand on website bookings: fixed and live 27/12/2026 (`supabase/migrations/20261227142619_driver_double_booking.sql`).
 
 ## Driver marketplace (27/12/2026): live
 
