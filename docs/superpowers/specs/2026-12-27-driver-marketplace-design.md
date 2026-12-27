@@ -28,7 +28,7 @@ Approved by the owner 27/12/2026 ("Yes make the changes using your recommendatio
 
 - **Database** (`20261227120000_driver_marketplace.sql`): `job_offers`, `job_offer_passes`; staff functions `offer_job`, `withdraw_job_offer`; driver functions `available_jobs`, `accept_job_offer`, `pass_job_offer`; triggers that close an offer when the job is assigned, moved, cancelled or finished; the 15-minute sweep. All writes go through the functions.
 - **Edge function** `job-offer-push` (Driver App repo): sends the notifications. Called only by the database, with the existing trigger secret. Records how many phones were reached, so the office can see if notifications are not working.
-- **Operator app:** the marketplace panel in the booking drawer; "In Marketplace" tags in the lists.
+- **Operator app:** one switch, "Choose a Driver | Send to Marketplace", in the booking drawer, the Bookings list, Today and the New Booking form (`DriverChoice.jsx`); marketplace tags in the lists.
 - **Driver App:** the Available screen, with a count on the bottom bar.
 - **Website:** the driver's emails show their pay on a marketplace job.
 
