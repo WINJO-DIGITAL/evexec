@@ -38,7 +38,7 @@ insert into public.drivers (id, name, email, tenant_id) values
 -- second per business with an email (emails). Far enough ahead for the 24 h reminder.
 insert into public.bookings (id, tenant_id, ref, customer_name, customer_phone, customer_email, travel_date, travel_time,
                              status, payment_status, source, assigned_driver_id, pickup_location, dropoff_address, quoted_price)
-select b.id::uuid, b.tenant::uuid, b.ref, 'Jo Customer', '07000000001', b.email, current_date + 10, '09:00',
+select b.id::uuid, b.tenant::uuid, b.ref, 'Jo Customer', '07000000001', b.email, current_date + 10, case when b.email is null then '09:00' else '15:00' end,
        'Dispatched', 'Unpaid', 'operator', b.driver::uuid, '1 Test Street, Southport', 'Liverpool Airport', 90
 from (values
   ('cccccccc-0000-4000-8000-00000000b101', '00000000-0000-0000-0000-000000000001', 'EVX-MSGEV1', null,            'cccccccc-0000-4000-8000-0000000000d1'),
