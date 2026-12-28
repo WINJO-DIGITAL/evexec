@@ -127,7 +127,7 @@ test('queued rows that must keep their stored email are left alone', async () =>
 
 test('test sends: email_sample renders the named email from a real booking', async () => {
   const { SAMPLE_BUILDERS } = require('../../lib/emailQueueRender.js');
-  assert.equal(SAMPLE_BUILDERS.length, 29);
+  assert.equal(SAMPLE_BUILDERS.length, 30);
   for (const builder of SAMPLE_BUILDERS) {
     const out = await renderQueued({ channel: 'email', booking_id: 'b-1', type: 'email_sample', meta: { builder, n: '1/29' } });
     assert.ok(out, builder); assert.match(out.subject, /^\[EV Exec sample 1\/29\] /);
@@ -155,4 +155,14 @@ test('My Account: operator-made and accepted bookings are confirmed, unaccepted 
   assert.equal(customerStatus({ status: 'Unassigned', source: 'website', operator_response: 'accepted' }), 'Trip Confirmed');
   assert.equal(customerStatus({ status: 'Unassigned', source: 'website', operator_response: null }), 'Awaiting Approval');
   assert.equal(customerStatus({ status: 'Cancelled', source: 'website', operator_response: 'rejected' }), 'Cancelled');
+});
+
+test('review request: thanks, one honest-review button, nothing offered, says it is a one-off', () => {
+  const e = C.reviewRequest({ ...B, status: 'Completed' });
+  assert.equal(e.subject, 'How was your journey with EV Exec?');
+  assert.match(e.html, /href="https:\/\/g\.page\/r\/CVPMqDntIQ3xEAE\/review"[^>]*>[\s\S]*?Leave a Google Review/);
+  assert.match(e.text, /https:\/\/g\.page\/r\/CVPMqDntIQ3xEAE\/review/);
+  assert.match(e.text, /Good or bad/);
+  assert.match(e.text, /We only ask once/);
+  assert.doesNotMatch(e.text, /5.star|five.star|discount|£|% off|book again/i, 'no steering, no reward, no selling');
 });
