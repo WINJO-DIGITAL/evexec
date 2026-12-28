@@ -6,30 +6,13 @@ const { refreshBrands, brandFor, named } = require('../../lib/brand');
 const crypto = require('crypto');
 const { dbGet, dbUpdate, isValidUUID } = require('../../lib/supabase');
 const { sendConfirmations } = require('../../lib/notify');
-const { getPrice, journeyLine, isReturnLeg } = require('../../lib/format');
+const { getPrice, journeyLine } = require('../../lib/format');
+const { readyForPayment, readyForCard } = require('../../lib/payable');
 const { parseBody, getRawBody } = require('../../lib/parse');
 const { reconcileCheckoutSession, getStripeSession, expireStripeSession, expectedPence, PAID_OUTCOMES } = require('../../lib/payments');
 const { stripeContext, contextForAccount, ownerTenant, isOwner } = require('../../lib/stripeAccount');
 const stripeEvents = require('../../lib/stripeEvents');
 const policy = require('../../lib/cancellation');
-
-function isUnpaid(status) {
-  return status !== 'Paid' && status !== 'Invoiced';
-}
-
-// Confirmed = the operator accepted it (in the Operator app, which records
-// operator_response, or from the email link, which also sets Dispatched), or
-// the operator made it, and it hasn't been cancelled or completed.
-function isConfirmed(b) {
-  if (!b) return false;
-  if (['Cancelled', 'Completed', 'No Show'].includes(b.status)) return false;
-  if (b.operator_response === 'rejected') return false;
-  // A booking the operator made in the Operator app needs no approval.
-  return b.operator_response === 'accepted' || b.source === 'operator' || ['Dispatched', 'En Route', 'Arrived', 'Passenger On Board'].includes(b.status);
-}
-// The return leg of a return booking (£0) is paid with its outbound booking,
-// never on its own.
-function readyForPayment(b) { return isConfirmed(b) && isUnpaid(b.payment_status) && !isReturnLeg(b); }
 
 function json(res, statusCode, payload) {
   res.statusCode = statusCode;
@@ -87,7 +70,8 @@ async function createStripeSession({ price, description, productName, bookingId,
 // not accepted it yet: the payment page asks, and nothing is paid until it is
 // ticked. Returns an error message, or null once accepted (recorded here).
 async function ensurePolicyAccepted(booking, body) {
-  if (!policy.needsAcceptance(booking)) return null;
+  // After the journey there is nothing left to cancel, so nothing to accept.
+  if (booking.status === 'Completed' || !policy.needsAcceptance(booking)) return null;
   if (body.terms_accepted !== true) return 'Please tick the box to accept the cancellation policy.';
   await policy.recordAcceptance(booking, dbUpdate);
   booking.terms_version = policy.TERMS_VERSION;
@@ -130,7 +114,7 @@ async function handleCreateCheckoutSession(req, res) {
     const operatorLink = existing && booking.ref && (existing.metadata?.booking_ref === booking.ref || existing.client_reference_id === booking.ref);
     if (ours) {
       if (existing.payment_status === 'paid') return json(res, 200, { url: `${successUrl}&session_id=${encodeURIComponent(existing.id)}` });
-      if (existing.status === 'open' && readyForPayment(booking) && existing.amount_total === expectedPence(booking) && existing.url) {
+      if (existing.status === 'open' && readyForCard(booking) && existing.amount_total === expectedPence(booking) && existing.url) {
         return json(res, 200, { url: existing.url });
       }
       if (existing.status === 'open') await expireStripeSession(existing.id, ctx);
@@ -140,7 +124,7 @@ async function handleCreateCheckoutSession(req, res) {
     }
   }
 
-  if (!readyForPayment(booking)) return json(res, 400, { error: 'Booking is not ready for payment' });
+  if (!readyForCard(booking)) return json(res, 400, { error: 'Booking is not ready for payment' });
 
   const price = getPrice(booking);
   if (!price) return json(res, 400, { error: `Price not available yet. Please contact ${brandFor(booking.tenant_id).name || 'us'}.` });

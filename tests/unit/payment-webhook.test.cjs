@@ -98,7 +98,7 @@ global.fetch = async (url, opts = {}) => {
 
   if (u.host === 'api.resend.com') {
     if (failEmail) return json({ message: 'resend down' }, 500);
-    calls.emails.push({ to: body.to, subject: body.subject });
+    calls.emails.push({ to: body.to, subject: body.subject, html: body.html });
     return json({ id: `email_${calls.emails.length}` });
   }
 
@@ -708,4 +708,43 @@ test('connect: the payment check on the booking page reads the session on the bu
   const read = (stripe.seen || []).find(c => c.path === '/v1/checkout/sessions/cs_test_paid1');
   assert.equal(read.auth, 'Bearer sk_test_platform');
   assert.equal(read.account, 'acct_other1');
+});
+
+// ── payment links the office sends (Operator app): method "Payment link" ───
+test('office payment link: a completed, unpaid job can be paid by card, with no cancellation tick and no cash', async () => {
+  operatorReturnBooking({ status: 'Completed', payment_method: 'Payment link', created_at: '2026-12-01T10:00:00Z' });
+  const res = await request('/api/payment/create-checkout-session', { body: JSON.stringify({ bookingId: BOOKING_ID }) });
+  assert.equal(res.status, 200, res.body);
+  assert.equal(stripe.sessions.cs_test_new1.amount_total, 16000);
+  assert.equal((await cash()).status, 400);
+});
+
+test('office payment link: an invoiced job can be paid by card', async () => {
+  operatorReturnBooking({ status: 'Dispatched', payment_status: 'Invoiced', payment_method: 'Payment link' });
+  assert.equal((await checkout()).status, 200);
+});
+
+test('without a payment link a completed or invoiced job stays closed (it may have been paid in cash)', async () => {
+  for (const o of [{ status: 'Completed' }, { status: 'Completed', payment_method: 'Cash' }, { status: 'Dispatched', payment_status: 'Invoiced', payment_method: 'Bank Transfer' }]) {
+    operatorReturnBooking({ payment_status: 'Unpaid', payment_method: null, ...o });
+    assert.equal((await checkout()).status, 400, JSON.stringify(o));
+  }
+  assert.equal(stripe.created, 0);
+});
+
+test('a payment link never opens a paid, cancelled, declined or return-leg booking', async () => {
+  for (const o of [{ payment_status: 'Paid' }, { status: 'Cancelled' }, { status: 'No Show' }, { operator_response: 'rejected' }, { notes: 'Return leg created automatically from return booking.' }]) {
+    operatorReturnBooking({ status: 'Completed', payment_status: 'Unpaid', notes: null, payment_method: 'Payment link', ...o });
+    assert.equal((await checkout()).status, 400, JSON.stringify(o));
+  }
+  assert.equal(stripe.created, 0);
+});
+
+test('office payment link: the payment is recorded, and the receipt does not promise reminders for a finished trip', async () => {
+  Object.assign(booking(), { status: 'Completed', payment_method: 'Payment link' });
+  assert.equal((await sendWebhook(stripeEvent(stripe.sessions.cs_test_paid1))).status, 200);
+  assert.equal(booking().payment_status, 'Paid');
+  assert.equal(booking().payment_method, 'Card');
+  assert.match(customerEmails()[0].html, /Thank you for travelling with us/);
+  assert.doesNotMatch(customerEmails()[0].html, /remind you|until the day/);
 });
