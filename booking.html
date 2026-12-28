@@ -245,7 +245,7 @@ body{
 
   <!-- Accepted: payment options -->
   <div id="panelPayment" class="hidden">
-    <div class="bp-panel">
+    <div class="bp-panel" id="policyPanel">
       <h2>Before you pay: cancellations</h2>
       <p id="policySummary">Free more than 48 hours before pickup. 25% of the fare from 48 hours before, 50% from 24 hours before, and the full fare from 2 hours before, once the driver has set off, or if no one is there to be picked up. If someone you booked for cancels, it counts as your cancellation. Changing flight details or the passenger's name is free. If we cancel, you get a full refund. <a class="gold" id="policyLink" href="/terms#cancellation">Full policy</a></p>
       <label id="policyAcceptRow" class="hidden flex items-start gap-3 mt-4" style="cursor:pointer;color:#fff">
@@ -254,7 +254,7 @@ body{
       </label>
       <p id="policyError" role="alert" class="text-red-400 mt-2 hidden">Please confirm you accept the cancellation policy to continue.</p>
     </div>
-    <div class="grid gap-4 payment-grid" style="grid-template-columns:1fr 1fr">
+    <div class="grid gap-4 payment-grid" id="payGrid" style="grid-template-columns:1fr 1fr">
 
       <div class="bp-panel flex flex-col gap-4 justify-between">
         <div>
@@ -265,7 +265,7 @@ body{
         <p id="cardError" role="alert" class="text-red-400 hidden"></p>
       </div>
 
-      <div class="bp-panel flex flex-col gap-4 justify-between">
+      <div class="bp-panel flex flex-col gap-4 justify-between" id="cashPanel">
         <div>
           <h2>Pay by Cash</h2>
           <p>Pay in cash on the day of travel. Your booking will be confirmed immediately.</p>
@@ -511,9 +511,10 @@ body{
         'This journey is paid with your outbound booking' + (b.outbound_ref ? ' (Ref ' + b.outbound_ref + ')' : '') + ', so there is nothing to pay here.';
       return;
     }
-    if (isConfirmed(b)) {
+    // card_only: the office sent a payment link for a finished or invoiced job.
+    if (isConfirmed(b) || b.card_only) {
       var paid = b.payment_status === 'Paid';
-      if (paid || b.payment_status === 'Invoiced' || isCashChosen(b)) {
+      if (!b.card_only && (paid || b.payment_status === 'Invoiced' || isCashChosen(b))) {
         show('panelConfirmed');
         setHead(onRoad(b) || 'You\'re booked', onRoad(b) ? 'See you soon.' : 'Your transfer is confirmed. We\'ll see you on the day.', 3, b);
         document.querySelector('#panelConfirmed h2').textContent = paid ? 'Paid' : isCashChosen(b) ? 'Paying by cash' : 'On account';
@@ -565,7 +566,15 @@ body{
       } else {
         setupPolicy(b);
         show('panelPayment');
-        setHead('Choose how to pay', 'Good news, we can take your booking. Pay by card now or in cash on the day.', 2, b);
+        if (b.card_only) {
+          hide('cashPanel');
+          document.getElementById('payGrid').style.gridTemplateColumns = '1fr';
+          // After the journey there is nothing left to cancel.
+          if (b.status === 'Completed') hide('policyPanel');
+          setHead('Pay for your journey', b.status === 'Completed' ? 'Thank you for travelling with us. Pay securely by card below.' : 'Pay securely by card below.', b.status === 'Completed' ? null : 2, b);
+        } else {
+          setHead('Choose how to pay', 'Good news, we can take your booking. Pay by card now or in cash on the day.', 2, b);
+        }
         if (payment === 'cancelled') show('panelCancelled');
       }
       return;
@@ -580,7 +589,12 @@ body{
     if (b.status === 'Completed') {
       show('panelConfirmed');
       setHead('Journey complete', 'Thank you for travelling with EV Exec.', 4, b);
-      hide('panelConfirmed');
+      if (b.payment_status === 'Paid' && !b.return_leg) {
+        document.querySelector('#panelConfirmed h2').textContent = 'Paid';
+        document.getElementById('confirmedMsg').textContent = 'There is nothing more to pay.';
+      } else {
+        hide('panelConfirmed');
+      }
       return;
     }
 

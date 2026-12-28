@@ -627,14 +627,14 @@ function payBlock(j) {
   const covers = j.return_journey ? 'Both trips, there and back' : 'This trip';
   let head = '', sub = covers;
   if (j.payment_status === 'Paid') { head = 'Paid'; sub = [isCash(j) ? 'Cash' : j.payment_method, covers].filter(Boolean).join(' · '); }
-  else if (j.payment_status === 'Invoiced') head = 'On invoice';
+  else if (j.payment_status === 'Invoiced' && !j.can_pay) head = 'On invoice';
   else if (isCash(j)) { head = 'Cash to your driver'; }
   else if (j.can_pay) head = 'To pay';
   else if (j.upcoming && j.customer_status === 'Awaiting Approval') { head = 'Nothing to pay yet'; sub = 'You choose card or cash once we confirm'; }
   else if (price) head = 'Fare';
   if (!head) return '';
   return `<div class="pay ${j.can_pay ? 'due-now' : ''}"><div class="pay-top"><div><b>${head}</b><small>${esc(sub)}</small></div>${price ? `<strong>${price}</strong>` : ''}</div>
-    ${j.can_pay ? `<a class="btn btn-gold btn-block" href="/booking?id=${esc(j.id)}">Choose Card or Cash</a>` : ''}</div>`;
+    ${j.can_pay ? `<a class="btn btn-gold btn-block" href="/booking?id=${esc(j.id)}">${j.upcoming && j.payment_status !== 'Invoiced' ? 'Choose Card or Cash' : 'Pay by Card'}</a>` : ''}</div>`;
 }
 const failedBox = `<div class="card empty"><h2 style="font-size:17px;margin:0 0 6px">We could not load your trips</h2><p class="muted" style="margin:0 0 16px">Check your connection and try again.</p><button class="btn btn-gold" data-retry>Try Again</button></div>`;
 

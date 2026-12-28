@@ -60,6 +60,13 @@ test('no payment is asked for a request, a paid or invoiced trip, cash, a return
   }
 });
 
+test('a payment link from the office makes a finished or invoiced trip payable', async () => {
+  for (const over of [{ status: 'Completed' }, { payment_status: 'Invoiced' }]) {
+    assert.equal((await trip({ payment_method: 'Payment link', ...over })).can_pay, true, JSON.stringify(over));
+  }
+  assert.equal((await trip({ payment_method: 'Payment link', status: 'Completed', payment_status: 'Paid' })).can_pay, false);
+});
+
 test('a website trip gets its own working cancel link and free-cancellation deadline', async () => {
   const j = await trip();
   const q = new URL(j.cancel.url, 'https://site.test').searchParams;

@@ -593,3 +593,11 @@ The office can put a job out to all its drivers instead of picking one; the firs
 ## Update — 2026-12-27: confirmation texts name the return journey
 
 User report: a return booking's text gave only the outbound date. Three texts did this (emails were already right): the one the database writes for an office-made booking (`enqueue_operator_customer_notifications`, patched by `evexec/supabase/migrations/20261227130000_confirmation_text_return.sql`, applied 27/12/2026), the Operator app's Accept text (`journeyWhen` in `src/lib/bookingResponseText.ts`) and the drawer's "Text confirmation to customer" (`src/lib/operator/confirmationText.js`). The website's texts already listed the return, but gave the outbound date last with no label; it now says "Outbound date:". One-way texts are unchanged. A text already waiting in Texts to Send keeps its old wording.
+
+## Update — 2026-12-28: payment links from the office use the booking page
+
+The Operator app's "Send Payment Link" now sends `/booking?id=` (it used to make its own Stripe checkout with a second key, which failed, and those links died after 24 hours). All card payments start here.
+
+- **One rule**, `lib/payable.js`: `readyForPayment` (card or cash, as before) and `linkDue` (the office sent a link: `payment_method = 'Payment link'`), which also opens a **completed or invoiced** job for card only. Without a link those stay closed: an old job may have been paid in cash and never marked, so its page must not ask again. The Operator app mirrors it in `src/lib/operator/paymentLink.js`.
+- `/api/booking/get` returns `link_due` and `card_only`; `booking.html` and `lib/tenantSite.js` use them (no cash option, and no cancellation tick once the journey is complete). My Account shows "Pay by Card" for these.
+- The Payment Received email for a finished journey no longer talks about reminders (same change in the Operator app's copy).

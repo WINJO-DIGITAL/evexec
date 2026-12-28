@@ -6,6 +6,7 @@ const { isValidUUID } = require('../../lib/supabase');
 const { normaliseUkPhone } = require('../../lib/notify');
 const { stripeRequest, getOrCreateStripeCustomer } = require('../../lib/stripeCustomer');
 const { getPrice, getStops, isReturnLeg } = require('../../lib/format');
+const { linkDue } = require('../../lib/payable');
 const { generateToken } = require('../../lib/token');
 const { refreshBrands } = require('../../lib/brand');
 const { refreshPricing, vehicleClassesReady } = require('../../lib/pricing');
@@ -267,7 +268,9 @@ const CONFIRMED = ['Trip Confirmed', 'Driver Confirmed', 'Driver En Route', 'Dri
 
 // Same rule as the payment page (api/payment readyForPayment): confirmed, not
 // paid or on account, and not a return leg. Cash already chosen needs nothing.
+// A payment link from the office also makes a finished or invoiced job payable.
 function canPay(b) {
+  if (linkDue(b)) return Boolean(getPrice(b));
   return CONFIRMED.includes(customerStatus(b)) && b.operator_response !== 'rejected' &&
     !['Paid', 'Invoiced'].includes(b.payment_status) && !isReturnLeg(b) && Boolean(getPrice(b)) &&
     String(b.payment_method || '').toLowerCase() !== 'cash';
