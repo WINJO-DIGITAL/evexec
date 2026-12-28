@@ -8,6 +8,7 @@ const E = require('../../lib/emailContent');
 const { journeyLine, fmtDate, fmtTime, emailJourneyHtml, paymentLine } = require('../../lib/format');
 const { logMany } = require('../../lib/notifyLog');
 const { sendOrQueue } = require('../../lib/notificationQueue');
+const { sendReviewRequests } = require('../../lib/reviewRequests');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://yoltkmhtxwluqxxpewbl.supabase.co';
 
@@ -276,8 +277,13 @@ module.exports = async function handler(req, res) {
       sendReminders(pending1, '24hr', driversById)
     ]);
 
+    // Yesterday's customers are asked for a review, after the reminders and
+    // never at their expense: a problem here is logged, not returned as an error.
+    const reviews = await sendReviewRequests(today)
+      .catch((err) => { console.error('Review requests failed:', err.message || err); return null; });
+
     res.statusCode = 200;
-    res.end(JSON.stringify({ ok: true, week7: sent7, day1: sent1 }));
+    res.end(JSON.stringify({ ok: true, week7: sent7, day1: sent1, reviews }));
   } catch (err) {
     console.error('Reminder trigger error:', err);
     res.statusCode = 500;

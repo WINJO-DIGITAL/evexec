@@ -9,6 +9,7 @@ module.exports = {
   name: 'EV Exec', contact_email: 'book@evexec.co.uk', contact_phone: '07721070370',
   brand: {
     licence: 'PHO0079',
+    review_url: 'https://g.page/r/CVPMqDntIQ3xEAE/review', // built in (lib/brand.js EV_EXEC), not in the row
     legal: {
       status: 'sole trader', base: 'Blackpool, Lancashire', area: 'Blackpool and the Fylde Coast',
       service: 'premium airport transfers and private hire',
