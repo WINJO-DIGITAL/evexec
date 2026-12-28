@@ -17,7 +17,7 @@ the live project.
   result compared with live: columns, constraints, indexes, policies, triggers, row-level security, function
   rights and realtime tables are identical, and 83 of 84 functions (`update_tenant_legal` differs only in
   comments and blank lines). Table, sequence, schema and default rights were not compared.
-- `20261228160000_review_request_texts` (28/12/2026) is added at the end as the migration itself.
+- `20261228160404_review_request_texts` (28/12/2026) is added at the end as the migration itself.
 - It holds no customer data, no secrets and no scheduled jobs. The only row it
   adds is the first business (`ev-exec`, name only) and the four storage buckets.
 - It is **not a migration**. It is never applied to the live project, and it
