@@ -134,12 +134,13 @@ html.evx-mega-open .evx-scrim{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.evx-mmenu details[open]>.evx-mm-sub{animation:none}.evx-mm-top>.evx-chev{transition:none}}
 
 /* Footer (original homepage footer layout) */
-.evx-footer{position:relative;z-index:1;padding:44px 24px 28px;border-top:1px solid rgba(255,255,255,.08);font-family:Jost,Arial,sans-serif;color:rgba(255,255,255,.6);font-size:14.5px}
+.evx-footer{position:relative;z-index:1;padding:56px 24px 32px;border-top:1px solid rgba(255,255,255,.08);font-family:Jost,Arial,sans-serif;color:rgba(255,255,255,.6);font-size:14.5px}
 .evx-foot-grid{max-width:1280px;margin:0 auto;display:grid;gap:34px}
-@media(max-width:759px){.evx-foot-grid{grid-template-columns:1fr 1fr;gap:28px 18px}.evx-foot-brand{grid-column:1/-1}.evx-foot-grid>div:last-child{grid-column:1/-1}.evx-foot-grid>div:last-child ul{grid-template-columns:1fr 1fr;column-gap:18px}}
-@media(min-width:760px){.evx-foot-grid{grid-template-columns:1.3fr 1fr 1fr 1fr}}
-.evx-footer h2,.evx-footer .evx-foot-h{font:700 15px Jost,Arial,sans-serif;color:#fff;margin:0 0 14px}
-.evx-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+@media(max-width:1023px){.evx-foot-grid{grid-template-columns:1fr 1fr;gap:36px 18px}.evx-foot-brand{grid-column:1/-1}}
+@media(min-width:760px) and (max-width:1023px){.evx-foot-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1024px){.evx-foot-grid{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr}}
+.evx-footer h2,.evx-footer .evx-foot-h{font:600 14px Jost,Arial,sans-serif;letter-spacing:.1em;color:#d5a538;margin:0 0 16px}
+.evx-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .evx-footer a{color:inherit;text-decoration:none}
 .evx-footer a:hover{color:#d5a538}
 .evx-foot-brand p{margin:14px 0 0;max-width:320px;line-height:1.6}
@@ -149,8 +150,13 @@ html.evx-mega-open .evx-scrim{opacity:1;visibility:visible}
 .evx-g{display:inline-block;width:12px;height:12px;padding:3px;margin-right:7px;vertical-align:-5px;border-radius:50%;background:#fff;box-sizing:content-box}
 .evx-nap{font-style:normal;display:grid;gap:5px;margin-top:14px}
 .evx-nap strong{color:#fff}
-.evx-social{display:flex;gap:16px;margin-top:4px}
-.evx-foot-base{max-width:1280px;margin:34px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:12.5px;color:rgba(255,255,255,.45)}
+.evx-social{display:flex;justify-content:center;gap:20px;margin-top:40px}
+.evx-social a{display:grid;place-items:center;width:44px;height:44px;color:rgba(255,255,255,.88)}
+.evx-social svg{width:21px;height:21px;fill:currentColor}
+.evx-foot-base{margin:28px -24px 0;padding:28px 24px 0;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
+.evx-footer .evx-pay{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 20px}
+.evx-pay img{display:block;width:48px;height:30px}
+@media(max-width:379px){.evx-footer .evx-pay{gap:6px}.evx-pay img{width:40px;height:25px}}
 .evx-foot-base p{margin:0}
 /* Sticky Book / Quote bar on phones. site.js slides it away while a page's
    own Book / Quote buttons or a booking form are on screen. */

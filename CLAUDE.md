@@ -602,6 +602,12 @@ The Operator app's "Send Payment Link" now sends `/booking?id=` (it used to make
 - `/api/booking/get` returns `link_due` and `card_only`; `booking.html` and `lib/tenantSite.js` use them (no cash option, and no cancellation tick once the journey is complete). My Account shows "Pay by Card" for these.
 - The Payment Received email for a finished journey no longer talks about reminders (same change in the Operator app's copy).
 
+## Update — 2026-12-29: footer with social icons and payment badges
+
+Owner request, laid out like the Jackson's Kitchens footer: brand and contact, link columns (Services, Airports & Prices, Areas, Company), centred Facebook and Instagram icons, then a line, the payment badges and the copyright/licence. Source: `footer()` in `scripts/site/chrome.js` (`SOCIAL`, `PAYMENTS`), styles in `chrome.css`, badges in `public/images/pay/`.
+
+- **Only show ways to pay the checkout really takes.** `api/payment` creates Stripe sessions with `payment_method_types[] = card`: Visa, Mastercard, Amex, Apple Pay, Google Pay. No PayPal or Klarna unless the checkout adds them.
+
 ## Update — 2026-12-28: Google review requests
 
 Owner request. The morning after a journey each customer is asked **once, ever** for a Google review: by email when there is one, otherwise a two-tap text for the office (Today, Texts to Send). Never both. No Twilio, no new cron, no new cost.
