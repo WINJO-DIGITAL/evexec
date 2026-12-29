@@ -79,8 +79,8 @@ select is_empty(
   $$ select src || ' ' || kind from msg where content ~* 'undefined|null|\{\}' $$,
   'no message shows a blank placeholder'
 );
-select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000002' and src = 'task' and body like 'Coastal Cars: Hi Jo Customer,%'),
-  'Coastal Cars confirmation text opens with its own name');
+select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000002' and src = 'task' and body like 'Hi Jo Customer, your Coastal Cars airport transfer is booked.%'),
+  'Coastal Cars confirmation text names it in the first line');
 select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000002' and kind = 'driver_allocated' and body like 'Coastal Cars NEW JOB %'),
   'Coastal Cars driver job text names its own business');
 select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000002' and kind = 'received' and subject = 'Your Coastal Cars airport transfer is booked (Ref EVX-MSGCO2)'),
@@ -88,7 +88,7 @@ select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-0
 select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000002' and kind = 'received'
                   and whole like '%07123 456789%' and whole like '%PHO1234%' and whole like '%coastal.test%' and whole like '%Airport transfers from Southport%'),
   'Coastal Cars emails carry its own number, licence, web address and tagline');
-select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000003' and src = 'task' and body like 'Bare Business: Hi Jo Customer,%'),
+select ok(exists (select 1 from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000003' and src = 'task' and body like 'Hi Jo Customer, your Bare Business airport transfer is booked.%'),
   'a business with only a name gets its own name, nothing else filled in');
 select is_empty(
   $$ select kind from msg where tenant_id = 'cccccccc-0000-4000-8000-000000000003' and whole ~* 'Questions\?|tel:|licence' $$,
@@ -97,11 +97,11 @@ select is_empty(
 -- ─── EV Exec reads exactly as before ────────────────────────────────────────
 
 select is((select body from msg where kind = 'confirmation' and tenant_id = '00000000-0000-0000-0000-000000000001'),
-  'EV Exec: Hi Jo Customer, your airport transfer (' || to_char(current_date + 10, 'DD/MM/YYYY') || ' 09:00) is booked. Ref EVX-MSGEV1.',
-  'EV Exec confirmation text is unchanged');
+  e'Hi Jo Customer, your EV Exec airport transfer is booked.\n\nPickup: ' || to_char(current_date + 10, 'DD/MM/YYYY') || e' at 09:00\n\nBooking reference: EVX-MSGEV1',
+  'EV Exec confirmation text, in sections');
 select is((select body from msg where kind = 'cancellation' and tenant_id = '00000000-0000-0000-0000-000000000001'),
-  'EV Exec: your booking EVX-MSGEV1 has been cancelled. Please contact us if this is unexpected.',
-  'EV Exec cancellation text is unchanged');
+  e'EV Exec: your booking EVX-MSGEV1 has been cancelled.\n\nPlease contact us if this is unexpected.',
+  'EV Exec cancellation text, in sections');
 select is((select subject from msg where kind = 'received' and tenant_id = '00000000-0000-0000-0000-000000000001'),
   'Your EV Exec airport transfer is booked (Ref EVX-MSGEV2)',
   'EV Exec confirmation email subject is unchanged');
