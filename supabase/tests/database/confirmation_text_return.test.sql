@@ -17,11 +17,11 @@ from (values
 create function pg_temp.txt(p_ref text) returns text language sql as $$
   select t.message from public.operator_sms_tasks t join public.bookings b on b.id = t.booking_id where b.ref = p_ref and t.kind = 'confirmation' $$;
 
-select is(pg_temp.txt('EVX-RT1'), 'EV Exec: Hi Jo Customer, your airport transfer (14/01/2030 06:05) is booked. Ref EVX-RT1.', 'one way: exactly as before');
-select is(pg_temp.txt('EVX-RT2'), 'EV Exec: Hi Jo Customer, your airport transfer (14/01/2030 06:05) and return (28/01/2030 23:30) are booked. Ref EVX-RT2.', 'a return names both journeys');
-select is(pg_temp.txt('EVX-RT3'), 'EV Exec: Hi Jo Customer, your airport transfer (14/01/2030 06:05) and return (28/01/2030) are booked. Ref EVX-RT3.', 'no return time yet');
-select is(pg_temp.txt('EVX-RT4'), 'EV Exec: Hi Jo Customer, your airport transfer (14/01/2030 06:05) and return journey are booked. Ref EVX-RT4.', 'no return date yet');
-select ok((select body like '%and return (28/01/2030 23:30) are booked.%' from public.notification_queue q join public.bookings b on b.id = q.booking_id where b.ref = 'EVX-RT5' and q.type = 'received'), 'the email body says the same');
+select is(pg_temp.txt('EVX-RT1'), e'Hi Jo Customer, your EV Exec airport transfer is booked.\n\nPickup: 14/01/2030 at 06:05\n\nBooking reference: EVX-RT1', 'one way: the pickup, one blank line between sections');
+select is(pg_temp.txt('EVX-RT2'), e'Hi Jo Customer, your EV Exec airport transfer is booked.\n\nOutbound: 14/01/2030 at 06:05\nReturn: 28/01/2030 at 23:30\n\nBooking reference: EVX-RT2', 'a return names both journeys');
+select is(pg_temp.txt('EVX-RT3'), e'Hi Jo Customer, your EV Exec airport transfer is booked.\n\nOutbound: 14/01/2030 at 06:05\nReturn: 28/01/2030, time to be confirmed\n\nBooking reference: EVX-RT3', 'no return time yet');
+select is(pg_temp.txt('EVX-RT4'), e'Hi Jo Customer, your EV Exec airport transfer is booked.\n\nOutbound: 14/01/2030 at 06:05\nReturn: date to be confirmed\n\nBooking reference: EVX-RT4', 'no return date yet');
+select ok((select body like '%Return: 28/01/2030 at 23:30%' from public.notification_queue q join public.bookings b on b.id = q.booking_id where b.ref = 'EVX-RT5' and q.type = 'received'), 'the email body says the same');
 select is(pg_temp.txt('EVX-RT6'), null, 'the return leg still gets no text of its own');
 
 select * from finish();
