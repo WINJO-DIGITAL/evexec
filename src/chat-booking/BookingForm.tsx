@@ -12,6 +12,7 @@ import type { Customer, PastTrip } from './site';
 import { loadCustomer, loadPlaces, loadPricing, loadRebook, saveAddress, submitBooking } from './site';
 import { gbp, recap, TripScreen, VehicleScreen, WhenScreen, WhereScreen } from './screens';
 import { IconBack } from './icons';
+import { greetingName } from '../../lib/greetingName';
 
 type Props = {
   preselectAirport?: string;
@@ -282,7 +283,7 @@ function Confirm({ a, set, errs, price, offer, onEdit, onErrors, onBooked }: { a
 }
 
 function Done({ a, bookingId, customer, headingRef, onRestart }: { a: Answers; bookingId: string | null; customer: Customer | null; headingRef: any; onRestart: () => void }) {
-  const first = (a.name || '').trim().split(' ')[0];
+  const first = greetingName(a.name, '');
   const [ref, setRef] = useState<string | null>(null);
   useEffect(() => {
     if (!bookingId) return;

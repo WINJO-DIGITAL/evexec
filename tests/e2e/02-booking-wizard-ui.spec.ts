@@ -164,6 +164,15 @@ test('a one-way booking sends the pickup time and shows what happens next', asyn
   });
 });
 
+test('the thank-you greets a customer who typed their title first by name', async ({ page }) => {
+  await toConfirm(page);
+  await field(page, 'Full name').fill('MR JOSEPH T EXAMPLE');
+  await form(page).locator('.cb-check input').check();
+  await tap(page, /Request Transfer/);
+  await expect(form(page)).toContainText('Thank you, Joseph.');
+  expect(lastBody.customer_name).toBe('MR JOSEPH T EXAMPLE'); // the booking keeps what was typed
+});
+
 test('from the airport with a return: landing time kept, flight number optional, return pickup suggested', async ({ page }) => {
   await tap(page, 'From the airport');
   await tap(page, 'Return');
