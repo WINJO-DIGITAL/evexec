@@ -17,3 +17,14 @@ for (const [typed, greeted] of [
   ['  ', 'there'],
   [null, 'there'],
 ]) test(`${typed} is greeted as ${greeted}`, () => assert.equal(greetingName(typed), greeted));
+
+test('My Account carries the same rule', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '../..', f), 'utf8');
+  const lib = read('lib/greetingName.js').match(/const NAME_TITLES[\s\S]*(?=\nmodule\.exports)/)[0].trim();
+  assert.ok(read('account.html').includes(lib), 'copy lib/greetingName.js into account.html');
+});
+
+test('My Account\'s script has no syntax error (a clashing name breaks the whole page)', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../account.html'), 'utf8');
+  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new (require('node:vm').Script)(code);
+});

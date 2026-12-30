@@ -393,6 +393,28 @@ function fmtDate(d) { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/
 function fmtTime(t) { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : (t || ''); }
 function fmtStamp(ts) { return ts ? new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/London' }) : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+// greeting-name: a copy of lib/greetingName.js (tests check they match)
+const NAME_TITLES = new Set(['mr', 'mrs', 'miss', 'ms', 'mx', 'dr', 'prof', 'professor', 'rev', 'reverend', 'sir']);
+
+function tidy(word) {
+  if (word.length < 2 || (word !== word.toUpperCase() && word !== word.toLowerCase())) return word;
+  return word.toLowerCase().replace(/(^|[-'\u2019])(\p{L})/gu, (_m, sep, c) => sep + c.toUpperCase());
+}
+
+function greetingName(name, fallback = 'there') {
+  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
+  const bare = (w) => w.replace(/\./g, '').toLowerCase();
+  let i = 0;
+  while (i < words.length && (NAME_TITLES.has(bare(words[i])) || (i > 0 && /^(&|and)$/i.test(words[i])))) i += 1;
+  const rest = words.slice(i);
+  if (!rest.length) return fallback;
+  const initial = /^\p{L}\.?$/u.test(rest[0]);
+  if (i > 0 && (rest.length === 1 || initial)) {
+    return [...words.slice(0, i).map((w) => (/^and$/i.test(w) ? 'and' : tidy(w))), tidy(rest[rest.length - 1])].join(' ');
+  }
+  return initial ? rest.map(tidy).join(' ') : tidy(rest[0]);
+}
+// /greeting-name
 function initials(name) { return String(name||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || 'EV'; }
 const money = n => '£' + Number(n).toFixed(2);
 // Calendar days from today (UK) to a YYYY-MM-DD date.
@@ -642,7 +664,7 @@ const failedBox = `<div class="card empty"><h2 style="font-size:17px;margin:0 0 
 function viewHome() {
   const up = upcomingTrips(), next = up[0], later = up.slice(1, 4);
   const name = profile?.full_name || session.user.user_metadata?.full_name || '';
-  const first = name.trim().split(/\s+/)[0];
+  const first = greetingName(name, '');
   const avatar = profile?.avatar_url
     ? `<img class="avatar-img av-sm" src="${esc(profile.avatar_url)}" alt="">`
     : `<span class="avatar-img av-sm">${esc(initials(name || session.user.email))}</span>`;
