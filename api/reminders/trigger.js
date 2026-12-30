@@ -1,5 +1,6 @@
 'use strict';
 
+const { greetingName } = require('../../lib/greetingName');
 const { refreshPricing } = require('../../lib/pricing');
 const { refreshBrands, brandFor, named } = require('../../lib/brand');
 const { sendEmail } = require('../../lib/notify');
@@ -187,7 +188,7 @@ async function sendReminders(due, type, driversById) {
     const route     = journeyLine(leg);
     const date      = fmtDate(booking.travel_date);
     const time      = fmtTime(booking.travel_time, booking.travel_date);
-    const firstName = (booking.customer_name || 'there').split(' ')[0];
+    const firstName = greetingName(booking.customer_name);
     const method    = paymentLine(booking);
     const daysText  = type === '7day' ? `in ${daysAway} days` : (daysAway === 0 ? 'today' : 'tomorrow');
     const driverTxt = driverClause(driversById, booking);
