@@ -3,11 +3,12 @@
 -- blank line between sections, like every other customer text.
 -- Text patch of the live function, so nothing else in it changes. Both texts must
 -- be exactly as expected, or it stops and changes nothing. Safe to run twice.
+-- The live copy had Windows line endings in the confirmation text; they are removed first.
 -- Texts already waiting in Texts to Send keep their old layout.
 
 do $patch$
 declare
-  v_src text := pg_get_functiondef('public.enqueue_operator_customer_notifications()'::regprocedure);
+  v_src text := replace(pg_get_functiondef('public.enqueue_operator_customer_notifications()'::regprocedure), chr(13), '');
   v_mid text;
   v_new text;
 begin
